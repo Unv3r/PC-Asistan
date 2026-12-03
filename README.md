@@ -7,11 +7,13 @@ It cleans up disk space, explains where the space and battery go, keeps an eye o
 
 The interface is available in **English** and **Turkish**. It follows the Windows display language by default; change it under *Automation & Settings > Language*.
 
+<p align="center"><a href="https://github.com/Unv3r/PC-Asistan/releases/latest"><img src="https://img.shields.io/github/v/release/Unv3r/PC-Asistan?label=Download&style=for-the-badge&logo=windows&color=2f81f7" alt="Download"></a></p>
+
 ![PC Asistan](docs/screenshot.png)
 
 ## Download
 
-1. Download **PCAsistan-…-win-x64.exe** from the [latest release](https://github.com/Unv3r/PC-Asistan/releases/latest). No installation or .NET runtime needed, it is a single file.
+1. Download **PCAsistan-…-win-x64.exe** from the [latest release](https://github.com/Unv3r/PC-Asistan/releases/latest). It's a portable single file: there is no setup, nothing to install and no .NET runtime needed.
 2. Put it in a folder you like (e.g. `Documents\PC Asistan`) and double-click it.
 3. The executable isn't code-signed, so Windows SmartScreen may say *“Windows protected your PC”* the first time. Click **More info > Run anyway**.
 

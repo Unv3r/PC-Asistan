@@ -4,11 +4,13 @@
 
 Windows için bilgisayar bakım ve analiz programı (.NET 10, WPF, koyu tema). Arayüz Türkçe ve İngilizce; dil Otomasyon ve Ayarlar > Dil bölümünden değiştirilir (varsayılan: Windows dili).
 
+<p align="center"><a href="https://github.com/Unv3r/PC-Asistan/releases/latest"><img src="https://img.shields.io/github/v/release/Unv3r/PC-Asistan?label=%C4%B0ndir&style=for-the-badge&logo=windows&color=2f81f7" alt="İndir"></a></p>
+
 ![PC Asistan](docs/screenshot.png)
 
 ## İndirme
 
-1. [Son sürüm](https://github.com/Unv3r/PC-Asistan/releases/latest) sayfasından **PCAsistan-…-win-x64.exe** dosyasını indir. Kurulum ya da .NET gerekmez, tek dosyadır.
+1. [Son sürüm](https://github.com/Unv3r/PC-Asistan/releases/latest) sayfasından **PCAsistan-…-win-x64.exe** dosyasını indir. Taşınabilir tek dosyadır: kurulum sihirbazı yoktur, .NET de gerekmez.
 2. İstediğin bir klasöre koy (ör. `Belgeler\PC Asistan`) ve çift tıkla.
 3. Program dijital imzalı olmadığı için ilk açılışta Windows SmartScreen *“Windows bilgisayarınızı korudu”* diyebilir. **Ek bilgi > Yine de çalıştır**'a tıkla.
 
