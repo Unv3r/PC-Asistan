@@ -1,0 +1,42 @@
+<UserControl x:Class="PCAsistan.Views.DownloadsPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Margin="28,24,16,16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        <StackPanel>
+            <TextBlock Text="İndirilenler" Style="{StaticResource PageTitle}"/>
+            <TextBlock Style="{StaticResource PageSubtitle}" TextWrapping="Wrap"
+                       Text="Kurduğun programların kurulum dosyaları, açtığın arşivler, yarım kalmış ve iki kez indirilmiş dosyalar. Silinenler Geri Dönüşüm Kutusu'na gider."/>
+        </StackPanel>
+        <Border Grid.Row="1" Style="{StaticResource Card}">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <CheckBox x:Name="OnlySuggested" Content="Yalnızca öneriler" IsChecked="True" Click="Filter_Click" Margin="0,0,12,0"/>
+                    <Button Content="Klasörü aç" Click="OpenFolder_Click" Margin="0,0,8,0"/>
+                    <Button Content="Türlere göre klasörle" Click="Organize_Click" Margin="0,0,8,0"/>
+                    <Button Content="İşaretlileri sil" Click="Delete_Click" Style="{StaticResource DangerBtn}"/>
+                </StackPanel>
+                <StackPanel>
+                    <TextBlock x:Name="Summary" Text="İndirilenler inceleniyor…" Foreground="{StaticResource TextPrimary}" FontWeight="SemiBold" FontSize="15"/>
+                    <TextBlock x:Name="Status" Style="{StaticResource Muted}" Margin="0,4,0,0" TextWrapping="Wrap"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+        <Border Grid.Row="2" Style="{StaticResource Card}">
+            <DataGrid x:Name="Grid" IsReadOnly="False" MouseDoubleClick="Reveal_Click">
+                <DataGrid.Columns>
+                    <DataGridCheckBoxColumn Binding="{Binding Selected, UpdateSourceTrigger=PropertyChanged}" Width="36"/>
+                    <DataGridTextColumn Header="Dosya" Binding="{Binding Name}" Width="2.2*" IsReadOnly="True"/>
+                    <DataGridTextColumn Header="Boyut" Binding="{Binding SizeText}" Width="85" SortMemberPath="Size" IsReadOnly="True"/>
+                    <DataGridTextColumn Header="Tür" Binding="{Binding Type}" Width="100" IsReadOnly="True"/>
+                    <DataGridTextColumn Header="İndirilme" Binding="{Binding DateText}" Width="100" SortMemberPath="Date" IsReadOnly="True"/>
+                    <DataGridTextColumn Header="Öneri" Binding="{Binding Suggestion}" Width="2*" IsReadOnly="True"/>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Border>
+    </Grid>
+</UserControl>

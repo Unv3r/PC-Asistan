@@ -1,0 +1,101 @@
+<UserControl x:Class="PCAsistan.Views.DockerPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="28,24,16,16">
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Content="Yenile" Click="Refresh_Click" VerticalAlignment="Top"/>
+                <StackPanel>
+                    <TextBlock Text="Docker" Style="{StaticResource PageTitle}"/>
+                    <TextBlock Style="{StaticResource PageSubtitle}" TextWrapping="Wrap"
+                               Text="Konteynerler, imajlar ve Docker'ın diskte kapladığı yer. Kullanılmayanları temizleyip alanı geri kazanabilirsin."/>
+                </StackPanel>
+            </DockPanel>
+
+            <Border x:Name="OffCard" Style="{StaticResource Card}" Visibility="Collapsed">
+                <DockPanel>
+                    <Button x:Name="StartBtn" DockPanel.Dock="Right" Content="Docker Desktop'ı başlat" Click="Start_Click" Style="{StaticResource AccentBtn}" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="OffText" Foreground="{StaticResource TextPrimary}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                </DockPanel>
+            </Border>
+
+            <StackPanel x:Name="Body" Visibility="Collapsed">
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <DockPanel>
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                <CheckBox x:Name="PruneAll" Content="Kullanılmayan tüm imajlar dahil" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                                <Button Content="Kullanılmayanları temizle" Click="Prune_Click" Style="{StaticResource DangerBtn}"/>
+                            </StackPanel>
+                            <TextBlock Text="DİSK KULLANIMI" Style="{StaticResource CardTitle}" VerticalAlignment="Center"/>
+                        </DockPanel>
+                        <ItemsControl x:Name="UsageList" Margin="0,10,0,0">
+                            <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="4"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Margin="0,0,12,0">
+                                        <TextBlock Text="{Binding TypeText}" Foreground="{StaticResource TextSecondary}"/>
+                                        <TextBlock Text="{Binding Size}" Foreground="{StaticResource TextPrimary}" FontSize="22" FontWeight="SemiBold"/>
+                                        <TextBlock Style="{StaticResource Muted}">
+                                            <Run Text="{Binding Total, Mode=OneWay}"/><Run Text=" adet · "/><Run Text="{Binding Reclaimable, Mode=OneWay}"/><Run Text=" geri kazanılabilir"/>
+                                        </TextBlock>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,10,0,0"
+                                   Text="Temizlik durmuş konteynerleri, kullanılmayan ağları, adsız (sahipsiz) imajları ve derleme önbelleğini siler; birimlere (veritabanı verileri) dokunmaz. Docker silinen alanı Windows'a hemen geri vermez: temizlikten sonra Sanal Diskler sayfasından Docker diskini küçült."/>
+                        <TextBlock x:Name="Status" Foreground="{StaticResource TextPrimary}" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <DockPanel>
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                <Button Content="Başlat" Click="CStart_Click" Margin="0,0,8,0"/>
+                                <Button Content="Durdur" Click="CStop_Click" Margin="0,0,8,0"/>
+                                <Button Content="Sil" Click="CRemove_Click" Style="{StaticResource DangerBtn}"/>
+                            </StackPanel>
+                            <TextBlock x:Name="ContTitle" Text="KONTEYNERLER" Style="{StaticResource CardTitle}" VerticalAlignment="Center"/>
+                        </DockPanel>
+                        <DataGrid x:Name="ContGrid" MaxHeight="320" Margin="0,8,0,0">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Ad" Binding="{Binding Name}" Width="1.3*"/>
+                                <DataGridTextColumn Header="İmaj" Binding="{Binding Image}" Width="1.3*"/>
+                                <DataGridTemplateColumn Header="Durum" Width="110" SortMemberPath="Running">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate><TextBlock Text="{Binding StateText}" Foreground="{Binding StateColor}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="6,0"/></DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTextColumn Header="Ayrıntı" Binding="{Binding Status}" Width="1.3*"/>
+                                <DataGridTextColumn Header="Portlar" Binding="{Binding Ports}" Width="1.3*"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Content="Seçili imajı sil" Click="IRemove_Click" Style="{StaticResource DangerBtn}"/>
+                            <TextBlock x:Name="ImgTitle" Text="İMAJLAR" Style="{StaticResource CardTitle}" VerticalAlignment="Center"/>
+                        </DockPanel>
+                        <DataGrid x:Name="ImgGrid" MaxHeight="360" Margin="0,8,0,0">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="İmaj" Binding="{Binding Name}" Width="2*"/>
+                                <DataGridTextColumn Header="Boyut" Binding="{Binding SizeText}" Width="100" SortMemberPath="Size"/>
+                                <DataGridTextColumn Header="Oluşturulma" Binding="{Binding Created}" Width="140"/>
+                                <DataGridTemplateColumn Header="Durum" Width="170" SortMemberPath="InUse">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate><TextBlock Text="{Binding UseText}" Foreground="{Binding UseColor}" VerticalAlignment="Center" Margin="6,0"/></DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

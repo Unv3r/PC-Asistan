@@ -1,0 +1,64 @@
+<UserControl x:Class="PCAsistan.Views.ProcessesPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Margin="28,24,16,16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        <StackPanel>
+            <TextBlock Text="Çalışan İşlemler" Style="{StaticResource PageTitle}"/>
+            <TextBlock Text="Şu anda çalışan programlar ve ne kadar kaynak kullandıkları. Her 2 saniyede güncellenir." Style="{StaticResource PageSubtitle}"/>
+        </StackPanel>
+        <Border Grid.Row="1" Style="{StaticResource Card}">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <Button Content="Konumu aç" Click="Open_Click" Margin="0,0,8,0"/>
+                    <Button Content="Görevi sonlandır" Click="Kill_Click" Style="{StaticResource DangerBtn}"/>
+                </StackPanel>
+                <WrapPanel VerticalAlignment="Center">
+                    <ComboBox x:Name="SortBox" Width="170" SelectionChanged="Sort_Changed">
+                        <ComboBoxItem Content="Belleğe göre sırala" IsSelected="True"/>
+                        <ComboBoxItem Content="İşlemciye göre sırala"/>
+                        <ComboBoxItem Content="Ada göre sırala"/>
+                    </ComboBox>
+                    <CheckBox x:Name="GroupBox" Content="Aynı programları birleştir" IsChecked="True" Margin="14,0,0,0" VerticalAlignment="Center"
+                              Checked="Group_Changed" Unchecked="Group_Changed"/>
+                    <TextBlock x:Name="Summary" Margin="16,0,0,0" VerticalAlignment="Center" Style="{StaticResource Muted}"/>
+                </WrapPanel>
+            </DockPanel>
+        </Border>
+        <Border Grid.Row="2" Style="{StaticResource Card}">
+            <DataGrid x:Name="Grid" SelectionMode="Single" CanUserSortColumns="False">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Program" Binding="{Binding Title}" Width="2*"/>
+                    <DataGridTextColumn Header="İşlem" Binding="{Binding Name}" Width="*"/>
+                    <DataGridTextColumn Header="Adet" Binding="{Binding Count}" Width="60"/>
+                    <DataGridTemplateColumn Header="İşlemci" Width="140">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Grid VerticalAlignment="Center">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="50"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                    <TextBlock Text="{Binding CpuText}" Foreground="{StaticResource TextPrimary}"/>
+                                    <ProgressBar Grid.Column="1" Style="{StaticResource Meter}" Height="5" Value="{Binding Cpu, Mode=OneWay}" Margin="4,0,8,0"/>
+                                </Grid>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTemplateColumn Header="Bellek" Width="160">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Grid VerticalAlignment="Center">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="70"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                    <TextBlock Text="{Binding MemText}" Foreground="{StaticResource TextPrimary}"/>
+                                    <ProgressBar Grid.Column="1" Style="{StaticResource Meter}" Height="5" Value="{Binding MemPercent, Mode=OneWay}" Foreground="#BA8CFF" Margin="4,0,8,0"/>
+                                </Grid>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Border>
+    </Grid>
+</UserControl>

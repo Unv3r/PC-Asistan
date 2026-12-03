@@ -1,0 +1,70 @@
+<UserControl x:Class="PCAsistan.Views.VirtualDisksPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Margin="28,24,16,16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        <StackPanel>
+            <TextBlock Text="Sanal Diskler (WSL / Docker)" Style="{StaticResource PageTitle}"/>
+            <TextBlock Style="{StaticResource PageSubtitle}"
+                       Text="WSL ve Docker'ın sanal diskleri içlerindeki dosyalar silinse bile kendiliğinden küçülmez. Küçültme, boşalan alanı Windows'a geri verir; içindeki veriler silinmez."/>
+        </StackPanel>
+
+        <Border Grid.Row="1" Style="{StaticResource Card}">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Content="Yenile" Click="Refresh_Click" Margin="0,0,8,0"/>
+                    <Button x:Name="AllBtn" Content="Tümünü küçült" Click="All_Click" Style="{StaticResource AccentBtn}"/>
+                </StackPanel>
+                <StackPanel>
+                    <TextBlock x:Name="Summary" Foreground="{StaticResource TextPrimary}" FontWeight="SemiBold" FontSize="15"/>
+                    <TextBlock x:Name="Note" Style="{StaticResource Muted}" Margin="0,4,0,0"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <Border Grid.Row="2" Style="{StaticResource Card}">
+            <ItemsControl x:Name="List">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border BorderBrush="{StaticResource CardBorder}" BorderThickness="0,0,0,1" Padding="0,10">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="120"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Foreground="{StaticResource TextPrimary}" FontWeight="SemiBold">
+                                        <Run Text="{Binding Owner, Mode=OneWay}"/>
+                                        <Run Text="{Binding Kind, Mode=OneWay}" Foreground="{StaticResource TextSecondary}" FontWeight="Normal" FontSize="11"/>
+                                    </TextBlock>
+                                    <TextBlock Text="{Binding Path}" Style="{StaticResource Muted}" TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock Text="{Binding Status}" Foreground="{StaticResource Good}" FontSize="12" Margin="0,2,0,0"/>
+                                </StackPanel>
+                                <TextBlock Grid.Column="1" Text="{Binding SizeText}" FontSize="18" FontWeight="SemiBold"
+                                           Foreground="{StaticResource TextPrimary}" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,16,0"/>
+                                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Button Content="Konumu aç" Click="Open_Click" Margin="0,0,8,0"/>
+                                    <Button Content="Küçült" Click="One_Click" Style="{StaticResource AccentBtn}"/>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </Border>
+
+        <Border Grid.Row="3" Style="{StaticResource Card}">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Top" Text="İŞLEM KAYDI" Style="{StaticResource CardTitle}"/>
+                <TextBox x:Name="Log" IsReadOnly="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"
+                         FontFamily="Cascadia Mono, Consolas" FontSize="12" Background="Transparent" BorderThickness="0"/>
+            </DockPanel>
+        </Border>
+    </Grid>
+</UserControl>

@@ -1,0 +1,54 @@
+<UserControl x:Class="PCAsistan.Views.PortsPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Margin="28,24,16,16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        <StackPanel>
+            <TextBlock Text="Portlar" Style="{StaticResource PageTitle}"/>
+            <TextBlock Style="{StaticResource PageSubtitle}" TextWrapping="Wrap"
+                       Text="Hangi programın hangi portu dinlediği. “3000 portu zaten kullanımda” hatasında suçluyu bulup kapatmak için."/>
+        </StackPanel>
+        <Border Grid.Row="1" Style="{StaticResource Card}">
+            <StackPanel>
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                        <CheckBox x:Name="DevOnly" Content="Sistem portlarını gizle" IsChecked="True" Click="Filter_Changed" Margin="0,0,12,0" VerticalAlignment="Center"/>
+                        <CheckBox x:Name="Auto" Content="Otomatik yenile" Click="Auto_Click" Margin="0,0,12,0" VerticalAlignment="Center"/>
+                        <Button Content="Yenile" Click="Refresh_Click" Margin="0,0,8,0"/>
+                        <Button Content="Tarayıcıda aç" Click="Browse_Click" Margin="0,0,8,0"/>
+                        <Button Content="Programı kapat" Click="Kill_Click" Style="{StaticResource DangerBtn}"/>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="Port ara:" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <TextBox x:Name="Search" Width="120" TextChanged="Filter_Changed"/>
+                    </StackPanel>
+                </DockPanel>
+                <TextBlock x:Name="Summary" Foreground="{StaticResource TextPrimary}" FontWeight="SemiBold" FontSize="15" Margin="0,12,0,0"/>
+                <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,4,0,0"
+                           Text="“Ağa açık” portlara aynı ağdaki diğer cihazlar da bağlanabilir. Geliştirme sunucularında bu genelde gereksizdir; mümkünse yalnızca localhost'u dinlet."/>
+            </StackPanel>
+        </Border>
+        <Border Grid.Row="2" Style="{StaticResource Card}">
+            <DataGrid x:Name="Grid" MouseDoubleClick="Browse_Click">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Port" Binding="{Binding Port}" Width="70"/>
+                    <DataGridTextColumn Header="Tür" Binding="{Binding Protocol}" Width="55"/>
+                    <DataGridTextColumn Header="Program" Binding="{Binding Process}" Width="170"/>
+                    <DataGridTextColumn Header="Ne için" Binding="{Binding Known}" Width="190"/>
+                    <DataGridTemplateColumn Header="Erişim" Width="150" SortMemberPath="Loopback">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate><TextBlock Text="{Binding ScopeText}" Foreground="{Binding ScopeColor}" VerticalAlignment="Center" Margin="6,0"/></DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTextColumn Header="Adres" Binding="{Binding Address}" Width="110"/>
+                    <DataGridTextColumn Header="PID" Binding="{Binding Pid}" Width="70"/>
+                    <DataGridTextColumn Header="Konum" Binding="{Binding Path}" Width="*"/>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Border>
+    </Grid>
+</UserControl>

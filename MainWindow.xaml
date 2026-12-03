@@ -1,0 +1,101 @@
+﻿<Window x:Class="PCAsistan.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="PC Asistan" Height="860" Width="1360" MinHeight="620" MinWidth="1050"
+        WindowStartupLocation="CenterScreen" Icon="/app.ico"
+        Background="{StaticResource WindowBg}">
+    <Window.Resources>
+        <Style x:Key="NavHeader" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="#6B7180"/>
+            <Setter Property="Margin" Value="22,14,0,4"/>
+        </Style>
+        <Style x:Key="Nav" TargetType="RadioButton" BasedOn="{StaticResource NavButton}">
+            <Setter Property="GroupName" Value="nav"/>
+            <EventSetter Event="Checked" Handler="Nav_Checked"/>
+        </Style>
+    </Window.Resources>
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="240"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Kenar çubuğu -->
+        <Border Background="{StaticResource SidebarBg}" BorderBrush="{StaticResource CardBorder}" BorderThickness="0,0,1,0">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Top" Margin="20,20,20,6" Orientation="Horizontal">
+                    <Image Source="/app.png" Width="36" Height="36" RenderOptions.BitmapScalingMode="HighQuality"/>
+                    <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="PC Asistan" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource TextPrimary}"/>
+                        <TextBlock Text="Bilgisayar bakım merkezi" FontSize="11" Foreground="{StaticResource TextSecondary}"/>
+                    </StackPanel>
+                </StackPanel>
+
+                <StackPanel DockPanel.Dock="Bottom" Margin="16,6,16,14">
+                    <Border x:Name="AdminBox" CornerRadius="8" Background="#1FF5B83D" Padding="10" >
+                        <StackPanel>
+                            <TextBlock Text="Sınırlı mod" FontWeight="SemiBold" Foreground="{StaticResource Warn}" FontSize="12"/>
+                            <TextBlock Style="{StaticResource Muted}" FontSize="11" Margin="0,2,0,8"
+                                       Text="Sistem klasörleri, sıcaklık, ağ izleme ve hizmetler için yönetici izni gerekir."/>
+                            <Button Content="Yönetici olarak aç" Click="Admin_Click" HorizontalAlignment="Stretch" FontSize="12"/>
+                        </StackPanel>
+                    </Border>
+                    <TextBlock x:Name="AdminOk" Text="✓ Yönetici modunda" Foreground="{StaticResource Good}" FontSize="12" Visibility="Collapsed"/>
+                </StackPanel>
+
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="0,0,0,8">
+                        <TextBlock Text="GENEL" Style="{StaticResource NavHeader}"/>
+                        <RadioButton Style="{StaticResource Nav}" Tag="&#xE80F;" Content="Genel Bakış" x:Name="NavHome" CommandParameter="home"/>
+                        <RadioButton Style="{StaticResource Nav}" Tag="&#xE9D2;" Content="Sıcaklık ve Donanım" CommandParameter="sensors"/>
+                        <RadioButton Style="{StaticResource Nav}" Tag="&#xE83F;" Content="Pil" CommandParameter="battery"/>
+                        <RadioButton Style="{StaticResource Nav}" Tag="&#xE945;" Content="Güç ve Uyku" CommandParameter="energy"/>
+                        <RadioButton Style="{StaticResource Nav}" Tag="&#xE72E;" Content="Güvenlik ve Sürücüler" CommandParameter="security"/>
+                        <RadioButton Style="{StaticResource Nav}" Tag="&#xE916;" Content="Açılış Süresi" CommandParameter="boot"/>
+
+                        <TextBlock Text="DEPOLAMA" Style="{StaticResource NavHeader}"/>
+                        <RadioButton Style="{StaticResource Nav}" Tag="&#xEDA2;" Content="Depolama Analizi" CommandParameter="storage"/>
+                        <RadioButton Style="{StaticResource Nav}" Tag="&#xE74D;" Content="Temizlik" CommandParameter="clean"/>
+                        <RadioButton Style="{StaticResource Nav}" Tag="&#xE823;" Content="Kullanılmayan Dosyalar" CommandParameter="old"/>
+                        <RadioButton Style="{StaticResource Nav}" Tag="&#xE8C8;" Content="Kopya Dosyalar" CommandParameter="dupes"/>
+                        <RadioButton Style="{StaticResource Nav}" Tag="&#xE91B;" Content="Benzer Fotoğraflar" CommandParameter="photos"/>
+                        <RadioButton Style="{StaticResource Nav}" Tag="&#xE896;" Content="İndirilenler" CommandParameter="downloads"/>
+                        <RadioButton Style="{StaticResource Nav}" Tag="&#xE9F9;" Content="Klasör Büyümesi" CommandParameter="growth"/>
+                        <RadioButton Style="{StaticResource Nav}" Tag="&#xE8DE;" Content="Başka Sürücüye Taşı" CommandParameter="relocate"/>
+                        <RadioButton Style="{StaticResource Nav}" Tag="&#xE777;" Content="Yedekleme" CommandParameter="backup"/>
+                        <RadioButton Style="{StaticResource Nav}" Tag="&#xE7F8;" Content="Sanal Diskler (WSL)" CommandParameter="vhd"/>
+                        <RadioButton Style="{StaticResource Nav}" Tag="&#xE943;" Content="Geliştirici Temizliği" CommandParameter="dev"/>
+                        <RadioButton Style="{StaticResource Nav}" Tag="&#xE945;" Content="Yapay Zekâ Modelleri" CommandParameter="ai"/>
+
+                        <TextBlock Text="UYGULAMALAR" Style="{StaticResource NavHeader}"/>
+                        <RadioButton Style="{StaticResource Nav}" Tag="&#xE71D;" Content="Programlar" CommandParameter="apps"/>
+                        <RadioButton Style="{StaticResource Nav}" Tag="&#xE7FC;" Content="Oyunlar" CommandParameter="games"/>
+                        <RadioButton Style="{StaticResource Nav}" Tag="&#xE895;" Content="Güncellemeler" CommandParameter="updates"/>
+                        <RadioButton Style="{StaticResource Nav}" Tag="&#xE7E8;" Content="Başlangıç" CommandParameter="startup"/>
+                        <RadioButton Style="{StaticResource Nav}" Tag="&#xE912;" Content="Hizmetler ve Görevler" CommandParameter="services"/>
+                        <RadioButton Style="{StaticResource Nav}" Tag="&#xE896;" Content="Kurulum İzleyici" CommandParameter="installs"/>
+
+                        <TextBlock Text="GELİŞTİRİCİ" Style="{StaticResource NavHeader}"/>
+                        <RadioButton Style="{StaticResource Nav}" Tag="&#xE968;" Content="Portlar" CommandParameter="ports"/>
+                        <RadioButton Style="{StaticResource Nav}" Tag="&#xE7B8;" Content="Docker" CommandParameter="docker"/>
+
+                        <TextBlock Text="CANLI İZLEME" Style="{StaticResource NavHeader}"/>
+                        <RadioButton Style="{StaticResource Nav}" Tag="&#xE9D9;" Content="Çalışan İşlemler" CommandParameter="procs"/>
+                        <RadioButton Style="{StaticResource Nav}" Tag="&#xE774;" Content="Ağ Kullanımı" CommandParameter="net"/>
+                        <RadioButton Style="{StaticResource Nav}" Tag="&#xE701;" Content="İnternet ve Wi-Fi" CommandParameter="internet"/>
+                        <RadioButton Style="{StaticResource Nav}" Tag="&#xE823;" Content="Ekran Süresi" CommandParameter="screentime"/>
+
+                        <TextBlock Text="ARAÇLAR" Style="{StaticResource NavHeader}"/>
+                        <RadioButton Style="{StaticResource Nav}" Tag="&#xE713;" Content="Otomasyon ve Ayarlar" CommandParameter="auto"/>
+                        <RadioButton Style="{StaticResource Nav}" Tag="&#xE8A5;" Content="Rapor Oluştur" CommandParameter="report"/>
+                        <RadioButton Style="{StaticResource Nav}" Tag="&#xE81C;" Content="İşlem Geçmişi" CommandParameter="history"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </DockPanel>
+        </Border>
+
+        <ContentControl x:Name="Host" Grid.Column="1"/>
+    </Grid>
+</Window>

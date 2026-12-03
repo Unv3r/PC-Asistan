@@ -1,0 +1,85 @@
+<UserControl x:Class="PCAsistan.Views.BootPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:v="clr-namespace:PCAsistan.Views">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="28,24,16,16">
+            <TextBlock Text="Açılış Süresi" Style="{StaticResource PageTitle}"/>
+            <TextBlock x:Name="Subtitle" Style="{StaticResource PageSubtitle}" TextWrapping="Wrap"
+                       Text="Windows'un ne kadar sürede açıldığı ve açılışı neyin yavaşlattığı (Windows olay günlüklerinden)."/>
+
+            <Border x:Name="AdminCard" Style="{StaticResource Card}" Visibility="Collapsed">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Content="Yönetici olarak başlat" Click="Admin_Click" Style="{StaticResource AccentBtn}" VerticalAlignment="Center"/>
+                    <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,12,0"
+                               Text="Windows'un kendi ölçtüğü ayrıntılı açılış süresini ve açılışı yavaşlatan programları/hizmetleri görmek için yönetici izni gerekir. Şu an yalnızca “açılıştan oturum açmaya kadar geçen süre” gösteriliyor (parola yazma süren dahil)."/>
+                </DockPanel>
+            </Border>
+
+            <UniformGrid Columns="3">
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock x:Name="LastTitle" Text="SON AÇILIŞ" Style="{StaticResource CardTitle}"/>
+                        <TextBlock x:Name="Last" Text="–" Style="{StaticResource BigValue}"/>
+                        <TextBlock x:Name="LastNote" Style="{StaticResource Muted}" Margin="0,8,0,0" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="ORTALAMA" Style="{StaticResource CardTitle}"/>
+                        <TextBlock x:Name="Avg" Text="–" Style="{StaticResource BigValue}"/>
+                        <TextBlock x:Name="AvgNote" Style="{StaticResource Muted}" Margin="0,8,0,0" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="BAŞLANGIÇ PROGRAMLARI" Style="{StaticResource CardTitle}"/>
+                        <TextBlock x:Name="StartupCount" Text="–" Style="{StaticResource BigValue}"/>
+                        <TextBlock Style="{StaticResource Muted}" Margin="0,8,0,0" TextWrapping="Wrap"
+                                   Text="Windows ile açılan her program açılışı biraz uzatır. Gerekmeyenleri Başlangıç sayfasından kapatabilirsin."/>
+                    </StackPanel>
+                </Border>
+            </UniformGrid>
+
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock x:Name="ChartTitle" Text="SON AÇILIŞLAR (saniye)" Style="{StaticResource CardTitle}"/>
+                    <v:BarChart x:Name="Chart" Height="190" Margin="0,8,0,0"/>
+                </StackPanel>
+            </Border>
+
+            <Border x:Name="SlowCard" Style="{StaticResource Card}" Visibility="Collapsed">
+                <StackPanel>
+                    <TextBlock Text="AÇILIŞI YAVAŞLATANLAR (son 90 gün)" Style="{StaticResource CardTitle}"/>
+                    <TextBlock Style="{StaticResource Muted}" Margin="0,4,0,8" TextWrapping="Wrap"
+                               Text="Windows, açılışı normalden uzun süren bileşenleri kaydeder. Sık görünen bir program varsa Başlangıç'tan kapatmayı düşünebilirsin."/>
+                    <DataGrid x:Name="SlowGrid" MaxHeight="320">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Bileşen" Binding="{Binding Name}" Width="2.5*"/>
+                            <DataGridTextColumn Header="Tür" Binding="{Binding Kind}" Width="*"/>
+                            <DataGridTextColumn Header="Ortalama gecikme" Binding="{Binding DelayText}" Width="130" SortMemberPath="TotalDelaySec"/>
+                            <DataGridTextColumn Header="Görülme" Binding="{Binding CountText}" Width="90" SortMemberPath="Count"/>
+                            <DataGridTextColumn Header="Son" Binding="{Binding LastText}" Width="110" SortMemberPath="Last"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="AÇILIŞ GEÇMİŞİ" Style="{StaticResource CardTitle}"/>
+                    <DataGrid x:Name="BootGrid" MaxHeight="320" Margin="0,8,0,0">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Zaman" Binding="{Binding TimeText}" Width="140" SortMemberPath="Time"/>
+                            <DataGridTextColumn Header="Tür" Binding="{Binding Type}" Width="*"/>
+                            <DataGridTextColumn x:Name="ColBoot" Header="Toplam" Binding="{Binding BootText}" Width="100"/>
+                            <DataGridTextColumn x:Name="ColMain" Header="Masaüstüne kadar" Binding="{Binding MainText}" Width="130"/>
+                            <DataGridTextColumn x:Name="ColPost" Header="Masaüstünden sonra" Binding="{Binding PostText}" Width="140"/>
+                            <DataGridTextColumn x:Name="ColLogon" Header="Açılış → oturum açma" Binding="{Binding LogonText}" Width="160"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

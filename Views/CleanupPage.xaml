@@ -1,0 +1,67 @@
+<UserControl x:Class="PCAsistan.Views.CleanupPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Margin="28,24,16,16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        <StackPanel>
+            <TextBlock Text="Temizlik" Style="{StaticResource PageTitle}"/>
+            <TextBlock Text="Geçici dosyaları ve önbellekleri bul, seçtiklerini temizle. Kişisel dosyalarına, şifrelerine ve tarayıcı geçmişine dokunulmaz." Style="{StaticResource PageSubtitle}"/>
+        </StackPanel>
+
+        <Border Grid.Row="1" Style="{StaticResource Card}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Text="SEÇİLEN TOPLAM" Style="{StaticResource CardTitle}"/>
+                    <TextBlock x:Name="Total" Text="Hesaplanıyor…" Style="{StaticResource BigValue}"/>
+                    <TextBlock x:Name="Status" Style="{StaticResource Muted}" Margin="0,4,0,0"/>
+                    <ProgressBar x:Name="Busy" IsIndeterminate="True" Height="3" Margin="0,8,0,0" Visibility="Collapsed" Width="300" HorizontalAlignment="Left"/>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button x:Name="RefreshBtn" Content="Yeniden tara" Click="Refresh_Click" Style="{StaticResource PlainBtn}" Margin="0,0,8,0"/>
+                    <Button x:Name="CleanBtn" Content="Seçilenleri temizle" Click="Clean_Click" Style="{StaticResource AccentBtn}"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <Border Grid.Row="2" Style="{StaticResource Card}">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <ItemsControl x:Name="Items">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border BorderBrush="{StaticResource CardBorder}" BorderThickness="0,0,0,1" Padding="0,10">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="130"/>
+                                    </Grid.ColumnDefinitions>
+                                    <CheckBox IsChecked="{Binding Selected}" IsEnabled="{Binding Available}" VerticalAlignment="Center" Checked="Sel_Changed" Unchecked="Sel_Changed"/>
+                                    <StackPanel Grid.Column="1" Margin="4,0,12,0">
+                                        <TextBlock Foreground="{StaticResource TextPrimary}" FontWeight="SemiBold">
+                                            <Run Text="{Binding Name, Mode=OneWay}"/>
+                                            <Run Text="{Binding Group, Mode=OneWay}" Foreground="{StaticResource TextSecondary}" FontWeight="Normal" FontSize="11"/>
+                                            <Run Text="{Binding AdminNote, Mode=OneWay}" Foreground="{StaticResource Warn}" FontWeight="Normal" FontSize="11"/>
+                                        </TextBlock>
+                                        <TextBlock Text="{Binding Description}" Style="{StaticResource Muted}" Margin="0,2,0,0"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding SizeText}" Foreground="{StaticResource TextPrimary}" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Right"/>
+                                        <TextBlock Text="{Binding CountText}" Style="{StaticResource Muted}" HorizontalAlignment="Right"/>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </Border>
+    </Grid>
+</UserControl>

@@ -1,0 +1,104 @@
+<UserControl x:Class="PCAsistan.Views.BackupPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="28,24,16,16">
+            <TextBlock Text="Yedekleme" Style="{StaticResource PageTitle}"/>
+            <TextBlock Style="{StaticResource PageSubtitle}" TextWrapping="Wrap"
+                       Text="Önemli klasörlerini her gün başka bir sürücüye yedekler. Yalnızca değişen dosyalar kopyalanır; değişen ya da silinen dosyaların eski hâlleri de saklanır, böylece bir dosyayı istediğin tarihteki hâline geri getirebilirsin."/>
+
+            <UniformGrid Columns="3">
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="SON YEDEK" Style="{StaticResource CardTitle}"/>
+                        <TextBlock x:Name="Last" Text="–" Style="{StaticResource BigValue}" FontSize="24"/>
+                        <TextBlock x:Name="LastNote" Style="{StaticResource Muted}" Margin="0,8,0,0" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="YEDEK BOYUTU" Style="{StaticResource CardTitle}"/>
+                        <TextBlock x:Name="Size" Text="–" Style="{StaticResource BigValue}" FontSize="24"/>
+                        <TextBlock x:Name="SizeNote" Style="{StaticResource Muted}" Margin="0,8,0,0" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="HEDEF" Style="{StaticResource CardTitle}"/>
+                        <TextBlock x:Name="TargetText" Text="–" Foreground="{StaticResource TextPrimary}" FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                        <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                            <Button Content="Değiştir…" Click="Target_Click" Margin="0,0,8,0"/>
+                            <Button Content="Aç" Click="OpenTarget_Click"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </UniformGrid>
+
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top">
+                            <Button x:Name="RunBtn" Content="Şimdi yedekle" Click="Run_Click" Style="{StaticResource AccentBtn}"/>
+                        </StackPanel>
+                        <StackPanel>
+                            <CheckBox x:Name="Enabled" Content="Her gün otomatik yedekle" Click="Enabled_Click"/>
+                            <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="28,4,0,0"
+                                       Text="PC Asistan (ya da tepsi simgesi) açıkken son yedeğin üzerinden 24 saat geçtiyse arka planda, bilgisayarı yavaşlatmadan yedekler. Hedef sürücü takılı değilse bekler."/>
+                            <StackPanel Orientation="Horizontal" Margin="28,10,0,0">
+                                <TextBlock Text="Eski sürümleri sakla:" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                <ComboBox x:Name="Keep" Width="120" SelectionChanged="Keep_Changed">
+                                    <ComboBoxItem Content="30 gün" Tag="30"/>
+                                    <ComboBoxItem Content="90 gün" Tag="90"/>
+                                    <ComboBoxItem Content="1 yıl" Tag="365"/>
+                                </ComboBox>
+                            </StackPanel>
+                        </StackPanel>
+                    </DockPanel>
+                    <ProgressBar x:Name="Progress" Style="{StaticResource Meter}" IsIndeterminate="True" Margin="0,12,0,0" Visibility="Collapsed"/>
+                    <TextBlock x:Name="Status" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                            <Button Content="Klasör ekle…" Click="AddSource_Click" Margin="0,0,8,0"/>
+                            <Button Content="Seçileni çıkar" Click="RemoveSource_Click"/>
+                        </StackPanel>
+                        <TextBlock Text="YEDEKLENEN KLASÖRLER" Style="{StaticResource CardTitle}" VerticalAlignment="Center"/>
+                    </DockPanel>
+                    <ListBox x:Name="Sources" Margin="0,8,0,0" MaxHeight="180" Background="Transparent" BorderThickness="0" Foreground="{StaticResource TextPrimary}"/>
+                    <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,6,0,0"
+                               Text="node_modules, bin/obj, .gradle, .venv gibi yeniden oluşturulabilen klasörler ve 4 GB'tan büyük dosyalar atlanır. OneDrive'da yalnızca bulutta duran dosyalar indirilmez."/>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="GERİ YÜKLE" Style="{StaticResource CardTitle}"/>
+                    <DockPanel Margin="0,8,0,8">
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                            <CheckBox x:Name="DeletedOnly" Content="Yalnızca silinmiş dosyalar" Margin="12,0,12,0" VerticalAlignment="Center"/>
+                            <Button Content="Ara" Click="Search_Click" Style="{StaticResource AccentBtn}" Margin="0,0,8,0"/>
+                            <Button Content="Klasörde göster" Click="Show_Click" Margin="0,0,8,0"/>
+                            <Button Content="Geri yükle" Click="Restore_Click"/>
+                        </StackPanel>
+                        <TextBox x:Name="Query" KeyDown="Query_KeyDown" ToolTip="Dosya adı ya da yolunun bir kısmı (boş bırakırsan tümü)"/>
+                    </DockPanel>
+                    <TextBlock x:Name="SearchNote" Style="{StaticResource Muted}" Margin="0,0,0,8"
+                               Text="Dosya adının bir kısmını yaz ve Ara'ya bas. Her dosyanın son yedeği ve eski sürümleri listelenir."/>
+                    <DataGrid x:Name="Results" MaxHeight="420" MouseDoubleClick="Show_Click">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Dosya" Binding="{Binding RelPath}" Width="2*"/>
+                            <DataGridTextColumn Header="Sürüm" Binding="{Binding VersionText}" Width="1.3*" SortMemberPath="SortTime"/>
+                            <DataGridTextColumn Header="Değiştirilme" Binding="{Binding ModifiedText}" Width="130" SortMemberPath="Modified"/>
+                            <DataGridTextColumn Header="Boyut" Binding="{Binding SizeText}" Width="90" SortMemberPath="Size"/>
+                            <DataGridTextColumn Header="Durum" Binding="{Binding StateText}" Width="150"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

@@ -1,0 +1,43 @@
+<UserControl x:Class="PCAsistan.Views.UpdatesPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Margin="28,24,16,16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        <StackPanel>
+            <TextBlock Text="Program Güncellemeleri" Style="{StaticResource PageTitle}"/>
+            <TextBlock Style="{StaticResource PageSubtitle}"
+                       Text="Windows Paket Yöneticisi (winget) ile güncellemesi olan programlar. Güncelleme görünür bir konsol penceresinde çalışır; çıkan soruları (lisans onayı, yönetici izni) sen yanıtlarsın."/>
+        </StackPanel>
+        <Border Grid.Row="1" Style="{StaticResource Card}">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button x:Name="PackBtn" Content="Yeni bilgisayar paketi…" Click="Pack_Click" Margin="0,0,8,0" ToolTip="Kurulu programlarını yeni bir bilgisayarda tek seferde kurmak için paket oluşturur"/>
+                    <Button x:Name="RefreshBtn" Content="Yenile" Click="Refresh_Click" Margin="0,0,8,0"/>
+                    <Button Content="Seçilenleri güncelle" Click="Selected_Click" Margin="0,0,8,0"/>
+                    <Button Content="Tümünü güncelle" Click="All_Click" Style="{StaticResource AccentBtn}"/>
+                </StackPanel>
+                <StackPanel>
+                    <TextBlock x:Name="Summary" Text="Güncellemeler denetleniyor…" Foreground="{StaticResource TextPrimary}" FontWeight="SemiBold" FontSize="15"/>
+                    <TextBlock x:Name="Status" Style="{StaticResource Muted}" Margin="0,4,0,0"
+                               Text="Bu işlem 10–60 saniye sürebilir."/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+        <Border Grid.Row="2" Style="{StaticResource Card}">
+            <DataGrid x:Name="Grid">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Program" Binding="{Binding Name}" Width="2*"/>
+                    <DataGridTextColumn Header="Kimlik" Binding="{Binding Id}" Width="2*"/>
+                    <DataGridTextColumn Header="Yüklü sürüm" Binding="{Binding Current}" Width="*"/>
+                    <DataGridTextColumn Header="Yeni sürüm" Binding="{Binding Available}" Width="*"/>
+                    <DataGridTextColumn Header="Kaynak" Binding="{Binding Source}" Width="80"/>
+                    <DataGridTextColumn Header="Durum" Binding="{Binding State}" Width="*"/>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Border>
+    </Grid>
+</UserControl>

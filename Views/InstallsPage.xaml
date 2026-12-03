@@ -1,0 +1,99 @@
+<UserControl x:Class="PCAsistan.Views.InstallsPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="28,24,16,16">
+            <TextBlock Text="Kurulum İzleyici" Style="{StaticResource PageTitle}"/>
+            <TextBlock Style="{StaticResource PageSubtitle}" TextWrapping="Wrap"
+                       Text="Bir programı kurmadan önce izlemeyi başlat, kurulum bitince durdur: programın diske neler yazdığını, hangi hizmet, zamanlanmış görev ve başlangıç öğesi eklediğini görürsün. Programı kaldırdıktan sonra geride ne kaldığını da buradan bulup temizleyebilirsin."/>
+
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button x:Name="CancelBtn" Content="Vazgeç" Click="Cancel_Click" Margin="0,0,8,0" Visibility="Collapsed"/>
+                            <Button x:Name="TrackBtn" Content="İzlemeyi başlat" Click="Track_Click" Style="{StaticResource AccentBtn}"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock Text="Kurulacak program:" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <TextBox x:Name="NameBox" Width="260"/>
+                        </StackPanel>
+                    </DockPanel>
+                    <ProgressBar x:Name="Progress" Style="{StaticResource Meter}" IsIndeterminate="True" Margin="0,12,0,0" Visibility="Collapsed"/>
+                    <TextBlock x:Name="Status" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,8,0,0"
+                               Text="1) Programın adını yaz ve “İzlemeyi başlat”a bas.  2) Kurulumu her zamanki gibi yap.  3) Kurulum bitince “Bitir ve raporla”ya bas."/>
+                </StackPanel>
+            </Border>
+
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="320"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Border Style="{StaticResource Card}" Margin="0,0,12,12">
+                    <StackPanel>
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Content="Sil" Click="DeleteRecord_Click" Padding="10,4"/>
+                            <TextBlock Text="İZLENEN KURULUMLAR" Style="{StaticResource CardTitle}" VerticalAlignment="Center"/>
+                        </DockPanel>
+                        <TextBlock x:Name="NoRecords" Style="{StaticResource Muted}" Text="Henüz izlenen bir kurulum yok." Margin="0,10,0,0"/>
+                        <ListBox x:Name="Records" Margin="0,8,0,0" MinHeight="200" MaxHeight="560" Background="Transparent" BorderThickness="0" SelectionChanged="Records_SelectionChanged">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Margin="0,4">
+                                        <TextBlock Text="{Binding Name}" Foreground="{StaticResource TextPrimary}" FontWeight="SemiBold"/>
+                                        <TextBlock Style="{StaticResource Muted}" FontSize="12"><Run Text="{Binding StartText, Mode=OneWay}"/><Run Text=" · "/><Run Text="{Binding Summary, Mode=OneWay}"/></TextBlock>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </StackPanel>
+                </Border>
+
+                <StackPanel Grid.Column="1" x:Name="Detail" Visibility="Collapsed">
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock x:Name="DTitle" Foreground="{StaticResource TextPrimary}" FontSize="18" FontWeight="SemiBold"/>
+                            <TextBlock x:Name="DSummary" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                            <TextBlock x:Name="DBackground" Foreground="{StaticResource TextPrimary}" TextWrapping="Wrap" Margin="0,10,0,0"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="DİSKE YAZILANLAR" Style="{StaticResource CardTitle}"/>
+                            <DataGrid x:Name="FolderGrid" MaxHeight="320" Margin="0,8,0,0" MouseDoubleClick="Folder_Open">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Klasör" Binding="{Binding Path}" Width="*"/>
+                                    <DataGridTextColumn Header="Tür" Binding="{Binding KindText}" Width="170"/>
+                                    <DataGridTextColumn Header="Dosya" Binding="{Binding Files}" Width="70"/>
+                                    <DataGridTextColumn Header="Boyut" Binding="{Binding SizeText}" Width="90" SortMemberPath="Size"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <DockPanel>
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                    <Button Content="Geride kalanları bul" Click="Leftovers_Click" Margin="0,0,8,0"/>
+                                    <Button Content="Seçili klasörleri sil" Click="RemoveLeft_Click" Style="{StaticResource DangerBtn}"/>
+                                </StackPanel>
+                                <TextBlock Text="KALDIRMA ARTIKLARI" Style="{StaticResource CardTitle}" VerticalAlignment="Center"/>
+                            </DockPanel>
+                            <TextBlock x:Name="LeftNote" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,6,0,8"
+                                       Text="Programı kaldırdıktan sonra “Geride kalanları bul”a bas: kurulumun oluşturduğu ama kaldırıcının silmediği klasörler ve arka plan öğeleri listelenir."/>
+                            <DataGrid x:Name="LeftGrid" MaxHeight="300" IsReadOnly="False" Visibility="Collapsed">
+                                <DataGrid.Columns>
+                                    <DataGridCheckBoxColumn Binding="{Binding Selected, UpdateSourceTrigger=PropertyChanged}" Width="40"/>
+                                    <DataGridTextColumn Header="Tür" Binding="{Binding Kind}" Width="140" IsReadOnly="True"/>
+                                    <DataGridTextColumn Header="Ad / konum" Binding="{Binding Name}" Width="*" IsReadOnly="True"/>
+                                    <DataGridTextColumn Header="Ayrıntı" Binding="{Binding Detail}" Width="220" IsReadOnly="True"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

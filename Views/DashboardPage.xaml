@@ -1,0 +1,161 @@
+<UserControl x:Class="PCAsistan.Views.DashboardPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="28,24,16,24">
+            <TextBlock Text="Genel Bakış" Style="{StaticResource PageTitle}"/>
+            <TextBlock x:Name="Subtitle" Text="Sistem bilgileri yükleniyor…" Style="{StaticResource PageSubtitle}"/>
+
+            <!-- Canlı kartlar -->
+            <UniformGrid Columns="4">
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="İŞLEMCİ" Style="{StaticResource CardTitle}"/>
+                        <TextBlock x:Name="CpuValue" Text="–" Style="{StaticResource BigValue}"/>
+                        <Viewbox Stretch="Fill" Height="46" Margin="0,8,0,6">
+                            <Canvas Width="200" Height="50">
+                                <Polyline x:Name="CpuLine" Stroke="{StaticResource Accent}" StrokeThickness="1.6"/>
+                            </Canvas>
+                        </Viewbox>
+                        <TextBlock x:Name="CpuName" Text=" " Style="{StaticResource Muted}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="BELLEK (RAM)" Style="{StaticResource CardTitle}"/>
+                        <TextBlock x:Name="RamValue" Text="–" Style="{StaticResource BigValue}"/>
+                        <Viewbox Stretch="Fill" Height="46" Margin="0,8,0,6">
+                            <Canvas Width="200" Height="50">
+                                <Polyline x:Name="RamLine" Stroke="#BA8CFF" StrokeThickness="1.6"/>
+                            </Canvas>
+                        </Viewbox>
+                        <TextBlock x:Name="RamDetail" Text=" " Style="{StaticResource Muted}"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="AĞ" Style="{StaticResource CardTitle}"/>
+                        <TextBlock x:Name="NetDown" Text="–" Style="{StaticResource BigValue}"/>
+                        <Viewbox Stretch="Fill" Height="46" Margin="0,8,0,6">
+                            <Canvas Width="200" Height="50">
+                                <Polyline x:Name="NetLine" Stroke="#3DD68C" StrokeThickness="1.6"/>
+                            </Canvas>
+                        </Viewbox>
+                        <TextBlock x:Name="NetUp" Text=" " Style="{StaticResource Muted}"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="AÇIK KALMA SÜRESİ" Style="{StaticResource CardTitle}"/>
+                        <TextBlock x:Name="Uptime" Text="–" Style="{StaticResource BigValue}"/>
+                        <TextBlock x:Name="BootTime" Text=" " Style="{StaticResource Muted}" Margin="0,8,0,0"/>
+                        <TextBlock x:Name="ProcCount" Text=" " Style="{StaticResource Muted}" Margin="0,4,0,0"/>
+                    </StackPanel>
+                </Border>
+            </UniformGrid>
+
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="3*"/>
+                    <ColumnDefinition Width="2*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Sürücüler -->
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="SÜRÜCÜLER" Style="{StaticResource CardTitle}"/>
+                        <ItemsControl x:Name="VolumeList">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Margin="0,6,0,10">
+                                        <DockPanel>
+                                            <TextBlock DockPanel.Dock="Right" Text="{Binding Summary}" Foreground="{StaticResource TextSecondary}" FontSize="12"/>
+                                            <TextBlock Text="{Binding Title}" FontWeight="SemiBold" Foreground="{StaticResource TextPrimary}"/>
+                                        </DockPanel>
+                                        <ProgressBar Style="{StaticResource Meter}" Value="{Binding Percent, Mode=OneWay}" Foreground="{Binding BarColor}" Margin="0,6,0,4"/>
+                                        <DockPanel>
+                                            <TextBlock DockPanel.Dock="Right" Text="{Binding Trend}" Style="{StaticResource Muted}"/>
+                                            <TextBlock Text="{Binding Percent, StringFormat={}%{0:0} dolu}" Style="{StaticResource Muted}"/>
+                                        </DockPanel>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <TextBlock Text="FİZİKSEL DİSKLER VE SAĞLIK" Style="{StaticResource CardTitle}" Margin="0,12,0,8"/>
+                        <ItemsControl x:Name="DiskList">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="0,4">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel>
+                                            <TextBlock Foreground="{StaticResource TextPrimary}">
+                                                <Run Text="{Binding Name, Mode=OneWay}"/> <Run Text="·" Foreground="{StaticResource TextSecondary}"/> <Run Text="{Binding Type, Mode=OneWay}" Foreground="{StaticResource TextSecondary}"/> <Run Text="{Binding Size, Mode=OneWay}" Foreground="{StaticResource TextSecondary}"/>
+                                            </TextBlock>
+                                            <TextBlock Text="{Binding Details}" Style="{StaticResource Muted}"/>
+                                        </StackPanel>
+                                        <Border Grid.Column="1" CornerRadius="10" Padding="10,3" VerticalAlignment="Center" Background="#14FFFFFF">
+                                            <TextBlock Text="{Binding Health}" Foreground="{Binding HealthColor}" FontWeight="SemiBold" FontSize="12"/>
+                                        </Border>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+                <!-- Öneriler -->
+                <Border Grid.Column="1" Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="ÖNERİLER" Style="{StaticResource CardTitle}"/>
+                        <TextBlock x:Name="TipsLoading" Text="Bilgisayarın kontrol ediliyor…" Style="{StaticResource Muted}"/>
+                        <ItemsControl x:Name="TipList">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="0,6">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="22"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Ellipse Width="9" Height="9" Fill="{Binding Color}" VerticalAlignment="Top" Margin="0,5,0,0" HorizontalAlignment="Left"/>
+                                        <StackPanel Grid.Column="1">
+                                            <TextBlock Text="{Binding Title}" Foreground="{StaticResource TextPrimary}" TextWrapping="Wrap" FontWeight="SemiBold"/>
+                                            <TextBlock Text="{Binding Detail}" Style="{StaticResource Muted}"/>
+                                        </StackPanel>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- Donanım -->
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <DockPanel Margin="0,0,0,8">
+                        <Button DockPanel.Dock="Right" Content="Panoya kopyala" Click="Copy_Click" FontSize="12"/>
+                        <TextBlock Text="DONANIM VE SİSTEM" Style="{StaticResource CardTitle}" VerticalAlignment="Center" Margin="0"/>
+                    </DockPanel>
+                    <ItemsControl x:Name="HwList">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Margin="0,5">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="220"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{Binding Key}" Foreground="{StaticResource TextSecondary}"/>
+                                    <TextBlock Grid.Column="1" Text="{Binding Value}" Foreground="{StaticResource TextPrimary}" TextWrapping="Wrap"/>
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

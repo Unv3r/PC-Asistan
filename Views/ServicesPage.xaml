@@ -1,0 +1,111 @@
+<UserControl x:Class="PCAsistan.Views.ServicesPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Margin="28,24,16,16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        <StackPanel>
+            <TextBlock Text="Hizmetler ve Zamanlanmış Görevler" Style="{StaticResource PageTitle}"/>
+            <TextBlock x:Name="Subtitle" Style="{StaticResource PageSubtitle}"
+                       Text="Arka planda çalışan hizmetler ve belirli zamanlarda kendiliğinden çalışan görevler. Üçüncü taraf programların (güncelleyiciler, yardımcı araçlar) eklediklerini buradan kapatabilirsin."/>
+        </StackPanel>
+        <TabControl Grid.Row="1" Background="Transparent" BorderThickness="0" Margin="0,4,0,0">
+            <TabItem Header="Hizmetler">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <Border Style="{StaticResource Card}">
+                        <DockPanel>
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                <ComboBox x:Name="ModeBox" Width="190" Margin="0,0,8,0" DisplayMemberPath="Value" SelectedValuePath="Key"/>
+                                <Button Content="Başlangıç türünü uygula" Click="ApplyMode_Click" Margin="0,0,16,0"/>
+                                <Button Content="Başlat" Click="StartSvc_Click" Margin="0,0,8,0"/>
+                                <Button Content="Durdur" Click="StopSvc_Click" Style="{StaticResource DangerBtn}"/>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBox x:Name="SvcSearch" Width="200" TextChanged="SvcFilter_Changed" Margin="0,0,12,0"/>
+                                <CheckBox x:Name="SvcThirdParty" Content="Yalnızca Microsoft dışı" IsChecked="True" Click="SvcFilter_Changed" Margin="0,0,12,0"/>
+                                <CheckBox x:Name="SvcRunning" Content="Yalnızca çalışanlar" Click="SvcFilter_Changed"/>
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+                    <Border Grid.Row="1" Style="{StaticResource Card}">
+                        <DataGrid x:Name="SvcGrid" SelectionChanged="SvcGrid_SelectionChanged">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Hizmet" Binding="{Binding DisplayName}" Width="2*"/>
+                                <DataGridTemplateColumn Header="Durum" Width="100" SortMemberPath="State">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding StateText}" Foreground="{Binding StateColor}" VerticalAlignment="Center"/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTextColumn Header="Başlangıç" Binding="{Binding ModeText}" Width="150"/>
+                                <DataGridTextColumn Header="Yayıncı" Binding="{Binding Company}" Width="*"/>
+                                <DataGridTextColumn Header="Ad" Binding="{Binding Name}" Width="*"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Border>
+                    <Border Grid.Row="2" Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock x:Name="SvcStatus" Foreground="{StaticResource TextPrimary}" FontWeight="SemiBold" Text="Hizmetler yükleniyor…"/>
+                            <TextBlock x:Name="SvcDetail" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,4,0,0"
+                                       Text="Bir hizmet seçince açıklaması burada görünür. Emin olmadığın hizmetleri “Devre dışı” yerine “El ile” yapmak daha güvenlidir: gerektiğinde Windows yine başlatabilir."/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </TabItem>
+            <TabItem Header="Zamanlanmış görevler">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <Border Style="{StaticResource Card}">
+                        <DockPanel>
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                <Button Content="Şimdi çalıştır" Click="RunTask_Click" Margin="0,0,8,0"/>
+                                <Button Content="Etkinleştir" Click="EnableTask_Click" Margin="0,0,8,0"/>
+                                <Button Content="Devre dışı bırak" Click="DisableTask_Click" Style="{StaticResource DangerBtn}"/>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBox x:Name="TaskSearch" Width="200" TextChanged="TaskFilter_Changed" Margin="0,0,12,0"/>
+                                <CheckBox x:Name="TaskHideMs" Content="Windows görevlerini gizle" IsChecked="True" Click="TaskFilter_Changed"/>
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+                    <Border Grid.Row="1" Style="{StaticResource Card}">
+                        <DataGrid x:Name="TaskGrid" SelectionChanged="TaskGrid_SelectionChanged">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Görev" Binding="{Binding Name}" Width="2*"/>
+                                <DataGridTemplateColumn Header="Durum" Width="100" SortMemberPath="Enabled">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding StateText}" Foreground="{Binding StateColor}" VerticalAlignment="Center"/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTextColumn Header="Son çalışma" Binding="{Binding LastRunText}" Width="110" SortMemberPath="LastRun"/>
+                                <DataGridTextColumn Header="Sonraki" Binding="{Binding NextRunText}" Width="130" SortMemberPath="NextRun"/>
+                                <DataGridTextColumn Header="Klasör" Binding="{Binding Folder}" Width="*"/>
+                                <DataGridTextColumn Header="Çalıştırdığı" Binding="{Binding Action}" Width="2*"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Border>
+                    <Border Grid.Row="2" Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock x:Name="TaskStatus" Foreground="{StaticResource TextPrimary}" FontWeight="SemiBold" Text="Görevler yükleniyor…"/>
+                            <TextBlock x:Name="TaskDetail" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </TabItem>
+        </TabControl>
+    </Grid>
+</UserControl>

@@ -1,0 +1,145 @@
+<UserControl x:Class="PCAsistan.Views.EnergyPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="28,24,16,16">
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Content="Yenile" Click="Refresh_Click" VerticalAlignment="Top"/>
+                <StackPanel>
+                    <TextBlock Text="Güç ve Uyku" Style="{StaticResource PageTitle}"/>
+                    <TextBlock Style="{StaticResource PageSubtitle}" TextWrapping="Wrap"
+                               Text="Pili neyin tükettiği, kapak kapalıyken ne kadar pil gittiği ve bilgisayarı neyin uyandırdığı."/>
+                </StackPanel>
+            </DockPanel>
+
+            <Border x:Name="AdminCard" Style="{StaticResource Card}" Visibility="Collapsed">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Content="Yönetici olarak başlat" Click="Admin_Click" Style="{StaticResource AccentBtn}" VerticalAlignment="Center"/>
+                    <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,12,0"
+                               Text="Windows'un uygulama başına tuttuğu gerçek enerji kayıtlarını (son 7 gün) ve uyandırma zamanlayıcılarını görmek için yönetici izni gerekir. Şu an yaklaşık bir gösterge (programların harcadığı işlemci süresi) gösteriliyor."/>
+                </DockPanel>
+            </Border>
+
+            <UniformGrid Columns="3">
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="UYKUDA PİL KAYBI" Style="{StaticResource CardTitle}"/>
+                        <TextBlock x:Name="Drain" Text="–" Style="{StaticResource BigValue}"/>
+                        <TextBlock x:Name="DrainNote" Style="{StaticResource Muted}" Margin="0,8,0,0" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="SON UYANMA" Style="{StaticResource CardTitle}"/>
+                        <TextBlock x:Name="LastWake" Text="–" Style="{StaticResource BigValue}" FontSize="24"/>
+                        <TextBlock x:Name="LastWakeNote" Style="{StaticResource Muted}" Margin="0,8,0,0" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="EKRAN KARTINI UYANIK TUTANLAR" Style="{StaticResource CardTitle}"/>
+                        <TextBlock x:Name="GpuCount" Text="–" Style="{StaticResource BigValue}"/>
+                        <TextBlock x:Name="GpuNote" Style="{StaticResource Muted}" Margin="0,8,0,0" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Border>
+            </UniformGrid>
+
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock x:Name="AppsTitle" Text="PİLİ EN ÇOK TÜKETENLER" Style="{StaticResource CardTitle}"/>
+                    <TextBlock x:Name="AppsNote" Style="{StaticResource Muted}" Margin="0,4,0,8" TextWrapping="Wrap"/>
+                    <ItemsControl x:Name="AppsList">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Margin="0,3" ToolTip="{Binding Path}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="260"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="140"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{Binding Name}" Foreground="{StaticResource TextPrimary}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                                    <ProgressBar Grid.Column="1" Style="{StaticResource Meter}" Value="{Binding Share, Mode=OneWay}" Maximum="{Binding DataContext.MaxShare, RelativeSource={RelativeSource AncestorType=ItemsControl}}" Margin="10,0"/>
+                                    <TextBlock Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center" Foreground="{StaticResource TextSecondary}">
+                                        <Run Text="{Binding ShareText, Mode=OneWay}" Foreground="{StaticResource TextPrimary}"/><Run Text="  "/><Run Text="{Binding Detail, Mode=OneWay}"/>
+                                    </TextBlock>
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <Border x:Name="GpuCard" Style="{StaticResource Card}" Visibility="Collapsed">
+                <StackPanel>
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Content="Seçileni kapat" Click="KillGpu_Click"/>
+                        <TextBlock Text="HARİCİ EKRAN KARTINI KULLANAN PROGRAMLAR (şu an)" Style="{StaticResource CardTitle}" VerticalAlignment="Center"/>
+                    </DockPanel>
+                    <TextBlock Style="{StaticResource Muted}" Margin="0,4,0,8" TextWrapping="Wrap"
+                               Text="Harici ekran kartı (NVIDIA) çalışırken pil süresi belirgin şekilde kısalır. Pille çalışırken burada oyun dışı bir program (başlatıcı, tarayıcı, sohbet uygulaması) görüyorsan kapatmak ya da Windows Ayarlar > Ekran > Grafik bölümünden “Güç tasarrufu” seçmek pil ömrünü uzatır."/>
+                    <DataGrid x:Name="GpuGrid" MaxHeight="240">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Program" Binding="{Binding Name}" Width="220"/>
+                            <DataGridTextColumn Header="Kullanım" Binding="{Binding TypeText}" Width="150"/>
+                            <DataGridTextColumn Header="PID" Binding="{Binding Pid}" Width="70"/>
+                            <DataGridTextColumn Header="Konum" Binding="{Binding Path}" Width="*"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="UYKU OTURUMLARI (pil raporundan)" Style="{StaticResource CardTitle}"/>
+                    <TextBlock Style="{StaticResource Muted}" Margin="0,4,0,8" TextWrapping="Wrap"
+                               Text="Pille uykudayken saatte %1'den az kayıp normaldir. %3'ün üzerindeyse bilgisayar uykuda gerçekten uyumuyor demektir: uyandıran aygıtları kapatmak ya da uyku yerine hazırda bekletme kullanmak işe yarar."/>
+                    <TextBlock x:Name="NoSleeps" Style="{StaticResource Muted}" Text="Son günlerde pille geçen bir uyku kaydı yok." Visibility="Collapsed"/>
+                    <DataGrid x:Name="SleepGrid" MaxHeight="260">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Başlangıç" Binding="{Binding StartText}" Width="120" SortMemberPath="Start"/>
+                            <DataGridTextColumn Header="Tür" Binding="{Binding Kind}" Width="140"/>
+                            <DataGridTextColumn Header="Süre" Binding="{Binding DurationText}" Width="110" SortMemberPath="Hours"/>
+                            <DataGridTextColumn Header="Pil kaybı" Binding="{Binding DropText}" Width="100" SortMemberPath="Drop"/>
+                            <DataGridTemplateColumn Header="Saatlik" Width="*" SortMemberPath="RatePerHour">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate><TextBlock Text="{Binding RateText}" Foreground="{Binding RateColor}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="6,0"/></DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="UYANMA GEÇMİŞİ (son 30 gün)" Style="{StaticResource CardTitle}"/>
+                    <DataGrid x:Name="WakeGrid" MaxHeight="260" Margin="0,8,0,0">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Uyudu" Binding="{Binding SleepText}" Width="140" SortMemberPath="Sleep"/>
+                            <DataGridTextColumn Header="Uyandı" Binding="{Binding WakeText}" Width="140" SortMemberPath="Wake"/>
+                            <DataGridTextColumn Header="Süre" Binding="{Binding DurationText}" Width="100"/>
+                            <DataGridTextColumn Header="Tür" Binding="{Binding Kind}" Width="140"/>
+                            <DataGridTextColumn Header="Uyandıran" Binding="{Binding Source}" Width="*"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                            <Button x:Name="DisableWakeBtn" Content="Seçilenin uyandırmasını kapat" Click="DisableWake_Click" Margin="0,0,8,0"/>
+                            <Button Content="Aygıt Yöneticisi" Click="DevMgr_Click"/>
+                        </StackPanel>
+                        <TextBlock Text="BİLGİSAYARI UYANDIRABİLEN AYGITLAR" Style="{StaticResource CardTitle}" VerticalAlignment="Center"/>
+                    </DockPanel>
+                    <TextBlock x:Name="WakeDevNote" Style="{StaticResource Muted}" Margin="0,4,0,8" TextWrapping="Wrap"
+                               Text="Çantadayken fare ya da ağ kartı bilgisayarı uyandırabilir. Klavyeyi bırakıp fareleri ve ağ kartını kapatmak genelde en iyisidir."/>
+                    <ListBox x:Name="WakeDevs" MaxHeight="200" Background="Transparent" BorderThickness="0" Foreground="{StaticResource TextPrimary}"/>
+                    <TextBlock x:Name="Timers" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,8,0,0" Visibility="Collapsed"/>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

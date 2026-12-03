@@ -1,0 +1,44 @@
+<UserControl x:Class="PCAsistan.Views.NetworkPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Margin="28,24,16,16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        <StackPanel>
+            <TextBlock Text="Ağ İzleme" Style="{StaticResource PageTitle}"/>
+            <TextBlock Style="{StaticResource PageSubtitle}"
+                       Text="Hangi programın internete bağlandığını ve ne kadar veri kullandığını gösterir. Her saniye güncellenir."/>
+        </StackPanel>
+        <Border Grid.Row="1" Style="{StaticResource Card}">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <CheckBox x:Name="ActiveOnly" Content="Yalnızca etkin olanlar" IsChecked="True" Margin="0,0,12,0" Click="Filter_Click"/>
+                    <Button x:Name="AdminBtn" Content="Yönetici olarak başlat" Click="Admin_Click" Style="{StaticResource AccentBtn}" Margin="0,0,8,0"/>
+                    <Button Content="Dosya konumu" Click="Open_Click" Margin="0,0,8,0"/>
+                    <Button Content="Sayaçları sıfırla" x:Name="ResetBtn" Click="Reset_Click"/>
+                </StackPanel>
+                <StackPanel>
+                    <TextBlock x:Name="Summary" Text="–" Foreground="{StaticResource TextPrimary}" FontWeight="SemiBold" FontSize="15"/>
+                    <TextBlock x:Name="Status" Style="{StaticResource Muted}" Margin="0,4,0,0" TextWrapping="Wrap"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+        <Border Grid.Row="2" Style="{StaticResource Card}">
+            <DataGrid x:Name="Grid" MouseDoubleClick="Open_Click">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Program" Binding="{Binding Name}" Width="1.4*"/>
+                    <DataGridTextColumn Header="PID" Binding="{Binding Pid}" Width="60"/>
+                    <DataGridTextColumn x:Name="ColDown" Header="İndirme" Binding="{Binding DownText}" Width="95" SortMemberPath="Down"/>
+                    <DataGridTextColumn x:Name="ColUp" Header="Gönderme" Binding="{Binding UpText}" Width="95" SortMemberPath="Up"/>
+                    <DataGridTextColumn x:Name="ColTotDown" Header="Toplam indirilen" Binding="{Binding TotalDownText}" Width="115" SortMemberPath="TotalDown"/>
+                    <DataGridTextColumn x:Name="ColTotUp" Header="Toplam gönderilen" Binding="{Binding TotalUpText}" Width="120" SortMemberPath="TotalUp"/>
+                    <DataGridTextColumn Header="Bağlantı" Binding="{Binding Connections}" Width="70"/>
+                    <DataGridTextColumn Header="Uzak adresler" Binding="{Binding Remotes}" Width="2*"/>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Border>
+    </Grid>
+</UserControl>

@@ -1,0 +1,356 @@
+using System.Globalization;
+using System.Windows;
+using System.Windows.Controls;
+using PCAsistan.Core;
+
+namespace PCAsistan.Views;
+
+public partial class AutomationPage : UserControl
+{
+    private bool _ready;
+    private static readonly DayOfWeek[] Days =
+        { DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday, DayOfWeek.Friday, DayOfWeek.Saturday, DayOfWeek.Sunday };
+
+    public AutomationPage()
+    {
+        InitializeComponent();
+        var tr = new CultureInfo("tr-TR");
+        DayBox.ItemsSource = Days.Select(d => tr.DateTimeFormat.GetDayName(d)).ToList();
+        HourBox.ItemsSource = Enumerable.Range(0, 24).Select(h => $"{h:00}:00").ToList();
+        Loaded += async (_, _) => await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        _ready = false;
+        var s = AppSettings.Current;
+        TrayOnClose.IsChecked = s.TrayOnClose;
+        StartWithWindows.IsChecked = Autostart.IsEnabled();
+        DiskWarn.IsChecked = s.DiskWarnEnabled;
+        WarnSlider.Value = s.DiskWarnPercent;
+        WarnValue.Text = $"%{s.DiskWarnPercent}";
+        DayBox.SelectedIndex = Array.IndexOf(Days, s.AutoCleanDay);
+        HourBox.SelectedIndex = s.AutoCleanHour;
+        bool exists = await Task.Run(Autostart.AutoCleanTaskExists);
+        AutoClean.IsChecked = exists;
+        if (s.AutoCleanEnabled != exists) { s.AutoCleanEnabled = exists; s.Save(); }
+        ShowLast();
+
+        GameMode.IsChecked = s.GameModeEnabled;
+        GamePerf.IsChecked = s.GameModePerformance;
+        GameOverlay.IsChecked = s.GameModeShowOverlay;
+        CloseApps.ItemsSource = s.GameModeCloseApps.ToList();
+        Overlay.IsChecked = OverlayWindow.IsShown;
+        CornerBox.SelectedIndex = s.OverlayCorner;
+        Ntfy.IsChecked = s.NtfyEnabled;
+        NtfyServer.Text = s.NtfyServer;
+        NtfyTopic.Text = s.NtfyTopic;
+        NtfyDisk.IsChecked = s.NtfyDisk;
+        NtfyTemp.IsChecked = s.NtfyTemp;
+        NtfyClean.IsChecked = s.NtfyClean;
+        Surge.IsChecked = s.SurgeEnabled;
+        foreach (ComboBoxItem i in SurgeGb.Items) i.IsSelected = (string)i.Tag == s.SurgeGb.ToString();
+        Profiles.IsChecked = s.ProfilesEnabled;
+        Rules.ItemsSource = s.Profiles;
+        ShowProfileNote();
+        Remote.IsChecked = s.RemoteEnabled;
+        RemotePin.Text = s.RemotePin;
+        ShowRemoteHelp();
+        _ready = true;
+    }
+
+    // ---- Oyun modu ----
+    private void Game_Click(object sender, RoutedEventArgs e)
+    {
+        if (!_ready) return;
+        var s = AppSettings.Current;
+        s.GameModeEnabled = GameMode.IsChecked == true;
+        s.GameModePerformance = GamePerf.IsChecked == true;
+        s.GameModeShowOverlay = GameOverlay.IsChecked == true;
+        s.Save();
+        Saved(s.GameModeEnabled ? "✓ Oyun modu açık. Kütüphanedeki bir oyun ön plana gelince birkaç saniye içinde devreye girer." : "✓ Ayarlar kaydedildi.");
+    }
+
+    private void RunningApps_Open(object? sender, EventArgs e) => RunningApps.ItemsSource = RunningAppList();
+
+    /// <summary>Kullanıcının çalışan programları: exe yolu → "Açıklama (dosya.exe)".</summary>
+    public static List<KeyValuePair<string, string>> RunningAppList()
+    {
+        var self = Environment.ProcessPath ?? "";
+        var apps = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var p in System.Diagnostics.Process.GetProcesses())
+        {
+            try
+            {
+                if (p.SessionId == 0) continue;
+                var path = p.MainModule?.FileName;
+                if (path == null || path.Equals(self, StringComparison.OrdinalIgnoreCase) ||
+                    path.StartsWith(Environment.GetFolderPath(Environment.SpecialFolder.Windows), StringComparison.OrdinalIgnoreCase)) continue;
+                if (apps.ContainsKey(path)) continue;
+                string desc = p.ProcessName;
+                try { var d = p.MainModule!.FileVersionInfo.FileDescription; if (!string.IsNullOrWhiteSpace(d)) desc = d.Trim(); } catch { }
+                apps[path] = $"{desc}  ({System.IO.Path.GetFileName(path)})";
+            }
+            catch { }
+            finally { p.Dispose(); }
+        }
+        return apps.OrderBy(a => a.Value).ToList();
+    }
+
+    private void AddCloseApp_Click(object sender, RoutedEventArgs e)
+    {
+        if (RunningApps.SelectedValue is not string path) { Sys.Info("Açılır listeden çalışan bir program seç."); return; }
+        var s = AppSettings.Current;
+        if (!s.GameModeCloseApps.Contains(path, StringComparer.OrdinalIgnoreCase)) s.GameModeCloseApps.Add(path);
+        s.Save();
+        CloseApps.ItemsSource = s.GameModeCloseApps.ToList();
+        Saved();
+    }
+
+    private void RemoveCloseApp_Click(object sender, RoutedEventArgs e)
+    {
+        if (CloseApps.SelectedItem is not string path) return;
+        AppSettings.Current.GameModeCloseApps.RemoveAll(p => p.Equals(path, StringComparison.OrdinalIgnoreCase));
+        AppSettings.Current.Save();
+        CloseApps.ItemsSource = AppSettings.Current.GameModeCloseApps.ToList();
+        Saved();
+    }
+
+    // ---- İzleme penceresi ----
+    private void Overlay_Click(object sender, RoutedEventArgs e)
+    {
+        if (!_ready) return;
+        if ((Overlay.IsChecked == true) != OverlayWindow.IsShown) OverlayWindow.Toggle();
+    }
+
+    private void Corner_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        if (!_ready) return;
+        AppSettings.Current.OverlayCorner = CornerBox.SelectedIndex;
+        AppSettings.Current.Save();
+        OverlayWindow.Reposition();
+        Saved();
+    }
+
+    // ---- Telefon bildirimleri ----
+    private void SaveNtfy()
+    {
+        var s = AppSettings.Current;
+        s.NtfyEnabled = Ntfy.IsChecked == true;
+        s.NtfyServer = string.IsNullOrWhiteSpace(NtfyServer.Text) ? "https://ntfy.sh" : NtfyServer.Text.Trim();
+        s.NtfyTopic = NtfyTopic.Text.Trim();
+        s.NtfyDisk = NtfyDisk.IsChecked == true;
+        s.NtfyTemp = NtfyTemp.IsChecked == true;
+        s.NtfyClean = NtfyClean.IsChecked == true;
+        s.Save();
+    }
+
+    private void Ntfy_Click(object sender, RoutedEventArgs e)
+    {
+        if (!_ready) return;
+        if (Ntfy.IsChecked == true && string.IsNullOrWhiteSpace(NtfyTopic.Text)) NtfyTopic.Text = NotifyService.NewTopic();
+        SaveNtfy();
+        Saved();
+    }
+
+    private void NtfyText_Changed(object sender, RoutedEventArgs e) { if (_ready) { SaveNtfy(); Saved(); } }
+
+    private void NtfyRandom_Click(object sender, RoutedEventArgs e)
+    {
+        NtfyTopic.Text = NotifyService.NewTopic();
+        SaveNtfy();
+        Saved();
+    }
+
+    private void NtfyCopy_Click(object sender, RoutedEventArgs e)
+    {
+        try { Clipboard.SetText(NtfyTopic.Text); NtfyStatus.Text = "Konu adı kopyalandı."; } catch { }
+    }
+
+    private async void NtfyTest_Click(object sender, RoutedEventArgs e)
+    {
+        SaveNtfy();
+        if (string.IsNullOrWhiteSpace(AppSettings.Current.NtfyTopic)) { NtfyStatus.Text = "Önce bir konu adı gir ya da “Rastgele ad”a bas."; return; }
+        NtfyStatus.Text = "Gönderiliyor…";
+        var err = await NotifyService.SendAsync("PC Asistan", "Deneme bildirimi: telefon bildirimleri çalışıyor.", 3, "white_check_mark", force: true);
+        NtfyStatus.Text = err == null ? "✓ Gönderildi. Telefonunda göründüyse kurulum tamam." : "Gönderilemedi: " + err;
+    }
+
+    private void ShowLast()
+    {
+        var s = AppSettings.Current;
+        LastClean.Text = s.LastAutoClean is DateTime t
+            ? $"Son otomatik temizlik: {t:dd.MM.yyyy HH:mm} · {Fmt.Bytes(s.LastAutoCleanFreed)} boşaltıldı"
+            : "Henüz otomatik temizlik yapılmadı.";
+    }
+
+    private void Saved(string msg = "✓ Ayarlar kaydedildi.") => SavedNote.Text = msg;
+
+    private void Save_Click(object sender, RoutedEventArgs e)
+    {
+        if (!_ready) return;
+        var s = AppSettings.Current;
+        s.TrayOnClose = TrayOnClose.IsChecked == true;
+        s.DiskWarnEnabled = DiskWarn.IsChecked == true;
+        s.DiskWarnPercent = (int)WarnSlider.Value;
+        s.Save();
+        Saved();
+    }
+
+    private void Slider_Changed(object sender, RoutedPropertyChangedEventArgs<double> e)
+    {
+        if (WarnValue == null) return;
+        WarnValue.Text = $"%{(int)WarnSlider.Value}";
+        Save_Click(sender, e);
+    }
+
+    private void Autostart_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            Autostart.Set(StartWithWindows.IsChecked == true);
+            Saved(StartWithWindows.IsChecked == true ? "✓ Windows açılışında arka planda başlayacak." : "✓ Windows açılışında başlatma kapatıldı.");
+        }
+        catch (Exception ex) { Sys.Info("Ayar değiştirilemedi: " + ex.Message); }
+    }
+
+    private async void AutoClean_Click(object sender, RoutedEventArgs e) => await ApplySchedule();
+
+    private async void Schedule_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        if (!_ready) return;
+        var s = AppSettings.Current;
+        s.AutoCleanDay = Days[Math.Max(0, DayBox.SelectedIndex)];
+        s.AutoCleanHour = Math.Max(0, HourBox.SelectedIndex);
+        s.Save();
+        if (AutoClean.IsChecked == true) await ApplySchedule();
+    }
+
+    private async Task ApplySchedule()
+    {
+        if (!_ready) return;
+        var s = AppSettings.Current;
+        bool on = AutoClean.IsChecked == true;
+        var day = s.AutoCleanDay; var hour = s.AutoCleanHour;
+        var err = await Task.Run(() => Autostart.SetAutoClean(on, day, hour));
+        if (err != null)
+        {
+            Sys.Info("Zamanlanmış görev oluşturulamadı:\n" + err);
+            AutoClean.IsChecked = false;
+            on = false;
+        }
+        s.AutoCleanEnabled = on; s.Save();
+        ActionLog.Add(ActionKind.Other, on ? $"Haftalık temizlik açıldı ({DayBox.SelectedItem} {HourBox.SelectedItem})" : "Haftalık temizlik kapatıldı");
+        Saved(on ? $"✓ Her {DayBox.SelectedItem} saat {HourBox.SelectedItem}'da otomatik temizlik yapılacak." : "✓ Otomatik temizlik kapatıldı.");
+    }
+
+    private async void RunNow_Click(object sender, RoutedEventArgs e)
+    {
+        RunNowBtn.IsEnabled = false;
+        LastClean.Text = "Temizleniyor…";
+        long freed = await Task.Run(Autostart.RunSafeClean);
+        ShowLast();
+        RunNowBtn.IsEnabled = true;
+        App.Current.Tray?.Notify("Temizlik tamamlandı", $"{Fmt.Bytes(freed)} alan boşaltıldı.");
+    }
+
+    private void TestNotify_Click(object sender, RoutedEventArgs e)
+    {
+        var c = SystemInfo.Volumes().FirstOrDefault();
+        App.Current.Tray?.Notify(c != null ? $"{c.Title} %{c.Percent:0} dolu" : "Disk uyarısı",
+                                 c != null ? $"{Fmt.Bytes(c.Free)} boş alan var. (Bu bir örnek bildirimdir.)" : "Örnek bildirim.",
+                                 System.Windows.Forms.ToolTipIcon.Warning);
+    }
+
+    // ---- Ani dolma alarmı ----
+    private void Surge_Changed(object sender, RoutedEventArgs e)
+    {
+        if (!_ready) return;
+        var s = AppSettings.Current;
+        s.SurgeEnabled = Surge.IsChecked == true;
+        if (SurgeGb.SelectedItem is ComboBoxItem { Tag: string t }) s.SurgeGb = int.Parse(t);
+        s.Save();
+        if (s.SurgeEnabled) DiskWatchService.Start(); else if (!InstallTrackerService.Tracking) DiskWatchService.Stop();
+        Saved();
+    }
+
+    // ---- Otomatik profiller ----
+    private void ShowProfileNote()
+    {
+        var s = AppSettings.Current;
+        ProfileNote.Text = !s.ProfilesEnabled ? "" : ProfileService.ActiveRule is string r ? $"Şu an geçerli: {r}" : s.Profiles.Count == 0 ? "Henüz kural yok." : "Şu an uyan kural yok; senin seçtiğin mod kullanılıyor.";
+    }
+
+    private void Profiles_Click(object sender, RoutedEventArgs e)
+    {
+        var s = AppSettings.Current;
+        s.ProfilesEnabled = Profiles.IsChecked == true;
+        s.Save();
+        ShowProfileNote();
+        Saved(s.ProfilesEnabled ? "✓ Otomatik profiller açık; kurallar 15 saniyede bir denetlenir." : "✓ Otomatik profiller kapalı.");
+    }
+
+    private void Rule_Changed(object sender, RoutedEventArgs e)
+    {
+        if (!_ready) return;
+        AppSettings.Current.Save();
+        Saved();
+    }
+
+    private void RuleAdd_Click(object sender, RoutedEventArgs e)
+    {
+        AppSettings.Current.Profiles.Add(new ProfileRule { Condition = "app", Value = "", Mode = 3 });
+        AppSettings.Current.Save();
+        Rules.ItemsSource = null; Rules.ItemsSource = AppSettings.Current.Profiles;
+    }
+
+    private void RuleDelete_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not FrameworkElement { DataContext: ProfileRule r }) return;
+        AppSettings.Current.Profiles.Remove(r);
+        AppSettings.Current.Save();
+        Rules.ItemsSource = null; Rules.ItemsSource = AppSettings.Current.Profiles;
+    }
+
+    private void RuleSamples_Click(object sender, RoutedEventArgs e)
+    {
+        var s = AppSettings.Current;
+        void Add(string c, string v, int m) { if (!s.Profiles.Any(r => r.Condition == c && r.Value == v)) s.Profiles.Add(new ProfileRule { Condition = c, Value = v, Mode = m }); }
+        Add("app", "studio64.exe", 3);   // Android Studio
+        Add("app", "Docker Desktop.exe", 3);
+        Add("time", "23:00-07:00", 1);
+        Add("battery", "", 1);
+        s.Save();
+        Rules.ItemsSource = null; Rules.ItemsSource = s.Profiles;
+        Saved("✓ Örnek kurallar eklendi: Android Studio ve Docker açıkken Performans, gece ve pilde Sessiz. İstediğin gibi düzenleyebilirsin.");
+    }
+
+    // ---- Telefondan komut ----
+    private void ShowRemoteHelp()
+    {
+        var s = AppSettings.Current;
+        RemoteHelp.Text = string.IsNullOrWhiteSpace(s.NtfyTopic)
+            ? "Önce yukarıda bir konu adı belirle."
+            : $"ntfy uygulamasında “{RemoteService.CommandTopic}” konusuna da abone ol ve komutları oraya yaz, ör. “{(s.RemotePin.Length >= 4 ? s.RemotePin : "1234")} durum”. " +
+              "Yanıtlar normal bildirim konusuna gelir. 5 dakikadan eski komutlar çalıştırılmaz.\n\n" + RemoteService.Help;
+    }
+
+    private void Remote_Changed(object sender, RoutedEventArgs e)
+    {
+        if (!_ready) return;
+        var s = AppSettings.Current;
+        var pin = RemotePin.Text.Trim();
+        if (Remote.IsChecked == true && (pin.Length < 4 || !pin.All(char.IsDigit)))
+        {
+            if (sender == Remote) { Sys.Info("Önce en az 4 haneli bir PIN belirle (yalnızca rakam)."); Remote.IsChecked = false; }
+            s.RemoteEnabled = false;
+        }
+        else s.RemoteEnabled = Remote.IsChecked == true;
+        if (s.RemoteEnabled && !s.NtfyEnabled) { Sys.Info("Komutların çalışması için “Önemli uyarıları telefonuma da gönder” de açık olmalı."); }
+        s.RemotePin = pin;
+        s.Save();
+        if (s.RemoteEnabled) RemoteService.Start();
+        ShowRemoteHelp();
+        Saved(s.RemoteEnabled ? "✓ Telefondan komut açık." : "✓ Ayarlar kaydedildi.");
+    }
+}

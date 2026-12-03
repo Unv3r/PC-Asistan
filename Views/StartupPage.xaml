@@ -1,0 +1,43 @@
+<UserControl x:Class="PCAsistan.Views.StartupPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Margin="28,24,16,16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        <StackPanel>
+            <TextBlock Text="Başlangıç Programları" Style="{StaticResource PageTitle}"/>
+            <TextBlock Text="Bilgisayar açılırken kendiliğinden başlayan programlar. Gereksizleri kapatmak açılışı hızlandırır. Kapatmak programı silmez; istediğin zaman tekrar açabilirsin." Style="{StaticResource PageSubtitle}"/>
+        </StackPanel>
+        <Border Grid.Row="1" Style="{StaticResource Card}">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <Button Content="Konumu aç" Click="Open_Click" Margin="0,0,8,0"/>
+                    <Button Content="Yenile" Click="Refresh_Click"/>
+                </StackPanel>
+                <TextBlock x:Name="Summary" VerticalAlignment="Center" Foreground="{StaticResource TextPrimary}" FontWeight="SemiBold"/>
+            </DockPanel>
+        </Border>
+        <Border Grid.Row="2" Style="{StaticResource Card}">
+            <DataGrid x:Name="Grid" SelectionMode="Single">
+                <DataGrid.Columns>
+                    <DataGridTemplateColumn Header="Durum" Width="120" SortMemberPath="Enabled">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <ToggleButton IsChecked="{Binding Enabled, Mode=OneWay}" IsEnabled="{Binding CanChange}" Click="Toggle_Click"
+                                              Content="{Binding StateText}" Width="80" HorizontalAlignment="Left"
+                                              ToolTip="Açmak / kapatmak için tıkla"/>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTextColumn Header="Program" Binding="{Binding Name}" Width="*"/>
+                    <DataGridTextColumn Header="Yayıncı" Binding="{Binding Publisher}" Width="*"/>
+                    <DataGridTextColumn Header="Kapsam" Binding="{Binding Scope}" Width="120"/>
+                    <DataGridTextColumn Header="Komut" Binding="{Binding Command}" Width="2*"/>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Border>
+    </Grid>
+</UserControl>

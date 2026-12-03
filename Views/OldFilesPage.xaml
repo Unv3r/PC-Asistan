@@ -1,0 +1,73 @@
+<UserControl x:Class="PCAsistan.Views.OldFilesPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:v="clr-namespace:PCAsistan.Views">
+    <Grid Margin="28,24,16,16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        <StackPanel>
+            <TextBlock Text="Kullanılmayan Dosyalar" Style="{StaticResource PageTitle}"/>
+            <TextBlock Text="Uzun süredir açılmamış ve değiştirilmemiş büyük dosyaları bul. Silebilir ya da harici bir diske taşıyarak arşivleyebilirsin. (1 MB üzeri dosyalar listelenir.)" Style="{StaticResource PageSubtitle}"/>
+        </StackPanel>
+        <v:ScanBar Grid.Row="1"/>
+
+        <Border Grid.Row="2" Style="{StaticResource Card}">
+            <WrapPanel>
+                <StackPanel Margin="0,0,16,0">
+                    <TextBlock Text="Kullanılmama süresi" Style="{StaticResource Muted}" Margin="0,0,0,4"/>
+                    <ComboBox x:Name="AgeBox" Width="150" SelectionChanged="Filter_Changed">
+                        <ComboBoxItem Content="3 aydan fazla" Tag="90"/>
+                        <ComboBoxItem Content="6 aydan fazla" Tag="180" IsSelected="True"/>
+                        <ComboBoxItem Content="1 yıldan fazla" Tag="365"/>
+                        <ComboBoxItem Content="2 yıldan fazla" Tag="730"/>
+                        <ComboBoxItem Content="5 yıldan fazla" Tag="1825"/>
+                    </ComboBox>
+                </StackPanel>
+                <StackPanel Margin="0,0,16,0">
+                    <TextBlock Text="En küçük boyut" Style="{StaticResource Muted}" Margin="0,0,0,4"/>
+                    <ComboBox x:Name="SizeBox" Width="120" SelectionChanged="Filter_Changed">
+                        <ComboBoxItem Content="1 MB" Tag="1"/>
+                        <ComboBoxItem Content="10 MB" Tag="10" IsSelected="True"/>
+                        <ComboBoxItem Content="100 MB" Tag="100"/>
+                        <ComboBoxItem Content="500 MB" Tag="500"/>
+                        <ComboBoxItem Content="1 GB" Tag="1024"/>
+                    </ComboBox>
+                </StackPanel>
+                <StackPanel Margin="0,0,16,0">
+                    <TextBlock Text="Tür" Style="{StaticResource Muted}" Margin="0,0,0,4"/>
+                    <ComboBox x:Name="CatBox" Width="140" SelectionChanged="Filter_Changed"/>
+                </StackPanel>
+                <CheckBox x:Name="ExcludeSys" Content="Sistem ve program klasörlerini gizle" IsChecked="True" VerticalAlignment="Bottom"
+                          Checked="Filter_Changed" Unchecked="Filter_Changed" Margin="0,0,0,4"/>
+            </WrapPanel>
+        </Border>
+
+        <Border Grid.Row="3" Style="{StaticResource Card}">
+            <DockPanel>
+                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                        <Button Content="Konumu aç" Click="Reveal_Click" Margin="0,0,8,0"/>
+                        <Button Content="Başka yere taşı…" Click="Move_Click" Margin="0,0,8,0" ToolTip="Örneğin harici diske arşivle"/>
+                        <Button Content="Seçilenleri sil" Click="Delete_Click" Style="{StaticResource DangerBtn}"/>
+                    </StackPanel>
+                    <TextBlock x:Name="Summary" VerticalAlignment="Center" Foreground="{StaticResource TextPrimary}" FontWeight="SemiBold"
+                               Text="Önce yukarıdan bir tarama başlat."/>
+                </DockPanel>
+                <DataGrid x:Name="Grid" MouseDoubleClick="Reveal_Click">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Dosya" Binding="{Binding Name}" Width="2*"/>
+                        <DataGridTextColumn Header="Boyut" Binding="{Binding SizeText}" Width="85" SortMemberPath="Size"/>
+                        <DataGridTextColumn Header="Son kullanım" Binding="{Binding LastUsedText}" Width="110" SortMemberPath="LastUsed"/>
+                        <DataGridTextColumn Header="Değiştirilme" Binding="{Binding LastWriteText}" Width="100" SortMemberPath="LastWrite"/>
+                        <DataGridTextColumn Header="Tür" Binding="{Binding Category}" Width="85"/>
+                        <DataGridTextColumn Header="Klasör" Binding="{Binding Folder}" Width="2*"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </DockPanel>
+        </Border>
+    </Grid>
+</UserControl>

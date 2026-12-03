@@ -1,0 +1,33 @@
+<UserControl x:Class="PCAsistan.Views.ReportPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="28,24,16,16">
+            <TextBlock Text="Rapor" Style="{StaticResource PageTitle}"/>
+            <TextBlock Style="{StaticResource PageSubtitle}"
+                       Text="Bilgisayarının durumunu tek sayfalık bir HTML raporunda topla. Tarayıcıda açılır; yazdırabilir, PDF olarak kaydedebilir ya da teknik destek için paylaşabilirsin."/>
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="RAPORA EKLENECEKLER" Style="{StaticResource CardTitle}"/>
+                    <UniformGrid Columns="3" Margin="0,8,0,0">
+                        <CheckBox x:Name="CSystem" Content="Donanım ve sistem" IsChecked="True" Margin="0,4"/>
+                        <CheckBox x:Name="CStorage" Content="Depolama analizi (son tarama)" IsChecked="True" Margin="0,4"/>
+                        <CheckBox x:Name="CCleanup" Content="Temizlenebilir alan" IsChecked="True" Margin="0,4"/>
+                        <CheckBox x:Name="CPrograms" Content="Kullanılmayan programlar" IsChecked="True" Margin="0,4"/>
+                        <CheckBox x:Name="CStartup" Content="Başlangıç programları" IsChecked="True" Margin="0,4"/>
+                        <CheckBox x:Name="CGames" Content="Oyunlar" IsChecked="True" Margin="0,4"/>
+                        <CheckBox x:Name="CAi" Content="Yapay zekâ modelleri ve sanal diskler" IsChecked="True" Margin="0,4"/>
+                        <CheckBox x:Name="CBattery" Content="Pil" IsChecked="True" Margin="0,4"/>
+                        <CheckBox x:Name="CHistory" Content="Son işlemler" IsChecked="True" Margin="0,4"/>
+                    </UniformGrid>
+                    <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
+                        <Button x:Name="BuildBtn" Content="Raporu oluştur ve aç" Click="Build_Click" Style="{StaticResource AccentBtn}" Margin="0,0,8,0"/>
+                        <Button Content="Rapor klasörünü aç" Click="Folder_Click"/>
+                    </StackPanel>
+                    <TextBlock x:Name="Status" Style="{StaticResource Muted}" Margin="0,12,0,0" TextWrapping="Wrap"
+                               Text="Depolama bölümü için önce Depolama Analizi'nde tarama yapmış olman gerekir. Rapor hazırlamak 10–60 saniye sürebilir."/>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

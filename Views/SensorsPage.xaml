@@ -1,0 +1,104 @@
+<UserControl x:Class="PCAsistan.Views.SensorsPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:v="clr-namespace:PCAsistan.Views">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="28,24,16,16">
+            <TextBlock Text="Sıcaklık ve Sensörler" Style="{StaticResource PageTitle}"/>
+            <TextBlock x:Name="Subtitle" Style="{StaticResource PageSubtitle}"
+                       Text="İşlemci, ekran kartı ve disklerin anlık yükü ile sıcaklıkları. Her 2 saniyede güncellenir."/>
+
+            <UniformGrid Columns="4">
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="İŞLEMCİ YÜKÜ" Style="{StaticResource CardTitle}"/>
+                        <TextBlock x:Name="CpuLoad" Text="–" Style="{StaticResource BigValue}"/>
+                        <TextBlock x:Name="CpuClock" Style="{StaticResource Muted}" Margin="0,8,0,0"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock x:Name="CpuTempTitle" Text="SİSTEM SICAKLIĞI" Style="{StaticResource CardTitle}"/>
+                        <TextBlock x:Name="CpuTemp" Text="–" Style="{StaticResource BigValue}"/>
+                        <TextBlock x:Name="CpuTempNote" Style="{StaticResource Muted}" Margin="0,8,0,0" TextWrapping="Wrap"
+                                   Text="ACPI termal bölgesi (işlemci çevresi)"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="EKRAN KARTI" Style="{StaticResource CardTitle}"/>
+                        <TextBlock x:Name="GpuTemp" Text="–" Style="{StaticResource BigValue}"/>
+                        <TextBlock x:Name="GpuNote" Style="{StaticResource Muted}" Margin="0,8,0,0" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="BELLEK" Style="{StaticResource CardTitle}"/>
+                        <TextBlock x:Name="Ram" Text="–" Style="{StaticResource BigValue}"/>
+                        <TextBlock x:Name="RamNote" Style="{StaticResource Muted}" Margin="0,8,0,0"/>
+                    </StackPanel>
+                </Border>
+            </UniformGrid>
+
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="SON 2 DAKİKA · SICAKLIK (°C)" Style="{StaticResource CardTitle}"/>
+                    <TextBlock Style="{StaticResource Muted}" Margin="0,2,0,0">
+                        <Run Text="━" Foreground="#FF8A4C"/> <Run Text="Sistem   "/>
+                        <Run Text="━" Foreground="#3DD68C"/> <Run Text="Ekran kartı"/>
+                    </TextBlock>
+                    <Grid Height="200" Margin="0,6,0,0">
+                        <v:LineChart x:Name="TempChart" Unit="°" DateFormat="HH:mm:ss"/>
+                        <v:LineChart x:Name="GpuChart" Unit="°" DateFormat="HH:mm:ss" ShowAxes="False"/>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="SON 2 DAKİKA · YÜK (%)" Style="{StaticResource CardTitle}"/>
+                    <TextBlock Style="{StaticResource Muted}" Margin="0,2,0,0">
+                        <Run Text="━" Foreground="#4F8CFF"/> <Run Text="İşlemci   "/>
+                        <Run Text="━" Foreground="#B07CFF"/> <Run Text="Ekran kartı"/>
+                    </TextBlock>
+                    <Grid Height="180" Margin="0,6,0,0">
+                        <v:LineChart x:Name="LoadChart" DateFormat="HH:mm:ss"/>
+                        <v:LineChart x:Name="GpuLoadChart" DateFormat="HH:mm:ss" ShowAxes="False"/>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="ÇEKİRDEK BAŞINA YÜK" Style="{StaticResource CardTitle}"/>
+                    <ItemsControl x:Name="Cores" Margin="0,8,0,0">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate><UniformGrid Columns="4"/></ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Margin="0,0,16,10">
+                                    <DockPanel>
+                                        <TextBlock DockPanel.Dock="Right" Text="{Binding LoadText}" Style="{StaticResource Muted}"/>
+                                        <TextBlock Text="{Binding Label}" Foreground="{StaticResource TextPrimary}" FontSize="12"/>
+                                    </DockPanel>
+                                    <ProgressBar Value="{Binding Load}" Style="{StaticResource Meter}" Height="6" Margin="0,4,0,0"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="DİSKLER" Style="{StaticResource CardTitle}"/>
+                    <TextBlock x:Name="DiskTemps" Foreground="{StaticResource TextPrimary}" FontSize="13" LineHeight="22" Margin="0,6,0,0"/>
+                </StackPanel>
+            </Border>
+
+            <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="4,4,4,0"
+                       Text="Not: Windows, işlemci çekirdek sıcaklığını doğrudan vermez; gösterilen değer anakartın ACPI termal sensörüdür ve genelde çekirdek sıcaklığından biraz düşüktür. Ekran kartı değerleri NVIDIA sürücüsünden (nvidia-smi) okunur."/>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

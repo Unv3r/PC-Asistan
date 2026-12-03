@@ -1,0 +1,59 @@
+<UserControl x:Class="PCAsistan.Views.GamesPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Margin="28,24,16,16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        <StackPanel>
+            <TextBlock Text="Oyunlar" Style="{StaticResource PageTitle}"/>
+            <TextBlock Style="{StaticResource PageSubtitle}"
+                       Text="Steam, Epic, GOG ve diğer kurulu oyunlar; boyutları, hangi sürücüde oldukları ve en son ne zaman oynandıkları."/>
+        </StackPanel>
+        <Border Grid.Row="1" Style="{StaticResource Card}">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Content="Oyna" Click="Play_Click" Margin="0,0,8,0"/>
+                    <Button Content="Klasörü aç" Click="Open_Click" Margin="0,0,8,0"/>
+                    <Button Content="Başka sürücüye taşı…" Click="Move_Click" Margin="0,0,8,0"/>
+                    <Button Content="Kaldır" Click="Uninstall_Click" Style="{StaticResource DangerBtn}"/>
+                </StackPanel>
+                <WrapPanel VerticalAlignment="Center">
+                    <ComboBox x:Name="FilterBox" Width="230" SelectionChanged="Filter_Changed">
+                        <ComboBoxItem Content="Tüm oyunlar" Tag="0" IsSelected="True"/>
+                        <ComboBoxItem Content="2 aydır oynanmayanlar" Tag="60"/>
+                        <ComboBoxItem Content="6 aydır oynanmayanlar" Tag="180"/>
+                        <ComboBoxItem Content="Yalnızca C: sürücüsündekiler" Tag="C"/>
+                    </ComboBox>
+                    <StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
+                        <TextBlock x:Name="Summary" Foreground="{StaticResource TextPrimary}" FontWeight="SemiBold" Text="Oyunlar aranıyor…"/>
+                        <TextBlock x:Name="Status" Style="{StaticResource Muted}"/>
+                    </StackPanel>
+                </WrapPanel>
+            </DockPanel>
+        </Border>
+        <Border Grid.Row="2" Style="{StaticResource Card}">
+            <DataGrid x:Name="Grid" SelectionMode="Single" MouseDoubleClick="Open_Click">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Oyun" Binding="{Binding Name}" Width="2*"/>
+                    <DataGridTextColumn Header="Mağaza" Binding="{Binding Store}" Width="*"/>
+                    <DataGridTextColumn Header="Sürücü" Binding="{Binding Drive}" Width="70"/>
+                    <DataGridTextColumn Header="Boyut" Binding="{Binding SizeText}" Width="90" SortMemberPath="Size"/>
+                    <DataGridTemplateColumn Header="Son oynanma" Width="140" SortMemberPath="LastSort">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Ellipse Width="8" Height="8" Fill="{Binding UsageColor}" Margin="0,0,8,0"/>
+                                    <TextBlock Text="{Binding LastPlayedText}" Foreground="{StaticResource TextPrimary}"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTextColumn Header="Konum" Binding="{Binding InstallDir}" Width="2*"/>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Border>
+    </Grid>
+</UserControl>

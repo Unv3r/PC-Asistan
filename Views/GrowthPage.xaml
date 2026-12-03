@@ -1,0 +1,80 @@
+<UserControl x:Class="PCAsistan.Views.GrowthPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:v="clr-namespace:PCAsistan.Views">
+    <Grid Margin="28,24,16,16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        <StackPanel>
+            <TextBlock Text="Klasör Büyümesi" Style="{StaticResource PageTitle}"/>
+            <TextBlock Style="{StaticResource PageSubtitle}" TextWrapping="Wrap"
+                       Text="Her taramada klasör boyutları kaydedilir; iki tarama arasında hangi klasörün büyüdüğünü ya da küçüldüğünü görürsün. PC Asistan tepside çalışıyorsa, bilgisayar boştayken sürücüler haftada bir kendiliğinden taranır."/>
+        </StackPanel>
+        <v:ScanBar Grid.Row="1"/>
+        <Border Grid.Row="2" Style="{StaticResource Card}">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <CheckBox x:Name="Leaves" Content="Yalnızca asıl değişen klasörler" IsChecked="True" Click="Compare_Click" Margin="0,0,12,0"/>
+                    <Button Content="Konumu aç" Click="Open_Click"/>
+                </StackPanel>
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal">
+                        <ComboBox x:Name="RootBox" Width="120" SelectionChanged="Root_Changed" Margin="0,0,12,0"/>
+                        <TextBlock Text="karşılaştır:" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <ComboBox x:Name="BeforeBox" Width="230" DisplayMemberPath="Label" SelectionChanged="Compare_Click"/>
+                        <TextBlock Text="→" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center" Margin="8,0"/>
+                        <ComboBox x:Name="AfterBox" Width="230" DisplayMemberPath="Label" SelectionChanged="Compare_Click"/>
+                    </StackPanel>
+                    <TextBlock x:Name="Summary" Foreground="{StaticResource TextPrimary}" FontWeight="SemiBold" FontSize="15" Margin="0,10,0,0"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+        <TabControl Grid.Row="3" Background="Transparent" BorderThickness="0" Margin="0,4,0,0" SelectionChanged="Tab_Changed">
+            <TabItem Header="Taramalar arası">
+        <Border Style="{StaticResource Card}">
+            <DataGrid x:Name="Grid" MouseDoubleClick="Open_Click">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Klasör" Binding="{Binding Path}" Width="3*"/>
+                    <DataGridTextColumn Header="Önce" Binding="{Binding BeforeText}" Width="100" SortMemberPath="Before"/>
+                    <DataGridTextColumn Header="Sonra" Binding="{Binding AfterText}" Width="100" SortMemberPath="After"/>
+                    <DataGridTemplateColumn Header="Değişim" Width="110" SortMemberPath="Delta">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate><TextBlock Text="{Binding DeltaText}" Foreground="{Binding DeltaColor}" FontWeight="SemiBold" VerticalAlignment="Center"/></DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Border>
+            </TabItem>
+            <TabItem x:Name="LiveTab" Header="Son 24 saat (canlı)">
+                <Border Style="{StaticResource Card}">
+                    <DockPanel>
+                        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                <ComboBox x:Name="LiveRange" Width="130" SelectionChanged="Live_Refresh" Margin="0,0,8,0">
+                                    <ComboBoxItem Content="Son 1 saat" Tag="1"/>
+                                    <ComboBoxItem Content="Son 6 saat" Tag="6"/>
+                                    <ComboBoxItem Content="Son 24 saat" Tag="24" IsSelected="True"/>
+                                </ComboBox>
+                                <Button Content="Yenile" Click="Live_Refresh"/>
+                            </StackPanel>
+                            <TextBlock x:Name="LiveNote" Style="{StaticResource Muted}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,12,0"
+                                       Text="PC Asistan açıldığından beri diske yazılan dosyalar, klasörlere göre. “Disk neden birden doldu?” sorusunun cevabı burada."/>
+                        </DockPanel>
+                        <DataGrid x:Name="LiveGrid" MouseDoubleClick="LiveOpen_Click">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Klasör" Binding="{Binding Folder}" Width="3*"/>
+                                <DataGridTextColumn Header="Yazılan dosya" Binding="{Binding Files}" Width="110"/>
+                                <DataGridTextColumn Header="Toplam boyut" Binding="{Binding SizeText}" Width="120" SortMemberPath="Size"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </DockPanel>
+                </Border>
+            </TabItem>
+        </TabControl>
+    </Grid>
+</UserControl>

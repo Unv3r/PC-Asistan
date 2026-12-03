@@ -1,0 +1,99 @@
+<UserControl x:Class="PCAsistan.Views.BatteryPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:v="clr-namespace:PCAsistan.Views">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="28,24,16,16">
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Content="Ayrıntılı Windows raporunu aç" Click="Html_Click" VerticalAlignment="Top"/>
+                <StackPanel>
+                    <TextBlock Text="Pil" Style="{StaticResource PageTitle}"/>
+                    <TextBlock x:Name="Subtitle" Text="Pil raporu hazırlanıyor…" Style="{StaticResource PageSubtitle}"/>
+                </StackPanel>
+            </DockPanel>
+
+            <StackPanel x:Name="Body" Visibility="Collapsed">
+                <UniformGrid Columns="4">
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="PİL SAĞLIĞI" Style="{StaticResource CardTitle}"/>
+                            <TextBlock x:Name="Health" Style="{StaticResource BigValue}"/>
+                            <ProgressBar x:Name="HealthBar" Style="{StaticResource Meter}" Margin="0,10,0,6"/>
+                            <TextBlock x:Name="HealthNote" Style="{StaticResource Muted}"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="KAPASİTE" Style="{StaticResource CardTitle}"/>
+                            <TextBlock x:Name="Capacity" Style="{StaticResource BigValue}"/>
+                            <TextBlock x:Name="CapacityNote" Style="{StaticResource Muted}" Margin="0,8,0,0"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="ŞARJ DÖNGÜSÜ" Style="{StaticResource CardTitle}"/>
+                            <TextBlock x:Name="Cycles" Style="{StaticResource BigValue}"/>
+                            <TextBlock x:Name="CyclesNote" Style="{StaticResource Muted}" Margin="0,8,0,0"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="TAHMİNİ PİL SÜRESİ" Style="{StaticResource CardTitle}"/>
+                            <TextBlock x:Name="Runtime" Style="{StaticResource BigValue}"/>
+                            <TextBlock x:Name="RuntimeNote" Style="{StaticResource Muted}" Margin="0,8,0,0"/>
+                        </StackPanel>
+                    </Border>
+                </UniformGrid>
+
+                <UniformGrid Columns="2">
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="ŞARJ SINIRI (PİL KORUMA MODU)" Style="{StaticResource CardTitle}"/>
+                            <DockPanel Margin="0,8,0,0">
+                                <CheckBox x:Name="ConsBox" DockPanel.Dock="Right" Content="Açık" Click="Cons_Click" IsEnabled="False" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="ConsState" Text="Denetleniyor…" Foreground="{StaticResource TextPrimary}" FontSize="15" FontWeight="SemiBold"/>
+                            </DockPanel>
+                            <TextBlock x:Name="ConsNote" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,6,0,0"
+                                       Text="Açıkken pil yaklaşık %60–80'de tutulur. Bilgisayar çoğunlukla prizdeyse pil ömrünü belirgin şekilde uzatır."/>
+                            <Button x:Name="VantageBtn" Content="Lenovo Vantage'ı Microsoft Store'da aç" Click="Vantage_Click" HorizontalAlignment="Left" Margin="0,10,0,0" Visibility="Collapsed"/>
+                            <DockPanel x:Name="TravelPanel" Margin="0,10,0,0" Visibility="Collapsed">
+                                <Button x:Name="TravelBtn" DockPanel.Dock="Left" VerticalAlignment="Center" Content="Yolculuk için bir kez %100 şarj et" Click="Travel_Click"/>
+                                <TextBlock x:Name="TravelNote" Style="{StaticResource Muted}" VerticalAlignment="Center" Margin="10,0,0,0" TextWrapping="Wrap"/>
+                            </DockPanel>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="GÜÇ MODU" Style="{StaticResource CardTitle}"/>
+                            <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                <RadioButton x:Name="PmQuiet" Content="Sessiz" GroupName="Pm" Checked="Pm_Checked" Tag="1" Margin="0,0,12,0"/>
+                                <RadioButton x:Name="PmBalanced" Content="Dengeli" GroupName="Pm" Checked="Pm_Checked" Tag="2" Margin="0,0,12,0"/>
+                                <RadioButton x:Name="PmPerf" Content="Performans" GroupName="Pm" Checked="Pm_Checked" Tag="3"/>
+                            </StackPanel>
+                            <TextBlock x:Name="PmNote" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                        </StackPanel>
+                    </Border>
+                </UniformGrid>
+
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="PİL SAĞLIĞI GEÇMİŞİ (tam şarj kapasitesi / orijinal kapasite)" Style="{StaticResource CardTitle}"/>
+                        <v:LineChart x:Name="HealthChart" Height="220" Margin="0,6,0,0"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="SON 7 GÜNÜN ŞARJ SEVİYESİ" Style="{StaticResource CardTitle}"/>
+                        <v:LineChart x:Name="ChargeChart" Height="200" Margin="0,6,0,0"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="PİLİ UZUN ÖMÜRLÜ KULLANMAK İÇİN" Style="{StaticResource CardTitle}"/>
+                        <TextBlock x:Name="Tips" Style="{StaticResource Muted}" FontSize="13" LineHeight="22"/>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

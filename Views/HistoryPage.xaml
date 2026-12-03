@@ -1,0 +1,39 @@
+<UserControl x:Class="PCAsistan.Views.HistoryPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Margin="28,24,16,16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        <StackPanel>
+            <TextBlock Text="İşlem Geçmişi" Style="{StaticResource PageTitle}"/>
+            <TextBlock Style="{StaticResource PageSubtitle}"
+                       Text="PC Asistan'ın yaptığı her değişiklik burada kayıtlı. Geri dönüşüm kutusuna gönderilen ya da taşınan dosyalar, başlangıç/hizmet/görev ayarları geri alınabilir."/>
+        </StackPanel>
+        <Border Grid.Row="1" Style="{StaticResource Card}">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <CheckBox x:Name="UndoableOnly" Content="Yalnızca geri alınabilenler" Click="Filter_Click" Margin="0,0,12,0" VerticalAlignment="Center"/>
+                    <Button Content="Geri al" Click="Undo_Click" Style="{StaticResource AccentBtn}"/>
+                </StackPanel>
+                <StackPanel>
+                    <TextBlock x:Name="Summary" Foreground="{StaticResource TextPrimary}" FontWeight="SemiBold" FontSize="15"/>
+                    <TextBlock x:Name="Status" Style="{StaticResource Muted}" Margin="0,4,0,0" TextWrapping="Wrap"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+        <Border Grid.Row="2" Style="{StaticResource Card}">
+            <DataGrid x:Name="Grid" MouseDoubleClick="Grid_DoubleClick">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="" Binding="{Binding Icon}" Width="34" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"/>
+                    <DataGridTextColumn Header="Zaman" Binding="{Binding TimeText}" Width="130" SortMemberPath="Time"/>
+                    <DataGridTextColumn Header="İşlem" Binding="{Binding Title}" Width="3*"/>
+                    <DataGridTextColumn Header="Durum" Binding="{Binding StateText}" Width="120"/>
+                    <DataGridTextColumn Header="Ayrıntı" Binding="{Binding Detail}" Width="2*"/>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Border>
+    </Grid>
+</UserControl>

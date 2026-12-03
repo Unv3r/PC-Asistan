@@ -1,0 +1,82 @@
+<UserControl x:Class="PCAsistan.Views.DevCleanupPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Margin="28,24,16,16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        <StackPanel>
+            <TextBlock Text="Geliştirici Temizliği" Style="{StaticResource PageTitle}"/>
+            <TextBlock Style="{StaticResource PageSubtitle}"
+                       Text="Projelerdeki yeniden oluşturulabilen klasörler (node_modules, build, bin/obj, Unity Library…) ve paket önbellekleri. Kaynak kodun silinmez; silinenler bir sonraki kurulum veya derlemede yeniden oluşur."/>
+        </StackPanel>
+
+        <Border Grid.Row="1" Style="{StaticResource Card}">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button x:Name="ScanBtn" Content="Tara" Click="Scan_Click" Margin="0,0,8,0" Style="{StaticResource PlainBtn}"/>
+                    <Button x:Name="DeleteBtn" Content="Seçilenleri sil" Click="Delete_Click" Style="{StaticResource DangerBtn}"/>
+                </StackPanel>
+                <StackPanel>
+                    <TextBlock x:Name="Summary" Text="Projeler ve önbellekler aranıyor…" Foreground="{StaticResource TextPrimary}" FontWeight="SemiBold" FontSize="15"/>
+                    <TextBlock x:Name="Status" Style="{StaticResource Muted}" Margin="0,4,0,0" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <Border Grid.Row="2" Style="{StaticResource Card}">
+            <TabControl Background="Transparent" BorderThickness="0">
+                <TabItem x:Name="ProjTab" Header="Projeler">
+                    <DockPanel Margin="0,8,0,0">
+                        <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                            <ComboBox x:Name="AgeBox" Width="250" SelectionChanged="Filter_Changed">
+                                <ComboBoxItem Content="Tüm projeler" Tag="0" IsSelected="True"/>
+                                <ComboBoxItem Content="1 aydır dokunulmamış" Tag="30"/>
+                                <ComboBoxItem Content="3 aydır dokunulmamış" Tag="90"/>
+                                <ComboBoxItem Content="6 aydır dokunulmamış" Tag="180"/>
+                            </ComboBox>
+                            <Button Content="Görünenlerin tümünü seç" Click="SelectVisible_Click" Margin="10,0,0,0"/>
+                            <Button Content="Seçimi temizle" Click="ClearSel_Click" Margin="8,0,0,0"/>
+                            <Button Content="Konumu aç" Click="OpenProj_Click" Margin="8,0,0,0"/>
+                        </WrapPanel>
+                        <DataGrid x:Name="ProjGrid" IsReadOnly="False" MouseDoubleClick="OpenProj_Click">
+                            <DataGrid.Columns>
+                                <DataGridTemplateColumn Header="Sil" Width="50">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <CheckBox IsChecked="{Binding Selected, UpdateSourceTrigger=PropertyChanged}" Click="Check_Click" HorizontalAlignment="Center"/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTextColumn Header="Proje" Binding="{Binding Name}" Width="*" IsReadOnly="True"/>
+                                <DataGridTextColumn Header="Tür" Binding="{Binding Kind}" Width="130" IsReadOnly="True"/>
+                                <DataGridTextColumn Header="Silinecek" Binding="{Binding TargetsText}" Width="170" IsReadOnly="True"/>
+                                <DataGridTextColumn Header="Boyut" Binding="{Binding SizeText}" Width="85" SortMemberPath="Size" IsReadOnly="True"/>
+                                <DataGridTextColumn Header="Son değişiklik" Binding="{Binding LastActivityText}" Width="110" SortMemberPath="LastSort" IsReadOnly="True"/>
+                                <DataGridTextColumn Header="Konum" Binding="{Binding Location}" Width="2*" IsReadOnly="True"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </DockPanel>
+                </TabItem>
+                <TabItem Header="Önbellekler ve emülatörler">
+                    <DataGrid x:Name="CacheGrid" IsReadOnly="False" Margin="0,8,0,0" MouseDoubleClick="OpenCache_Click">
+                        <DataGrid.Columns>
+                            <DataGridTemplateColumn Header="Sil" Width="50">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <CheckBox IsChecked="{Binding Selected, UpdateSourceTrigger=PropertyChanged}" Click="Check_Click" HorizontalAlignment="Center"/>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTextColumn Header="Öğe" Binding="{Binding Name}" Width="*" IsReadOnly="True"/>
+                            <DataGridTextColumn Header="Boyut" Binding="{Binding SizeText}" Width="90" SortMemberPath="Size" IsReadOnly="True"/>
+                            <DataGridTextColumn Header="Açıklama" Binding="{Binding Note}" Width="2*" IsReadOnly="True"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </TabItem>
+            </TabControl>
+        </Border>
+    </Grid>
+</UserControl>

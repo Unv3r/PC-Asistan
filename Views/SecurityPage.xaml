@@ -1,0 +1,137 @@
+<UserControl x:Class="PCAsistan.Views.SecurityPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Margin="28,24,16,16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        <StackPanel>
+            <TextBlock Text="Güvenlik ve Sürücüler" Style="{StaticResource PageTitle}"/>
+            <TextBlock Style="{StaticResource PageSubtitle}" Text="Bilgisayarının korunma durumu, geri yükleme noktaları ve sürücü güncellemeleri."/>
+        </StackPanel>
+        <TabControl Grid.Row="1" Background="Transparent" BorderThickness="0" Margin="0,4,0,0">
+            <TabItem Header="Güvenlik">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <DockPanel>
+                                    <Button DockPanel.Dock="Right" Content="Yenile" Click="RefreshSec_Click"/>
+                                    <TextBlock x:Name="SecSummary" Text="Denetleniyor…" Foreground="{StaticResource TextPrimary}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                </DockPanel>
+                                <ItemsControl x:Name="Checks" Margin="0,12,0,0">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border BorderBrush="{StaticResource CardBorder}" BorderThickness="0,0,0,1" Padding="0,10">
+                                                <DockPanel>
+                                                    <Button DockPanel.Dock="Right" Content="{Binding ActionText}" Tag="{Binding Action}" Click="CheckAction_Click"
+                                                            Visibility="{Binding ActionVisibility}" VerticalAlignment="Center"/>
+                                                    <TextBlock Text="{Binding Icon}" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="18" Foreground="{Binding Color}"
+                                                               VerticalAlignment="Center" Margin="0,0,14,0"/>
+                                                    <StackPanel>
+                                                        <TextBlock Text="{Binding Title}" Foreground="{StaticResource TextPrimary}" FontWeight="SemiBold"/>
+                                                        <TextBlock Text="{Binding Detail}" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,2,12,0"/>
+                                                    </StackPanel>
+                                                </DockPanel>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <DockPanel>
+                                    <Button DockPanel.Dock="Right" x:Name="CreateRpBtn" Content="Şimdi oluştur" Click="CreateRp_Click" Style="{StaticResource AccentBtn}"/>
+                                    <TextBlock Text="GERİ YÜKLEME NOKTALARI" Style="{StaticResource CardTitle}" VerticalAlignment="Center"/>
+                                </DockPanel>
+                                <CheckBox x:Name="AutoRp" Content="Hizmet değiştirme ve program kaldırma gibi büyük değişikliklerden önce otomatik oluştur (en fazla 6 saatte bir)"
+                                          Click="AutoRp_Click" Margin="0,10,0,0"/>
+                                <TextBlock x:Name="RpStatus" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                                <DataGrid x:Name="RpGrid" MaxHeight="260" Margin="0,8,0,0">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="Tarih" Binding="{Binding TimeText}" Width="150" SortMemberPath="Time"/>
+                                        <DataGridTextColumn Header="" Binding="{Binding AgoText}" Width="110" SortMemberPath="Time"/>
+                                        <DataGridTextColumn Header="Açıklama" Binding="{Binding Description}" Width="*"/>
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                                <Button Content="Sistem Geri Yükleme'yi aç (önceki bir ana dön)" Click="Rstrui_Click" HorizontalAlignment="Left" Margin="0,10,0,0"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem Header="Sürücüler">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="ÜRETİCİ GÜNCELLEME ARAÇLARI" Style="{StaticResource CardTitle}"/>
+                            <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,4,0,8"
+                                       Text="Ekran kartı ve BIOS gibi önemli sürücülerin en güncel sürümleri genellikle üreticinin kendi aracından gelir."/>
+                            <ItemsControl x:Name="Tools">
+                                <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Button Tag="{Binding Path}" Click="Tool_Click" Margin="0,0,8,8" Padding="12,8" ToolTip="{Binding Note}">
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" Foreground="{StaticResource TextPrimary}"/>
+                                                <TextBlock Text="{Binding Note}" Style="{StaticResource Muted}" FontSize="11"/>
+                                            </StackPanel>
+                                        </Button>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <TextBlock x:Name="NoTools" Style="{StaticResource Muted}" Visibility="Collapsed" Text="Kurulu üretici aracı bulunamadı."/>
+                        </StackPanel>
+                    </Border>
+                    <Border Grid.Row="1" Style="{StaticResource Card}">
+                        <StackPanel>
+                            <DockPanel>
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                    <Button x:Name="WuBtn" Content="Windows Update'te ara" Click="Wu_Click" Margin="0,0,8,0"/>
+                                    <Button Content="İsteğe bağlı güncellemeler" Click="Optional_Click"/>
+                                </StackPanel>
+                                <TextBlock Text="WINDOWS UPDATE SÜRÜCÜ GÜNCELLEMELERİ" Style="{StaticResource CardTitle}" VerticalAlignment="Center"/>
+                            </DockPanel>
+                            <TextBlock x:Name="WuStatus" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,6,0,0"
+                                       Text="Aramak için düğmeye bas (30–90 saniye sürebilir). Bulunanlar Windows Ayarları > Windows Update > İsteğe bağlı güncellemeler'den kurulur."/>
+                            <DataGrid x:Name="WuGrid" MaxHeight="200" Margin="0,8,0,0" Visibility="Collapsed">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Güncelleme" Binding="{Binding Title}" Width="3*"/>
+                                    <DataGridTextColumn Header="Tür" Binding="{Binding Class}" Width="*"/>
+                                    <DataGridTextColumn Header="Üretici" Binding="{Binding Manufacturer}" Width="*"/>
+                                    <DataGridTextColumn Header="Sürücü tarihi" Binding="{Binding DateText}" Width="110"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </StackPanel>
+                    </Border>
+                    <Border Grid.Row="2" Style="{StaticResource Card}">
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Top" x:Name="DrvSummary" Text="KURULU SÜRÜCÜLER" Style="{StaticResource CardTitle}" Margin="0,0,0,8"/>
+                            <DataGrid x:Name="DrvGrid">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Aygıt" Binding="{Binding Device}" Width="2.5*"/>
+                                    <DataGridTextColumn Header="Tür" Binding="{Binding Class}" Width="*"/>
+                                    <DataGridTextColumn Header="Sağlayıcı" Binding="{Binding Provider}" Width="*"/>
+                                    <DataGridTextColumn Header="Sürüm" Binding="{Binding Version}" Width="*"/>
+                                    <DataGridTextColumn Header="Tarih" Binding="{Binding DateText}" Width="95" SortMemberPath="Date"/>
+                                    <DataGridTemplateColumn Header="Yaş" Width="100" SortMemberPath="Date">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate><TextBlock Text="{Binding AgeText}" Foreground="{Binding AgeColor}" VerticalAlignment="Center"/></DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </DockPanel>
+                    </Border>
+                </Grid>
+            </TabItem>
+        </TabControl>
+    </Grid>
+</UserControl>

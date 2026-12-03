@@ -1,0 +1,64 @@
+<UserControl x:Class="PCAsistan.Views.DuplicatesPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:v="clr-namespace:PCAsistan.Views">
+    <Grid Margin="28,24,16,16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        <StackPanel>
+            <TextBlock Text="Kopya Dosyalar" Style="{StaticResource PageTitle}"/>
+            <TextBlock Text="İçeriği birebir aynı olan dosyaları bulur (ad farklı olsa bile). Önce tarama yap, sonra kopyaları ara. (1 MB üzeri dosyalar)" Style="{StaticResource PageSubtitle}"/>
+        </StackPanel>
+        <v:ScanBar Grid.Row="1"/>
+
+        <Border Grid.Row="2" Style="{StaticResource Card}">
+            <DockPanel>
+                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                        <Button x:Name="FindBtn" Content="Kopyaları bul" Click="Find_Click" Style="{StaticResource AccentBtn}" Margin="0,0,8,0"/>
+                        <Button Content="Otomatik seç" Click="Auto_Click" Margin="0,0,8,0" ToolTip="Her gruptan en eski dosyayı korur, diğerlerini seçer"/>
+                        <Button Content="Konumu aç" Click="Reveal_Click" Margin="0,0,8,0"/>
+                        <Button Content="İşaretlileri sil" Click="Delete_Click" Style="{StaticResource DangerBtn}"/>
+                    </StackPanel>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock x:Name="Summary" Foreground="{StaticResource TextPrimary}" FontWeight="SemiBold" Text="Önce yukarıdan bir tarama başlat, ardından “Kopyaları bul”a bas."/>
+                        <TextBlock x:Name="Selection" Style="{StaticResource Muted}"/>
+                    </StackPanel>
+                </DockPanel>
+                <CheckBox x:Name="ExcludeBox" DockPanel.Dock="Top" IsChecked="True" Margin="0,0,0,10"
+                          Content="Sistem, program ve geliştirici klasörlerini atla (Windows, AppData, node__modules, .git, paket önbellekleri…)"/>
+                <DataGrid x:Name="Grid" IsReadOnly="False" MouseDoubleClick="Reveal_Click"
+                          VirtualizingPanel.IsVirtualizing="True"
+                          VirtualizingPanel.IsVirtualizingWhenGrouping="True"
+                          VirtualizingPanel.VirtualizationMode="Recycling"
+                          VirtualizingPanel.ScrollUnit="Pixel">
+                    <DataGrid.GroupStyle>
+                        <GroupStyle>
+                            <GroupStyle.HeaderTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" Foreground="{StaticResource Accent}" Margin="4,12,0,4"/>
+                                </DataTemplate>
+                            </GroupStyle.HeaderTemplate>
+                        </GroupStyle>
+                    </DataGrid.GroupStyle>
+                    <DataGrid.Columns>
+                        <DataGridTemplateColumn Header="Sil" Width="50">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <CheckBox IsChecked="{Binding Selected, UpdateSourceTrigger=PropertyChanged}" HorizontalAlignment="Center" Click="Check_Click"/>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTextColumn Header="Dosya" Binding="{Binding Name}" Width="2*" IsReadOnly="True"/>
+                        <DataGridTextColumn Header="Boyut" Binding="{Binding SizeText}" Width="85" IsReadOnly="True"/>
+                        <DataGridTextColumn Header="Değiştirilme" Binding="{Binding Modified}" Width="130" IsReadOnly="True"/>
+                        <DataGridTextColumn Header="Klasör" Binding="{Binding Folder}" Width="3*" IsReadOnly="True"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </DockPanel>
+        </Border>
+    </Grid>
+</UserControl>

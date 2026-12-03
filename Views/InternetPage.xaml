@@ -1,0 +1,104 @@
+<UserControl x:Class="PCAsistan.Views.InternetPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:v="clr-namespace:PCAsistan.Views">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="28,24,16,16">
+            <TextBlock Text="İnternet ve Wi-Fi" Style="{StaticResource PageTitle}"/>
+            <TextBlock Style="{StaticResource PageSubtitle}" TextWrapping="Wrap"
+                       Text="Bağlantının ne kadar sağlıklı olduğu: Wi-Fi sinyali ve kanal yoğunluğu, gecikme ve kopmalar, en hızlı DNS sunucusu ve hız testi."/>
+
+            <UniformGrid Columns="4">
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="WI-FI SİNYALİ" Style="{StaticResource CardTitle}"/>
+                        <TextBlock x:Name="Signal" Text="–" Style="{StaticResource BigValue}"/>
+                        <TextBlock x:Name="SignalNote" Style="{StaticResource Muted}" Margin="0,8,0,0" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="BAĞLANTI" Style="{StaticResource CardTitle}"/>
+                        <TextBlock x:Name="Link" Text="–" Style="{StaticResource BigValue}" FontSize="24"/>
+                        <TextBlock x:Name="LinkNote" Style="{StaticResource Muted}" Margin="0,8,0,0" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="GECİKME (internet)" Style="{StaticResource CardTitle}"/>
+                        <TextBlock x:Name="Ping" Text="–" Style="{StaticResource BigValue}"/>
+                        <TextBlock x:Name="PingNote" Style="{StaticResource Muted}" Margin="0,8,0,0" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="KOPMA / KAYIP" Style="{StaticResource CardTitle}"/>
+                        <TextBlock x:Name="Loss" Text="–" Style="{StaticResource BigValue}"/>
+                        <TextBlock x:Name="LossNote" Style="{StaticResource Muted}" Margin="0,8,0,0" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Border>
+            </UniformGrid>
+
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <DockPanel>
+                        <Button x:Name="PingBtn" DockPanel.Dock="Right" Content="Durdur" Click="PingToggle_Click"/>
+                        <TextBlock Text="GECİKME GRAFİĞİ (ms) · saniyede bir ölçülür" Style="{StaticResource CardTitle}" VerticalAlignment="Center"/>
+                    </DockPanel>
+                    <v:LineChart x:Name="PingChart" Height="170" Margin="0,8,0,0"/>
+                    <TextBlock x:Name="PingDetail" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                </StackPanel>
+            </Border>
+
+            <Border x:Name="WifiCard" Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="ÇEVREDEKİ WI-FI AĞLARI" Style="{StaticResource CardTitle}"/>
+                    <TextBlock x:Name="WifiAdvice" Foreground="{StaticResource TextPrimary}" TextWrapping="Wrap" Margin="0,6,0,8"/>
+                    <DataGrid x:Name="WifiGrid" MaxHeight="260">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Ağ" Binding="{Binding SsidText}" Width="2*"/>
+                            <DataGridTextColumn Header="Bant" Binding="{Binding Band}" Width="90"/>
+                            <DataGridTextColumn Header="Kanal" Binding="{Binding Channel}" Width="70"/>
+                            <DataGridTextColumn Header="Sinyal" Binding="{Binding RssiText}" Width="90" SortMemberPath="Rssi"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                            <Button x:Name="DnsBtn" Content="DNS sunucularını karşılaştır" Click="Dns_Click" Style="{StaticResource AccentBtn}" Margin="0,0,8,0"/>
+                            <Button x:Name="DnsApply" Content="Seçileni kullan" Click="DnsApply_Click" Margin="0,0,8,0"/>
+                            <Button x:Name="DnsAuto" Content="Otomatiğe döndür" Click="DnsAuto_Click"/>
+                        </StackPanel>
+                        <TextBlock Text="DNS (ADRES ÇÖZÜMLEME) HIZI" Style="{StaticResource CardTitle}" VerticalAlignment="Center"/>
+                    </DockPanel>
+                    <TextBlock x:Name="DnsNote" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,6,0,8"
+                               Text="Her site açılışında önce adı IP adresine çevrilir. Yavaş bir DNS her sayfaya gecikme ekler. Sık kullanılan 15 site üzerinden ölçülür (yaklaşık 20 saniye)."/>
+                    <DataGrid x:Name="DnsGrid" MaxHeight="260" Visibility="Collapsed">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Sunucu" Binding="{Binding NameText}" Width="2*"/>
+                            <DataGridTextColumn Header="Adres" Binding="{Binding Server}" Width="140"/>
+                            <DataGridTextColumn Header="Ortanca süre" Binding="{Binding MedianText}" Width="120" SortMemberPath="Median"/>
+                            <DataGridTextColumn Header="Yanıtsız" Binding="{Binding Failures}" Width="80"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <DockPanel>
+                        <Button x:Name="SpeedBtn" DockPanel.Dock="Right" Content="Hız testini başlat" Click="Speed_Click" Style="{StaticResource AccentBtn}"/>
+                        <TextBlock Text="HIZ TESTİ" Style="{StaticResource CardTitle}" VerticalAlignment="Center"/>
+                    </DockPanel>
+                    <TextBlock x:Name="SpeedNote" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,6,0,0"
+                               Text="Cloudflare'in hız testi sunucusuna yaklaşık 10 saniye indirme ve 16 MB yükleme yapar (100–300 MB veri kullanır)."/>
+                    <TextBlock x:Name="SpeedResult" Foreground="{StaticResource TextPrimary}" FontSize="18" FontWeight="SemiBold" Margin="0,8,0,0"/>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
