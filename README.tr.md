@@ -6,12 +6,22 @@ Windows için bilgisayar bakım ve analiz programı (.NET 10, WPF, koyu tema). A
 
 ![PC Asistan](docs/screenshot.png)
 
-## Çalıştırma
+## İndirme
 
-- Gereksinim: Windows 10/11 x64 ve [.NET 10 Masaüstü Çalışma Zamanı](https://dotnet.microsoft.com/download/dotnet/10.0).
+1. [Son sürüm](https://github.com/Unv3r/PC-Asistan/releases/latest) sayfasından **PCAsistan-…-win-x64.exe** dosyasını indir. Kurulum ya da .NET gerekmez, tek dosyadır.
+2. İstediğin bir klasöre koy (ör. `Belgeler\PC Asistan`) ve çift tıkla.
+3. Program dijital imzalı olmadığı için ilk açılışta Windows SmartScreen *“Windows bilgisayarınızı korudu”* diyebilir. **Ek bilgi > Yine de çalıştır**'a tıkla.
+
+Ayarlar ve geçmiş `%LocalAppData%\PCAsistan` içinde tutulur; kaldırmak için exe dosyasını ve bu klasörü silmen yeterli.
+
+## Kaynaktan çalıştırma
+
+- Gereksinim: Windows 10/11 x64 ve [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0).
 - Kaynaktan çalıştırma: `dotnet run -c Release`
 - Yeniden derleme: `dotnet publish -c Release -o Uygulama -p:PublishSingleFile=true --self-contained false`
   (Program açıksa önce tepsi simgesinden **Çıkış** ile kapat.)
+
+## Kullanım
 
 Program normal kullanıcı olarak açılır. Yönetici izni gerektiren işler için sol alttaki **Yönetici olarak aç** düğmesini kullan:
 sistem klasörlerinin temizliği, disk sıcaklığı/aşınması, program başına ağ trafiği, hizmet ve görev değişiklikleri, sanal disk küçültme,

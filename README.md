@@ -9,20 +9,29 @@ The interface is available in **English** and **Turkish**. It follows the Window
 
 ![PC Asistan](docs/screenshot.png)
 
-## Requirements and running
+## Download
 
-- Windows 10 / 11 (x64)
-- [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0) (or the SDK to build)
+1. Download **PCAsistan-…-win-x64.exe** from the [latest release](https://github.com/Unv3r/PC-Asistan/releases/latest). No installation or .NET runtime needed, it is a single file.
+2. Put it in a folder you like (e.g. `Documents\PC Asistan`) and double-click it.
+3. The executable isn't code-signed, so Windows SmartScreen may say *“Windows protected your PC”* the first time. Click **More info > Run anyway**.
+
+Settings and history are stored in `%LocalAppData%\PCAsistan`; to remove the app, delete the exe and that folder.
+
+## Building from source
+
+Requires Windows 10 / 11 (x64) and the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0).
 
 ```powershell
 dotnet run -c Release
 ```
 
-Build a single-file executable:
+Build a self-contained single-file executable (as in the releases):
 
 ```powershell
-dotnet publish -c Release -o Uygulama -p:PublishSingleFile=true --self-contained false
+dotnet publish -c Release -r win-x64 -o publish -p:PublishSingleFile=true --self-contained true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true
 ```
+
+## Using it
 
 The app starts as a normal user. Use **Run as administrator** at the bottom left for the features that need it: cleaning system folders, disk temperature/wear, per-app network traffic, changing services and tasks, shrinking virtual disks, Lenovo fan mode and sensors, in-game FPS, restore points and detailed boot analysis.
 
