@@ -28,7 +28,7 @@ public static class Shell
         p.ErrorDataReceived += (_, e) => { if (e.Data != null) { sb.AppendLine(e.Data); onLine?.Invoke(e.Data); } };
         p.Start();
         p.BeginOutputReadLine(); p.BeginErrorReadLine();
-        if (!p.WaitForExit(timeoutMs)) { try { p.Kill(true); } catch { } return new Result(-1, sb + "\n(zaman aşımı)"); }
+        if (!p.WaitForExit(timeoutMs)) { try { p.Kill(true); } catch { } return new Result(-1, sb + Tr("\n(zaman aşımı)")); }
         p.WaitForExit();
         return new Result(p.ExitCode, sb.ToString());
     }

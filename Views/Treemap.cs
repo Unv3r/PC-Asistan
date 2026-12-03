@@ -82,7 +82,7 @@ public class Treemap : FrameworkElement
                     dc.DrawRoundedRectangle(new SolidColorBrush(c2), null, sri, 2, 2);
                     if (sri.Width > 70 && sri.Height > 18)
                     {
-                        var st = new FormattedText(sub[j].own ? "(dosyalar)" : sub[j].node.Name, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, FontReg, 10.5,
+                        var st = new FormattedText(sub[j].own ? Tr("(dosyalar)") : sub[j].node.Name, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, FontReg, 10.5,
                                                    new SolidColorBrush(Color.FromArgb(0xE0, 0xFF, 0xFF, 0xFF)), dpi)
                         { MaxTextWidth = sri.Width - 6, MaxLineCount = 1, Trimming = TextTrimming.CharacterEllipsis };
                         dc.DrawText(st, new Point(sri.X + 3, sri.Y + 2));
@@ -97,7 +97,7 @@ public class Treemap : FrameworkElement
 
             if (inner.Width > 50 && inner.Height > 16)
             {
-                var label = (own ? "(bu klasördeki dosyalar)" : node.Name) + "  " + Fmt.Bytes(size);
+                var label = (own ? Tr("(bu klasördeki dosyalar)") : node.Name) + "  " + Fmt.Bytes(size);
                 var t = new FormattedText(label, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, Font, 12, Brushes.White, dpi)
                 { MaxTextWidth = inner.Width - 8, MaxLineCount = 1, Trimming = TextTrimming.CharacterEllipsis };
                 dc.DrawText(t, new Point(inner.X + 4, inner.Y + 2));
@@ -162,8 +162,8 @@ public class Treemap : FrameworkElement
             var (_, n, own) = _hits[i];
             long size = own ? n.OwnFilesSize : n.Size;
             double pct = _node is { Size: > 0 } ? size * 100.0 / _node.Size : 0;
-            _tip.Content = (own ? n.FullPath + "  (yalnızca bu klasördeki dosyalar)" : n.FullPath) + $"\n{Fmt.Bytes(size)}  ·  %{pct:0.#}" +
-                           (!own && n.Children.Count > 0 ? "\nİçine girmek için tıkla" : "");
+            _tip.Content = (own ? n.FullPath + Tr("  (yalnızca bu klasördeki dosyalar)") : n.FullPath) + $"\n{Fmt.Bytes(size)}  ·  %{pct:0.#}" +
+                           (!own && n.Children.Count > 0 ? Tr("\nİçine girmek için tıkla") : "");
             _tip.IsOpen = true;
         }
         else _tip.IsOpen = false;

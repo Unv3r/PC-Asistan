@@ -29,7 +29,7 @@ public class WifiNeighbor
     public int Channel { get; init; }
     public string Band { get; init; } = "";
     public bool Mine { get; init; }
-    public string SsidText => Ssid == "" ? "(gizli ağ)" : Ssid + (Mine ? "  ← bağlı olduğun" : "");
+    public string SsidText => Ssid == "" ? Tr("(gizli ağ)") : Ssid + (Mine ? Tr("  ← bağlı olduğun") : "");
     public string RssiText => $"{Rssi} dBm";
 }
 
@@ -40,8 +40,8 @@ public class DnsResult
     public bool Current { get; init; }
     public double Median { get; set; } = -1;
     public int Failures { get; set; }
-    public string MedianText => Median < 0 ? "Yanıt yok" : $"{Median:0} ms";
-    public string NameText => Current ? Name + " (şu an kullanılan)" : Name;
+    public string MedianText => Median < 0 ? Tr("Yanıt yok") : $"{Median:0} ms";
+    public string NameText => Current ? Name + Tr(" (şu an kullanılan)") : Name;
 }
 
 /// <summary>Wi-Fi bilgisi, gecikme ölçümü, DNS karşılaştırması ve hız testi.</summary>
@@ -111,7 +111,7 @@ public static class NetHealthService
                     info = new WifiInfo { Ssid = ssid, Adapter = desc, Quality = q, Rssi = rssi, Channel = ch, Standard = Std(phy), RxMbps = rx / 1000.0, TxMbps = tx / 1000.0 };
 
                     uint err = WlanGetNetworkBssList(h, ref guid, IntPtr.Zero, 3, false, IntPtr.Zero, out var bl);
-                    if (err != 0) { note = err == 5 ? "Çevredeki ağları görmek için Windows konum izni gerekir (Ayarlar > Gizlilik > Konum > “Masaüstü uygulamalarının konumuna erişmesine izin ver”)." : null; continue; }
+                    if (err != 0) { note = err == 5 ? Tr("Çevredeki ağları görmek için Windows konum izni gerekir (Ayarlar > Gizlilik > Konum > “Masaüstü uygulamalarının konumuna erişmesine izin ver”).") : null; continue; }
                     try
                     {
                         int cnt = Marshal.ReadInt32(bl + 4);
@@ -179,8 +179,8 @@ public static class NetHealthService
             .SelectMany(i => i.GetIPProperties().DnsAddresses).Where(a => a.AddressFamily == AddressFamily.InterNetwork)
             .Select(a => a.ToString()).Distinct().ToList();
         foreach (var c in current.Take(2))
-            list.Add(new DnsResult { Name = Known(c) ?? (c.StartsWith("192.168.") || c.StartsWith("10.") || c.StartsWith("172.") ? "Modem / operatör" : c), Server = c, Current = true });
-        foreach (var (name, ip) in new[] { ("Cloudflare", "1.1.1.1"), ("Google", "8.8.8.8"), ("Quad9", "9.9.9.9"), ("AdGuard (reklam engelli)", "94.140.14.14"), ("OpenDNS", "208.67.222.222") })
+            list.Add(new DnsResult { Name = Known(c) ?? (c.StartsWith("192.168.") || c.StartsWith("10.") || c.StartsWith("172.") ? Tr("Modem / operatör") : c), Server = c, Current = true });
+        foreach (var (name, ip) in new[] { ("Cloudflare", "1.1.1.1"), ("Google", "8.8.8.8"), ("Quad9", "9.9.9.9"), (Tr("AdGuard (reklam engelli)"), "94.140.14.14"), ("OpenDNS", "208.67.222.222") })
             if (!current.Contains(ip)) list.Add(new DnsResult { Name = name, Server = ip });
         return list;
     }
@@ -235,7 +235,7 @@ public static class NetHealthService
     {
         var nic = NetworkInterface.GetAllNetworkInterfaces()
             .FirstOrDefault(i => i.OperationalStatus == OperationalStatus.Up && i.GetIPProperties().GatewayAddresses.Any(g => g.Address.AddressFamily == AddressFamily.InterNetwork));
-        if (nic == null) return "Etkin ağ bağdaştırıcısı bulunamadı.";
+        if (nic == null) return Tr("Etkin ağ bağdaştırıcısı bulunamadı.");
         Shell.Result r;
         if (servers.Length == 0) r = Shell.Run("netsh.exe", $"interface ipv4 set dnsservers name=\"{nic.Name}\" source=dhcp", null, 20_000);
         else
@@ -245,7 +245,7 @@ public static class NetHealthService
         }
         if (r.ExitCode != 0) return r.Output.Trim();
         Shell.Run("ipconfig.exe", "/flushdns", null, 10_000);
-        ActionLog.Add(ActionKind.Other, servers.Length == 0 ? $"DNS otomatiğe döndürüldü ({nic.Name})" : $"DNS değiştirildi: {string.Join(", ", servers)} ({nic.Name})");
+        ActionLog.Add(ActionKind.Other, servers.Length == 0 ? Trf("DNS otomatiğe döndürüldü ({0})", nic.Name) : Trf("DNS değiştirildi: {0} ({1})", string.Join(", ", servers), nic.Name));
         return null;
     }
 
@@ -260,7 +260,7 @@ public static class NetHealthService
 
     public static async Task<(double down, double up, double ping)> SpeedTest(Action<string> progress, CancellationToken ct)
     {
-        progress("Gecikme ölçülüyor…");
+        progress(Tr("Gecikme ölçülüyor…"));
         var pings = new List<double>();
         for (int i = 0; i < 5; i++)
         {
@@ -273,7 +273,7 @@ public static class NetHealthService
         // Bağlantı yavaş da olsa test sabit sürede biter: belli bir miktar veri yerine 8 saniye boyunca ölçülür.
         const double Seconds = 8;
 
-        progress("İndirme hızı ölçülüyor…");
+        progress(Tr("İndirme hızı ölçülüyor…"));
         double down;
         {
             long total = 0;
@@ -298,11 +298,11 @@ public static class NetHealthService
                 catch (OperationCanceledException) when (!ct.IsCancellationRequested) { }
             }).ToList();
             await Task.WhenAll(tasks);
-            if (total == 0) throw new Exception("İndirme sırasında veri alınamadı.");
+            if (total == 0) throw new Exception(Tr("İndirme sırasında veri alınamadı."));
             down = total * 8 / sw.Elapsed.TotalSeconds / 1e6;
         }
 
-        progress("Yükleme hızı ölçülüyor…");
+        progress(Tr("Yükleme hızı ölçülüyor…"));
         double up;
         {
             var block = new byte[64 * 1024];
@@ -322,7 +322,7 @@ public static class NetHealthService
                 catch (HttpRequestException) when (Interlocked.Read(ref total) > 0) { }
             }).ToList();
             await Task.WhenAll(tasks);
-            if (total == 0) throw new Exception("Yükleme sırasında veri gönderilemedi.");
+            if (total == 0) throw new Exception(Tr("Yükleme sırasında veri gönderilemedi."));
             // Sunucu yanıt verdiğinde gönderilen her şey ona ulaşmıştır; süreyi o ana kadar say
             up = total * 8 / sw.Elapsed.TotalSeconds / 1e6;
         }

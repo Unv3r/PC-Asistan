@@ -20,9 +20,9 @@ public static class PowerService
 
     public static string ModeName(PowerMode m) => m switch
     {
-        PowerMode.Quiet => "Sessiz",
-        PowerMode.Performance => "Performans",
-        _ => "Dengeli"
+        PowerMode.Quiet => Tr("Sessiz"),
+        PowerMode.Performance => Tr("Performans"),
+        _ => Tr("Dengeli")
     };
 
     public static PowerMode? WindowsMode()
@@ -43,7 +43,7 @@ public static class PowerService
         {
             var g = m switch { PowerMode.Quiet => Efficiency, PowerMode.Performance => BestPerf, _ => Guid.Empty };
             var r = PowerSetActiveOverlayScheme(g);
-            if (r != 0) err = $"Windows güç modu değiştirilemedi (kod {r}).";
+            if (r != 0) err = Trf("Windows güç modu değiştirilemedi (kod {0}).", r);
         }
         catch (Exception ex) { err = ex.Message; }
         if (LenovoAvailable) LenovoSetFanMode(m);
@@ -152,7 +152,7 @@ public static class PowerService
     public static string? SetConservation(bool on)
     {
         var cur = GetChargeMode();
-        if (cur == ChargeMode.Unavailable) return "Lenovo Energy Management sürücüsü bulunamadı.";
+        if (cur == ChargeMode.Unavailable) return Tr("Lenovo Energy Management sürücüsü bulunamadı.");
         try
         {
             using var h = OpenEnergy();
@@ -163,9 +163,9 @@ public static class PowerService
             {
                 uint inb = v;
                 if (!DeviceIoControl(h, IoctlChargeMode, ref inb, 4, out _, 4, out _, IntPtr.Zero))
-                    return $"Sürücü isteği reddetti (kod {Marshal.GetLastWin32Error()}).";
+                    return Trf("Sürücü isteği reddetti (kod {0}).", Marshal.GetLastWin32Error());
             }
-            ActionLog.Add(ActionKind.Other, "Lenovo pil koruma modu " + (on ? "açıldı" : "kapatıldı"));
+            ActionLog.Add(ActionKind.Other, Tr("Lenovo pil koruma modu ") + (on ? Tr("açıldı") : Tr("kapatıldı")));
             return null;
         }
         catch (Exception ex) { return ex.Message; }
@@ -177,7 +177,7 @@ public static class PowerService
     /// <summary>Koruma modunu bir seferlik kapatır; fişten çekilince (ya da 24 saat sonra) yeniden açılır.</summary>
     public static string? StartTravelCharge()
     {
-        if (GetChargeMode() != ChargeMode.Conservation) return "Pil koruma modu zaten kapalı; pil %100'e kadar şarj oluyor.";
+        if (GetChargeMode() != ChargeMode.Conservation) return Tr("Pil koruma modu zaten kapalı; pil %100'e kadar şarj oluyor.");
         var err = SetConservation(false);
         if (err != null) return err;
         var s = AppSettings.Current;

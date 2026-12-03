@@ -14,10 +14,11 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        Loc.Attach(this);
         bool admin = Sys.IsAdmin;
         AdminBox.Visibility = admin ? Visibility.Collapsed : Visibility.Visible;
         AdminOk.Visibility = admin ? Visibility.Visible : Visibility.Collapsed;
-        if (admin) Title += " (Yönetici)";
+        if (admin) Title += Tr(" (Yönetici)");
         Loaded += (_, _) => NavHome.IsChecked = true;
     }
 
@@ -63,6 +64,7 @@ public partial class MainWindow : Window
                 "internet" => new InternetPage(),
                 _ => new DashboardPage()
             };
+            Loc.Attach(page);
             _pages[key] = page;
         }
         Host.Content = page;
@@ -81,8 +83,8 @@ public partial class MainWindow : Window
             if (!_trayHintShown)
             {
                 _trayHintShown = true;
-                app.Tray.Notify("PC Asistan arka planda çalışıyor",
-                    "Saatin yanındaki simgeden açabilirsin. Tamamen kapatmak için simgeye sağ tıklayıp Çıkış'ı seç.");
+                app.Tray.Notify(Tr("PC Asistan arka planda çalışıyor"),
+                    Tr("Saatin yanındaki simgeden açabilirsin. Tamamen kapatmak için simgeye sağ tıklayıp Çıkış'ı seç."));
             }
             return;
         }

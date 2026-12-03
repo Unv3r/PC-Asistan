@@ -43,12 +43,12 @@ public static class WellbeingService
         if (s.BreakEnabled && ActiveFor.TotalMinutes >= s.BreakMinutes && (now - _lastBreakNote).TotalMinutes >= 15)
         {
             _lastBreakNote = now;
-            Notify?.Invoke("Mola zamanı ☕", $"{(int)ActiveFor.TotalMinutes} dakikadır aralıksız bilgisayar başındasın. 5 dakika kalkıp gerin, biraz su iç.");
+            Notify?.Invoke(Tr("Mola zamanı ☕"), Trf("{0} dakikadır aralıksız bilgisayar başındasın. 5 dakika kalkıp gerin, biraz su iç.", (int)ActiveFor.TotalMinutes));
         }
         else if (s.EyeRuleEnabled && (now - _lastEye).TotalMinutes >= 20)
         {
             _lastEye = now;
-            Notify?.Invoke("Gözlerini dinlendir 👀", "20 saniye boyunca 6 metre uzaktaki bir şeye bak (20-20-20 kuralı).");
+            Notify?.Invoke(Tr("Gözlerini dinlendir 👀"), Tr("20 saniye boyunca 6 metre uzaktaki bir şeye bak (20-20-20 kuralı)."));
         }
     }
 }
@@ -85,7 +85,7 @@ public static class FocusService
     public static string? StartFocus(int minutes)
     {
         var s = AppSettings.Current;
-        if (s.FocusApps.Count == 0 && s.FocusSites.Count == 0) return "Engellenecek program ya da site seçmedin.";
+        if (s.FocusApps.Count == 0 && s.FocusSites.Count == 0) return Tr("Engellenecek program ya da site seçmedin.");
         s.FocusUntil = DateTime.Now.AddMinutes(minutes);
         s.FocusMinutes = minutes;
         s.Save();
@@ -94,11 +94,11 @@ public static class FocusService
         if (s.FocusSites.Count > 0)
         {
             if (Sys.IsAdmin) warn = ApplyHosts(s.FocusSites);
-            else warn = "Siteleri engellemek için yönetici izni gerekir; şimdilik yalnızca programlar engelleniyor.";
+            else warn = Tr("Siteleri engellemek için yönetici izni gerekir; şimdilik yalnızca programlar engelleniyor.");
         }
         StartTimer();
         Enforce();
-        ActionLog.Add(ActionKind.Other, $"Odak modu başladı ({minutes} dk)", string.Join(", ", s.FocusApps.Concat(s.FocusSites)));
+        ActionLog.Add(ActionKind.Other, Trf("Odak modu başladı ({0} dk)", minutes), string.Join(", ", s.FocusApps.Concat(s.FocusSites)));
         Changed?.Invoke();
         return warn;
     }
@@ -109,7 +109,7 @@ public static class FocusService
         s.FocusUntil = null; s.Save();
         if (s.FocusHostsApplied && Sys.IsAdmin) RemoveHosts();
         _timer?.Stop();
-        if (finished) Notify?.Invoke("Odak modu bitti 🎉", "Tebrikler! Engellenen programlar ve siteler yeniden kullanılabilir.");
+        if (finished) Notify?.Invoke(Tr("Odak modu bitti 🎉"), Tr("Tebrikler! Engellenen programlar ve siteler yeniden kullanılabilir."));
         Changed?.Invoke();
     }
 
@@ -142,7 +142,7 @@ public static class FocusService
                 {
                     if (!p.CloseMainWindow() || !p.WaitForExit(1500)) p.Kill(true);
                     if (_notified.Add(n))
-                        Notify?.Invoke("Odak modu", $"{n} kapatıldı. Kalan süre: {(int)Remaining.TotalMinutes} dakika.");
+                        Notify?.Invoke(Tr("Odak modu"), Trf("{0} kapatıldı. Kalan süre: {1} dakika.", n, (int)Remaining.TotalMinutes));
                 }
                 catch { }
                 finally { p.Dispose(); }
@@ -169,7 +169,7 @@ public static class FocusService
             Shell.Run("ipconfig.exe", "/flushdns", null, 10_000);
             return null;
         }
-        catch (Exception ex) { return "Siteler engellenemedi: " + ex.Message; }
+        catch (Exception ex) { return Tr("Siteler engellenemedi: ") + ex.Message; }
     }
 
     public static void RemoveHosts()

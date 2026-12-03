@@ -23,7 +23,7 @@ public partial class GrowthPage : UserControl
         RootBox.ItemsSource = roots;
         if (roots.Count == 0)
         {
-            Summary.Text = "Henüz kayıt yok. Yukarıdan bir sürücü taramayı başlat; ikinci taramadan sonra karşılaştırma yapılabilir.";
+            Summary.Text = Tr("Henüz kayıt yok. Yukarıdan bir sürücü taramayı başlat; ikinci taramadan sonra karşılaştırma yapılabilir.");
             Grid.ItemsSource = null;
             return;
         }
@@ -41,7 +41,7 @@ public partial class GrowthPage : UserControl
         {
             AfterBox.SelectedIndex = 0;
             BeforeBox.SelectedIndex = -1;
-            Summary.Text = $"{root} için tek kayıt var ({_snaps[0].Time:dd.MM.yyyy HH:mm}). Karşılaştırma için en az bir tarama daha gerekiyor.";
+            Summary.Text = Trf("{0} için tek kayıt var ({1:dd.MM.yyyy HH:mm}). Karşılaştırma için en az bir tarama daha gerekiyor.", root, _snaps[0].Time);
             Grid.ItemsSource = null;
             return;
         }
@@ -55,15 +55,15 @@ public partial class GrowthPage : UserControl
     private void Compare_Click(object sender, RoutedEventArgs e)
     {
         if (BeforeBox.SelectedItem is not FolderSnapshot a || AfterBox.SelectedItem is not FolderSnapshot b) return;
-        if (a == b) { Summary.Text = "İki farklı kayıt seç."; Grid.ItemsSource = null; return; }
+        if (a == b) { Summary.Text = Tr("İki farklı kayıt seç."); Grid.ItemsSource = null; return; }
         if (a.Time > b.Time) (a, b) = (b, a);
         var list = SnapshotService.Compare(a, b, Leaves.IsChecked == true);
         Grid.ItemsSource = list;
         long diff = b.Total - a.Total;
         var days = (b.Time - a.Time).TotalDays;
-        Summary.Text = $"{(days >= 1 ? $"{days:0} günde" : $"{(b.Time - a.Time).TotalHours:0} saatte")} toplam " +
-                       (diff >= 0 ? $"+{Fmt.Bytes(diff)} büyüdü" : $"{Fmt.Bytes(-diff)} küçüldü") +
-                       $" · en çok değişen: {(list.Count > 0 ? list[0].Path + " (" + list[0].DeltaText + ")" : "–")}";
+        Summary.Text = Trf("{0} toplam ", (days >= 1 ? Trf("{0:0} günde", days) : Trf("{0:0} saatte", (b.Time - a.Time).TotalHours))) +
+                       (diff >= 0 ? Trf("+{0} büyüdü", Fmt.Bytes(diff)) : Trf("{0} küçüldü", Fmt.Bytes(-diff))) +
+                       Trf(" · en çok değişen: {0}", (list.Count > 0 ? list[0].Path + " (" + list[0].DeltaText + ")" : "–"));
     }
 
     private void Open_Click(object sender, RoutedEventArgs e)
@@ -79,12 +79,12 @@ public partial class GrowthPage : UserControl
     private async void Live_Refresh(object sender, RoutedEventArgs e)
     {
         if (!IsLoaded || LiveRange.SelectedItem is not ComboBoxItem { Tag: string h }) return;
-        if (!DiskWatchService.Running) { LiveNote.Text = "Canlı izleme kapalı (Otomasyon ve Ayarlar > Ani disk dolması alarmı)."; return; }
+        if (!DiskWatchService.Running) { LiveNote.Text = Tr("Canlı izleme kapalı (Otomasyon ve Ayarlar > Ani disk dolması alarmı)."); return; }
         var since = DateTime.Now.AddHours(-int.Parse(h));
         var list = await Task.Run(() => DiskWatchService.TopWrites(since, null, 4, 60));
         LiveGrid.ItemsSource = list;
-        LiveNote.Text = list.Count == 0 ? "Bu sürede kayda değer bir yazma olmadı."
-            : $"En çok: {DiskWatchService.Shorten(list[0].Folder)} ({list[0].SizeText}). Yazılan dosyaların şu anki boyutları toplanır; silinenler sayılmaz.";
+        LiveNote.Text = list.Count == 0 ? Tr("Bu sürede kayda değer bir yazma olmadı.")
+            : Trf("En çok: {0} ({1}). Yazılan dosyaların şu anki boyutları toplanır; silinenler sayılmaz.", DiskWatchService.Shorten(list[0].Folder), list[0].SizeText);
     }
 
     private void LiveOpen_Click(object sender, RoutedEventArgs e)

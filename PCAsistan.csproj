@@ -12,7 +12,7 @@
     <RootNamespace>PCAsistan</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <NoWarn>$(NoWarn);WPF0001;CA1416</NoWarn>
-    <Version>2.0.0</Version>
+    <Version>4.1.0</Version>
     <ApplicationIcon>app.ico</ApplicationIcon>
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
   </PropertyGroup>
@@ -21,6 +21,12 @@
   <ItemGroup>
     <Using Remove="System.Windows.Forms" />
     <Using Remove="System.Drawing" />
+    <!-- Tr("...") / Trf("...", args) her yerde kullanılabilsin -->
+    <Using Include="PCAsistan.Core.Loc" Static="true" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Lang\*.json" LogicalName="PCAsistan.Lang.%(Filename).json" />
   </ItemGroup>
 
   <ItemGroup>

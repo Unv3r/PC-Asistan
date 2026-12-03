@@ -14,15 +14,15 @@ public record MigrationResult(string Folder, int WingetCount, List<string> Manua
 public static class MigrationService
 {
     public static string DefaultFolder() =>
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "PC Asistan", $"Yeni Bilgisayar Paketi {DateTime.Now:yyyy-MM-dd}");
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "PC Asistan", Trf("Yeni Bilgisayar Paketi {0:yyyy-MM-dd}", DateTime.Now));
 
     public static MigrationResult Create(string folder, Action<string>? progress)
     {
         Directory.CreateDirectory(folder);
         var winget = UpdatesService.Winget;
-        if (winget == null) return new(folder, 0, new(), 0, "winget bulunamadı.");
+        if (winget == null) return new(folder, 0, new(), 0, Tr("winget bulunamadı."));
 
-        progress?.Invoke("Kurulu programlar winget ile eşleştiriliyor (1–2 dakika)…");
+        progress?.Invoke(Tr("Kurulu programlar winget ile eşleştiriliyor (1–2 dakika)…"));
         var json = Path.Combine(folder, "programlar.json");
         var r = Shell.Run(winget, $"export -o \"{json}\" --accept-source-agreements --disable-interactivity", Encoding.UTF8, 300_000);
         int count = 0;
@@ -32,7 +32,7 @@ public static class MigrationService
             foreach (var src in doc.RootElement.GetProperty("Sources").EnumerateArray())
                 count += src.GetProperty("Packages").GetArrayLength();
         }
-        catch { return new(folder, 0, new(), 0, "winget listesi oluşturulamadı.\n" + r.Output.Trim()); }
+        catch { return new(folder, 0, new(), 0, Tr("winget listesi oluşturulamadı.\n") + r.Output.Trim()); }
 
         // winget'te karşılığı olmayan programlar → elle kurulacak
         var manual = new List<string>();
@@ -46,7 +46,7 @@ public static class MigrationService
                        .OrderBy(n => n).ToList();
 
         // VS Code eklentileri
-        progress?.Invoke("VS Code eklentileri listeleniyor…");
+        progress?.Invoke(Tr("VS Code eklentileri listeleniyor…"));
         var exts = new List<string>();
         var code = Shell.FindOnPath("code.cmd", Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), @"Programs\Microsoft VS Code\bin\code.cmd"));
         if (code != null)
@@ -64,52 +64,52 @@ public static class MigrationService
         var sb = new StringBuilder();
         sb.AppendLine("@echo off");
         sb.AppendLine("chcp 65001 >nul");
-        sb.AppendLine("echo PC Asistan - Yeni bilgisayar kurulumu");
+        sb.AppendLine(Tr("echo PC Asistan - Yeni bilgisayar kurulumu"));
         sb.AppendLine("echo.");
-        sb.AppendLine($"echo {count} program winget ile kurulacak. Lisans sorularini sen onaylayacaksin.");
+        sb.AppendLine(Trf("echo {0} program winget ile kurulacak. Lisans sorularini sen onaylayacaksin.", count));
         sb.AppendLine("pause");
         sb.AppendLine("winget import -i \"%~dp0programlar.json\" --ignore-unavailable");
         if (exts.Count > 0)
         {
             sb.AppendLine("echo.");
-            sb.AppendLine("echo VS Code eklentileri kuruluyor...");
+            sb.AppendLine(Tr("echo VS Code eklentileri kuruluyor..."));
             sb.AppendLine("where code >nul 2>nul && (for /f \"usebackq delims=\" %%e in (\"%~dp0vscode-eklentileri.txt\") do call code --install-extension %%e)");
         }
         sb.AppendLine("echo.");
-        sb.AppendLine("echo Bitti. Elle kurulmasi gereken programlar icin BENIOKU.txt dosyasina bak.");
+        sb.AppendLine(Tr("echo Bitti. Elle kurulmasi gereken programlar icin BENIOKU.txt dosyasina bak."));
         sb.AppendLine("pause");
         File.WriteAllText(Path.Combine(folder, "kur.cmd"), sb.ToString(), new UTF8Encoding(false));
 
         var readme = new StringBuilder();
-        readme.AppendLine("PC Asistan · Yeni Bilgisayar Paketi");
-        readme.AppendLine($"Oluşturulma: {DateTime.Now:dd.MM.yyyy HH:mm} · Bilgisayar: {Environment.MachineName}");
+        readme.AppendLine(Tr("PC Asistan · Yeni Bilgisayar Paketi"));
+        readme.AppendLine(Trf("Oluşturulma: {0:dd.MM.yyyy HH:mm} · Bilgisayar: {1}", DateTime.Now, Environment.MachineName));
         readme.AppendLine();
         readme.AppendLine("NASIL KULLANILIR");
-        readme.AppendLine("1. Bu klasörü bir USB belleğe ya da buluta kopyala.");
-        readme.AppendLine("2. Yeni bilgisayarda kur.cmd dosyasına çift tıkla.");
-        readme.AppendLine($"3. winget {count} programı sırayla kurar; çıkan lisans sorularını onayla.");
+        readme.AppendLine(Tr("1. Bu klasörü bir USB belleğe ya da buluta kopyala."));
+        readme.AppendLine(Tr("2. Yeni bilgisayarda kur.cmd dosyasına çift tıkla."));
+        readme.AppendLine(Trf("3. winget {0} programı sırayla kurar; çıkan lisans sorularını onayla.", count));
         readme.AppendLine();
         if (manual.Count > 0)
         {
-            readme.AppendLine($"ELLE KURULMASI GEREKENLER ({manual.Count}) — winget'te bulunamadı, üreticinin sitesinden indir:");
+            readme.AppendLine(Trf("ELLE KURULMASI GEREKENLER ({0}) — winget'te bulunamadı, üreticinin sitesinden indir:", manual.Count));
             foreach (var m in manual) readme.AppendLine("  • " + m);
             readme.AppendLine();
         }
-        if (exts.Count > 0) readme.AppendLine($"VS Code: {exts.Count} eklenti kur.cmd tarafından kurulur (VS Code önce kurulmuş olmalı).");
+        if (exts.Count > 0) readme.AppendLine(Trf("VS Code: {0} eklenti kur.cmd tarafından kurulur (VS Code önce kurulmuş olmalı).", exts.Count));
         if (distros.Count > 0)
         {
             readme.AppendLine();
-            readme.AppendLine("WSL DAĞITIMLARI (yeni bilgisayarda 'wsl --install -d <ad>' ile kur; dosyaları ayrıca yedekle):");
+            readme.AppendLine(Tr("WSL DAĞITIMLARI (yeni bilgisayarda 'wsl --install -d <ad>' ile kur; dosyaları ayrıca yedekle):"));
             foreach (var d in distros) readme.AppendLine("  • " + d);
         }
         readme.AppendLine();
-        readme.AppendLine("UNUTMA: Tarayıcı yer imleri/parolalar hesabınla eşitlenir; Belgeler, Masaüstü ve proje klasörlerini ayrıca taşı.");
-        File.WriteAllText(Path.Combine(folder, "BENİOKU.txt"), readme.ToString(), new UTF8Encoding(true));
+        readme.AppendLine(Tr("UNUTMA: Tarayıcı yer imleri/parolalar hesabınla eşitlenir; Belgeler, Masaüstü ve proje klasörlerini ayrıca taşı."));
+        File.WriteAllText(Path.Combine(folder, Tr("BENİOKU.txt")), readme.ToString(), new UTF8Encoding(true));
 
         // PC Asistan ayarları
         try { File.Copy(Path.Combine(History.Dir, "settings.json"), Path.Combine(folder, "pc-asistan-ayarlari.json"), true); } catch { }
 
-        ActionLog.Add(ActionKind.Other, "Yeni bilgisayar paketi oluşturuldu", folder);
+        ActionLog.Add(ActionKind.Other, Tr("Yeni bilgisayar paketi oluşturuldu"), folder);
         return new(folder, count, manual, exts.Count, null);
     }
 }

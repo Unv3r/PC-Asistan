@@ -37,9 +37,9 @@ public static class DriversService
 {
     private static readonly Dictionary<string, string> Classes = new(StringComparer.OrdinalIgnoreCase)
     {
-        ["DISPLAY"] = "Ekran kartı", ["NET"] = "Ağ", ["MEDIA"] = "Ses", ["BLUETOOTH"] = "Bluetooth", ["SYSTEM"] = "Sistem",
-        ["HDC"] = "Depolama", ["SCSIADAPTER"] = "Depolama", ["CAMERA"] = "Kamera", ["IMAGE"] = "Kamera", ["BIOMETRIC"] = "Parmak izi",
-        ["HIDCLASS"] = "Giriş aygıtı", ["USB"] = "USB", ["FIRMWARE"] = "Ürün yazılımı (BIOS)", ["EXTENSION"] = "Uzantı", ["SOFTWARECOMPONENT"] = "Yazılım bileşeni", ["OtherHardware"] = "Diğer donanım", ["Printers"] = "Yazıcı", ["Video"] = "Ekran kartı", ["Networking"] = "Ağ", ["Bluetooth"] = "Bluetooth"
+        ["DISPLAY"] = Tr("Ekran kartı"), ["NET"] = Tr("Ağ"), ["MEDIA"] = Tr("Ses"), ["BLUETOOTH"] = "Bluetooth", ["SYSTEM"] = Tr("Sistem"),
+        ["HDC"] = Tr("Depolama"), ["SCSIADAPTER"] = Tr("Depolama"), ["CAMERA"] = Tr("Kamera"), ["IMAGE"] = Tr("Kamera"), ["BIOMETRIC"] = Tr("Parmak izi"),
+        ["HIDCLASS"] = Tr("Giriş aygıtı"), ["USB"] = "USB", ["FIRMWARE"] = Tr("Ürün yazılımı (BIOS)"), ["EXTENSION"] = Tr("Uzantı"), ["SOFTWARECOMPONENT"] = Tr("Yazılım bileşeni"), ["OtherHardware"] = Tr("Diğer donanım"), ["Printers"] = Tr("Yazıcı"), ["Video"] = Tr("Ekran kartı"), ["Networking"] = Tr("Ağ"), ["Bluetooth"] = "Bluetooth"
     };
 
     public static string ClassName(string c) => Classes.TryGetValue(c, out var n) ? n : c;
@@ -94,7 +94,7 @@ public static class DriversService
             }
             Marshal.FinalReleaseComObject(session);
         }
-        catch (COMException ex) { error = $"Windows Update'e ulaşılamadı (0x{ex.HResult:X8})."; }
+        catch (COMException ex) { error = Trf("Windows Update'e ulaşılamadı (0x{0:X8}).", ex.HResult); }
         catch (Exception ex) { error = ex.Message; }
         return list;
     }
@@ -106,15 +106,15 @@ public static class DriversService
         var pf86 = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86);
         var list = new List<VendorTool>();
         void Add(string name, string path, string note) { if (File.Exists(path)) list.Add(new VendorTool { Name = name, Path = path, Note = note }); }
-        Add("NVIDIA App", Path.Combine(pf, @"NVIDIA Corporation\NVIDIA App\CEF\NVIDIA App.exe"), "Ekran kartı (GeForce) sürücüsü");
-        Add("NVIDIA GeForce Experience", Path.Combine(pf, @"NVIDIA Corporation\NVIDIA GeForce Experience\NVIDIA GeForce Experience.exe"), "Ekran kartı (GeForce) sürücüsü");
-        Add("AMD Software", Path.Combine(pf, @"AMD\CNext\CNext\RadeonSoftware.exe"), "AMD ekran kartı / yonga seti sürücüsü");
-        Add("Lenovo System Update", Path.Combine(pf86, @"Lenovo\System Update\tvsu.exe"), "BIOS, yonga seti ve Lenovo sürücüleri");
-        Add("Lenovo Vantage", Path.Combine(pf, @"WindowsApps\LenovoVantage.exe"), "Lenovo sürücü ve BIOS güncellemeleri");
-        Add("Dell Command Update", Path.Combine(pf, @"Dell\CommandUpdate\dcu-cli.exe"), "Dell sürücüleri");
-        Add("HP Support Assistant", Path.Combine(pf86, @"Hewlett-Packard\HP Support Framework\HPSF.exe"), "HP sürücüleri");
-        Add("MyASUS", Path.Combine(pf, @"ASUS\ARMOURY CRATE Service\ArmouryCrate.Service.exe"), "ASUS sürücüleri");
-        Add("Intel Sürücü Yardımcısı", Path.Combine(pf86, @"Intel\Driver and Support Assistant\DSATray.exe"), "Intel sürücüleri");
+        Add("NVIDIA App", Path.Combine(pf, @"NVIDIA Corporation\NVIDIA App\CEF\NVIDIA App.exe"), Tr("Ekran kartı (GeForce) sürücüsü"));
+        Add("NVIDIA GeForce Experience", Path.Combine(pf, @"NVIDIA Corporation\NVIDIA GeForce Experience\NVIDIA GeForce Experience.exe"), Tr("Ekran kartı (GeForce) sürücüsü"));
+        Add("AMD Software", Path.Combine(pf, @"AMD\CNext\CNext\RadeonSoftware.exe"), Tr("AMD ekran kartı / yonga seti sürücüsü"));
+        Add("Lenovo System Update", Path.Combine(pf86, @"Lenovo\System Update\tvsu.exe"), Tr("BIOS, yonga seti ve Lenovo sürücüleri"));
+        Add("Lenovo Vantage", Path.Combine(pf, @"WindowsApps\LenovoVantage.exe"), Tr("Lenovo sürücü ve BIOS güncellemeleri"));
+        Add("Dell Command Update", Path.Combine(pf, @"Dell\CommandUpdate\dcu-cli.exe"), Tr("Dell sürücüleri"));
+        Add("HP Support Assistant", Path.Combine(pf86, @"Hewlett-Packard\HP Support Framework\HPSF.exe"), Tr("HP sürücüleri"));
+        Add("MyASUS", Path.Combine(pf, @"ASUS\ARMOURY CRATE Service\ArmouryCrate.Service.exe"), Tr("ASUS sürücüleri"));
+        Add(Tr("Intel Sürücü Yardımcısı"), Path.Combine(pf86, @"Intel\Driver and Support Assistant\DSATray.exe"), Tr("Intel sürücüleri"));
         return list;
     }
 }

@@ -12,7 +12,7 @@ public class TrackedFolder
     /// <summary>Klasörün kendisi kurulum sırasında oluşturuldu (kaldırılabilir).</summary>
     public bool Created { get; set; }
     public string SizeText => Fmt.Bytes(Size);
-    public string KindText => Created ? "Yeni klasör" : "Mevcut klasöre eklendi";
+    public string KindText => Created ? Tr("Yeni klasör") : Tr("Mevcut klasöre eklendi");
     public bool Exists => Directory.Exists(Path);
 }
 
@@ -31,7 +31,7 @@ public class InstallRecord
     public long TotalSize { get; set; }
     public int TotalFiles { get; set; }
     public string StartText => Start.ToString("dd.MM.yyyy HH:mm");
-    public string Summary => $"{Fmt.Bytes(TotalSize)} · {TotalFiles:N0} dosya" + (Services.Count + Tasks.Count + Startup.Count > 0 ? $" · {Services.Count + Tasks.Count + Startup.Count} arka plan öğesi" : "");
+    public string Summary => $"{Fmt.Bytes(TotalSize)} · {TotalFiles:N0} dosya" + (Services.Count + Tasks.Count + Startup.Count > 0 ? Trf(" · {0} arka plan öğesi", Services.Count + Tasks.Count + Startup.Count) : "");
 }
 
 public class Leftover
@@ -101,7 +101,7 @@ public static class InstallTrackerService
     public static void Begin(string name)
     {
         DiskWatchService.Start();
-        _name = string.IsNullOrWhiteSpace(name) ? "Adsız kurulum" : name.Trim();
+        _name = string.IsNullOrWhiteSpace(name) ? Tr("Adsız kurulum") : name.Trim();
         _before = Take();
         Started = DateTime.Now;
     }
@@ -185,21 +185,21 @@ public static class InstallTrackerService
         foreach (var f in r.Folders.Where(f => f.Created && f.Exists))
         {
             long now = Shell.FolderSize(f.Path);
-            items.Add(new Leftover { Kind = "Klasör", Name = f.Path, Detail = Fmt.Bytes(now), CanRemove = true, Selected = uninstalled, Folder = f });
+            items.Add(new Leftover { Kind = Tr("Klasör"), Name = f.Path, Detail = Fmt.Bytes(now), CanRemove = true, Selected = uninstalled, Folder = f });
         }
         var services = ServiceList().Select(x => x.id).ToHashSet(StringComparer.OrdinalIgnoreCase);
         foreach (var s in r.Services)
         {
             var id = s.Contains('(') ? s[(s.LastIndexOf('(') + 1)..].TrimEnd(')') : s;
             if (services.Contains(id))
-                items.Add(new Leftover { Kind = "Hizmet", Name = s, Detail = "Hizmetler sayfasından devre dışı bırakılabilir" });
+                items.Add(new Leftover { Kind = Tr("Hizmet"), Name = s, Detail = Tr("Hizmetler sayfasından devre dışı bırakılabilir") });
         }
         var tasks = TasksService.Load().Select(t => t.Path).ToHashSet(StringComparer.OrdinalIgnoreCase);
         foreach (var t in r.Tasks.Where(tasks.Contains))
-            items.Add(new Leftover { Kind = "Zamanlanmış görev", Name = t, Detail = "Hizmetler ve Görevler sayfasından kapatılabilir" });
+            items.Add(new Leftover { Kind = Tr("Zamanlanmış görev"), Name = t, Detail = Tr("Hizmetler ve Görevler sayfasından kapatılabilir") });
         var startup = StartupService.Load().Select(e => e.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
         foreach (var s in r.Startup.Where(startup.Contains))
-            items.Add(new Leftover { Kind = "Başlangıç", Name = s, Detail = "Başlangıç sayfasından kapatılabilir" });
+            items.Add(new Leftover { Kind = Tr("Başlangıç"), Name = s, Detail = Tr("Başlangıç sayfasından kapatılabilir") });
         return (uninstalled, items);
     }
 
@@ -209,7 +209,7 @@ public static class InstallTrackerService
         if (paths.Count == 0) return 0;
         long bytes = paths.Sum(p => Shell.FolderSize(p));
         if (!RecycleBin.Send(paths)) return -1;
-        ActionLog.Recycled(paths, bytes, $"{recordName} kaldırma artıkları");
+        ActionLog.Recycled(paths, bytes, Trf("{0} kaldırma artıkları", recordName));
         return paths.Count;
     }
 }

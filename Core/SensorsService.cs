@@ -6,10 +6,10 @@ namespace PCAsistan.Core;
 public class CoreLoad : Observable
 {
     public int Index { get; init; }
-    public string Label => $"İş parçacığı {Index}";
+    public string Label => Trf("İş parçacığı {0}", Index);
     private double _load; public double Load { get => _load; set { Set(ref _load, value); Raise(nameof(LoadText)); } }
     private double _mhz; public double Mhz { get => _mhz; set { Set(ref _mhz, value); Raise(nameof(LoadText)); } }
-    public string LoadText => $"%{Load:0} · {Mhz / 1000:0.0} GHz";
+    public string LoadText => Trf("%{0:0} · {1:0.0} GHz", Load, Mhz / 1000);
 }
 
 public class GpuSample

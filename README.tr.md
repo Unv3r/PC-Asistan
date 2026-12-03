@@ -1,0 +1,76 @@
+# PC Asistan 4.1
+
+[English](README.md) · **Türkçe**
+
+Windows için bilgisayar bakım ve analiz programı (.NET 10, WPF, koyu tema). Arayüz Türkçe ve İngilizce; dil Otomasyon ve Ayarlar > Dil bölümünden değiştirilir (varsayılan: Windows dili).
+
+![PC Asistan](docs/screenshot.png)
+
+## Çalıştırma
+
+- Gereksinim: Windows 10/11 x64 ve [.NET 10 Masaüstü Çalışma Zamanı](https://dotnet.microsoft.com/download/dotnet/10.0).
+- Kaynaktan çalıştırma: `dotnet run -c Release`
+- Yeniden derleme: `dotnet publish -c Release -o Uygulama -p:PublishSingleFile=true --self-contained false`
+  (Program açıksa önce tepsi simgesinden **Çıkış** ile kapat.)
+
+Program normal kullanıcı olarak açılır. Yönetici izni gerektiren işler için sol alttaki **Yönetici olarak aç** düğmesini kullan:
+sistem klasörlerinin temizliği, disk sıcaklığı/aşınması, program başına ağ trafiği, hizmet ve görev değişiklikleri, sanal disk küçültme,
+Lenovo fan modu ve sensörleri, oyunlarda FPS, geri yükleme noktaları, ayrıntılı açılış analizi.
+
+Pencereyi kapatınca program sistem tepsisinde çalışmaya devam eder (Otomasyon ve Ayarlar'dan değiştirilebilir).
+Tamamen kapatmak için tepsi simgesine sağ tıklayıp **Çıkış**'ı seç.
+
+## Bölümler
+
+| Bölüm | Ne yapar |
+|---|---|
+| Genel Bakış | Canlı CPU / RAM / ağ, sürücü doluluğu ve değişimi, disk sağlığı, donanım bilgileri, öneriler |
+| Sıcaklık ve Donanım | İşlemci yükü ve saat hızı, iş parçacığı başına yük, sistem (ACPI) ve ekran kartı sıcaklığı, 2 dakikalık grafikler, disk sıcaklığı; Lenovo cihazlarda gerçek işlemci sıcaklığı ve fan hızları |
+| Pil | Pil sağlığı, kapasite kaybı, şarj döngüsü, sağlık geçmişi, son 7 günün şarj grafiği; **şarj sınırı** (Lenovo pil koruma modu) ve **güç modu** (Sessiz / Dengeli / Performans); **yolculuk şarjı** (bir kez %100, fişten çekince koruma modu kendiliğinden geri açılır) |
+| Güç ve Uyku | Pili en çok tüketen uygulamalar, harici ekran kartını uyanık tutan programlar, uykuda saatlik pil kaybı, uyanma geçmişi ve bilgisayarı uyandırabilen aygıtlar |
+| Güvenlik ve Sürücüler | Virüs koruması, güvenlik duvarı, Windows Update, BitLocker, UAC, Secure Boot özeti; geri yükleme noktaları (büyük değişikliklerden önce otomatik); kurulu sürücüler ve Windows Update sürücü güncellemeleri |
+| Açılış Süresi | Son açılışların süresi ve grafiği; yönetici modunda açılışı yavaşlatan program/hizmetler |
+| Depolama Analizi | Sürücü/klasör tarar; dosya türü dağılımı, klasör listesi veya **ağaç haritası**, en büyük dosyalar, uzantılar |
+| Temizlik | Geçici dosyalar, önbellekler, hata dökümleri, Windows Update artıkları, Geri Dönüşüm Kutusu |
+| Kullanılmayan Dosyalar | Uzun süredir açılmamış büyük dosyalar; geri dönüşüme gönderme veya başka diske taşıma |
+| Kopya Dosyalar | İçeriği aynı dosyalar (SHA-256); her gruptan en az bir kopya korunur |
+| Benzer Fotoğraflar | Birebir aynı olmayan ama çok benzeyen fotoğraflar (seri çekim, küçültülmüş/sıkıştırılmış kopyalar); en yüksek çözünürlüklü olan korunur |
+| İndirilenler | Kurulmuş programların kurulum dosyaları, yarım indirmeler, iki kez indirilenler, eski kurulumlar; türlere göre klasörleme |
+| Klasör Büyümesi | Taramalar arasında hangi klasörün ne kadar büyüdüğü (boştayken haftada bir otomatik tarama); **son 24 saatte en çok yazılan klasörler** (canlı) |
+| Başka Sürücüye Taşı | Büyük klasörleri (İndirilenler, Android SDK, Gradle…) başka diske taşır, eski yerine bağlantı bırakır; WSL dağıtımlarını taşır; geri alınabilir |
+| Yedekleme | Seçilen klasörlerin başka sürücüye günlük artımlı yedeği; değişen/silinen dosyaların eski sürümleri saklanır, istenen sürüm geri yüklenir |
+| Sanal Diskler (WSL) | WSL ve Docker'ın .vhdx dosyalarını küçültür (içindeki boş alanı Windows'a geri verir) |
+| Geliştirici Temizliği | Eski projelerdeki node_modules, bin/obj, build, Library… ve Gradle/npm/pip/NuGet önbellekleri, Android emülatörleri |
+| Yapay Zekâ Modelleri | Ollama, Hugging Face, LM Studio, GPT4All, Jan modelleri ve dağınık model dosyaları |
+| Programlar | Kurulu programlar, boyut ve son kullanım; kaldırma |
+| Oyunlar | Steam / Epic / GOG oyunları, boyut, son oynanma; oynama, kaldırma, başka sürücüye taşıma yardımı |
+| Güncellemeler | winget ile güncellemesi olan programlar; seçilenleri ya da tümünü görünür konsolda güncelleme; **yeni bilgisayar paketi** (programları + VS Code eklentilerini yeni bilgisayarda tek tıkla kuran betik) |
+| Başlangıç | Açılışta başlayan programları açma/kapama |
+| Hizmetler ve Görevler | Microsoft dışı hizmetlerin başlangıç türü, başlatma/durdurma; zamanlanmış görevleri etkinleştirme/devre dışı bırakma |
+| Kurulum İzleyici | Bir kurulumun diske yazdıklarını, eklediği hizmet/görev/başlangıç öğelerini ve PATH değişikliklerini kaydeder; kaldırma sonrası artıkları bulup temizler |
+| Portlar | Dinlenen TCP/UDP portları ve sahibi programlar; “port kullanımda” sorununu bulup programı kapatma |
+| Docker | Konteynerler, imajlar, disk kullanımı; başlat/durdur/sil ve kullanılmayanları temizleme |
+| Çalışan İşlemler | Canlı CPU/bellek kullanımı, görevi sonlandırma |
+| Ağ Kullanımı | Hangi programın nereye bağlı olduğu; yönetici modunda program başına indirme/gönderme hızı ve toplamı |
+| İnternet ve Wi-Fi | Wi-Fi sinyali, bant ve kanal yoğunluğu, canlı gecikme/kopma grafiği, en hızlı DNS sunucusunu bulma (yönetici modunda tek tıkla ayarlama), hız testi |
+| Ekran Süresi | Hangi programın ne kadar kullanıldığı; günlük, saatlik ve 14 günlük grafikler (yalnızca bu bilgisayarda tutulur); **odak modu** (seçilen programları/siteleri belirli süre engeller) ve **mola hatırlatıcı** (20-20-20 göz kuralı dahil) |
+| Otomasyon ve Ayarlar | Tepsi davranışı, Windows ile başlama, disk doluluk uyarısı, **ani disk dolması alarmı**, haftalık otomatik temizlik, oyun modu, **otomatik güç profilleri** (program açıkken / pilde / saat aralığında güç modu), mini izleme penceresi, telefona bildirim ve **telefondan komut** (PIN ile: durum, temizle, yedekle, kilitle, uyku, kapat) |
+| Rapor Oluştur | Bilgisayarın durumunu tek bir HTML raporunda toplar (`Belgeler\PC Asistan Raporları`) |
+| İşlem Geçmişi | Yapılan tüm değişiklikler; geri alınabilenleri tek tıkla geri alma |
+
+## Güvenlik
+
+- Kişisel dosyalar Geri Dönüşüm Kutusu'na gönderilir ve **İşlem Geçmişi**'nden geri alınabilir.
+- Başlangıç, hizmet ve görev değişiklikleri de geçmişten geri alınabilir.
+- Kalıcı silme yapan bölümler (geliştirici önbellekleri, modeller, temizlik) her seferinde önce onay ister.
+- Güncellemeler görünür bir konsol penceresinde çalışır; lisans onayı gibi soruları kullanıcı yanıtlar.
+- Klasör taşıma önce kopyalar ve boyutu doğrular, ancak ondan sonra eskisini siler; İşlem Geçmişi'nden geri taşınabilir.
+- Telefona bildirim yalnızca açıkça etkinleştirilirse ve yalnızca seçilen sunucuya gönderilir; konu adı rastgele üretilir, bilgisayar adı gönderilmez.
+- Telefondan komutlar yalnızca PIN ile çalışır, 5 dakikadan eski komutlar yok sayılır, her komut İşlem Geçmişi'ne yazılır.
+- Odak modunun site engeli hosts dosyasına işaretli bir bölüm olarak eklenir ve süre bitince kaldırılır (yönetici gerekir).
+- Haftalık otomatik temizlik yalnızca "güvenli" işaretli öğeleri temizler (Windows Görev Zamanlayıcı: *PC Asistan Haftalik Temizlik*).
+- Veriler `%LocalAppData%\PCAsistan` içinde tutulur: `settings.json`, `actions.json` (işlem geçmişi), `history.json` (disk doluluk geçmişi), `usage\` (ekran süresi), `snapshots\` (klasör büyümesi), `photo-hashes.json` (fotoğraf benzerlik önbelleği), `installs\` (kurulum izleyici kayıtları). Yedekler hedef sürücüde `PC Asistan\Yedek` altında: `Güncel\` ve `Önceki\<tarih>\`.
+
+## Lisans
+
+MIT — bkz. [LICENSE](LICENSE).

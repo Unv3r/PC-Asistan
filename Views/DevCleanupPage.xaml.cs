@@ -24,24 +24,24 @@ public partial class DevCleanupPage : UserControl
         if (_cts != null) { _cts.Cancel(); return; }
         _cts = new CancellationTokenSource();
         var ct = _cts.Token;
-        ScanBtn.Content = "Durdur"; DeleteBtn.IsEnabled = false;
+        ScanBtn.Content = Tr("Durdur"); DeleteBtn.IsEnabled = false;
         string current = "";
         var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(300) };
         timer.Tick += (_, _) => Status.Text = current;
         timer.Start();
         try
         {
-            Summary.Text = "Projeler ve önbellekler aranıyor…";
+            Summary.Text = Tr("Projeler ve önbellekler aranıyor…");
             _caches = await Task.Run(DevCleanupService.FindCaches, ct);
             CacheGrid.ItemsSource = _caches;
-            _projects = await Task.Run(() => DevCleanupService.FindProjects(DevCleanupService.DefaultRoots(), p => current = "Aranıyor: " + p, ct), ct);
+            _projects = await Task.Run(() => DevCleanupService.FindProjects(DevCleanupService.DefaultRoots(), p => current = Tr("Aranıyor: ") + p, ct), ct);
             ApplyFilter();
 
-            Summary.Text = $"{_projects.Count} proje bulundu, boyutlar hesaplanıyor…";
+            Summary.Text = Trf("{0} proje bulundu, boyutlar hesaplanıyor…", _projects.Count);
             var all = _caches.Concat(_projects).ToList();
             await Task.Run(() => Parallel.ForEach(all, new ParallelOptions { MaxDegreeOfParallelism = 4, CancellationToken = ct }, i =>
             {
-                current = "Ölçülüyor: " + i.Location;
+                current = Tr("Ölçülüyor: ") + i.Location;
                 i.Size = DevCleanupService.Measure(i, ct);
             }), ct);
             _projects = _projects.Where(p => p.Size > 0).OrderByDescending(p => p.Size).ToList();
@@ -49,14 +49,14 @@ public partial class DevCleanupPage : UserControl
             CacheGrid.ItemsSource = _caches;
             ApplyFilter();
             UpdateSummary();
-            Status.Text = "Varsayılan olarak yalnızca güvenle yeniden indirilebilen önbellekler seçili. Projeleri kendin seç.";
+            Status.Text = Tr("Varsayılan olarak yalnızca güvenle yeniden indirilebilen önbellekler seçili. Projeleri kendin seç.");
         }
-        catch (OperationCanceledException) { Summary.Text = "Tarama durduruldu."; }
+        catch (OperationCanceledException) { Summary.Text = Tr("Tarama durduruldu."); }
         finally
         {
             timer.Stop();
             _cts = null;
-            ScanBtn.Content = "Tara"; DeleteBtn.IsEnabled = true;
+            ScanBtn.Content = Tr("Tara"); DeleteBtn.IsEnabled = true;
         }
     }
 
@@ -64,8 +64,8 @@ public partial class DevCleanupPage : UserControl
     {
         long projTotal = _projects.Sum(p => p.Size), cacheTotal = _caches.Sum(c => c.Size);
         var sel = _projects.Concat(_caches).Where(i => i.Selected).ToList();
-        Summary.Text = $"Projelerde {Fmt.Bytes(projTotal)} · önbelleklerde {Fmt.Bytes(cacheTotal)} temizlenebilir"
-                       + (sel.Count > 0 ? $"   —   seçili: {Fmt.Bytes(sel.Sum(i => i.Size))}" : "");
+        Summary.Text = Trf("Projelerde {0} · önbelleklerde {1} temizlenebilir", Fmt.Bytes(projTotal), Fmt.Bytes(cacheTotal))
+                       + (sel.Count > 0 ? Trf("   —   seçili: {0}", Fmt.Bytes(sel.Sum(i => i.Size))) : "");
     }
 
     private void ApplyFilter()
@@ -106,29 +106,29 @@ public partial class DevCleanupPage : UserControl
     private async void Delete_Click(object sender, RoutedEventArgs e)
     {
         var sel = _projects.Concat(_caches).Where(i => i.Selected && i.Size > 0).ToList();
-        if (sel.Count == 0) { Sys.Info("Silinecek bir şey seçilmedi."); return; }
+        if (sel.Count == 0) { Sys.Info(Tr("Silinecek bir şey seçilmedi.")); return; }
         var lines = sel.Take(15).Select(i => $"•  {i.Name} ({i.TargetsText}) — {i.SizeText}").ToList();
-        if (sel.Count > 15) lines.Add($"… ve {sel.Count - 15} öğe daha");
-        if (!Sys.Confirm($"Aşağıdakiler KALICI olarak silinecek (Geri Dönüşüm Kutusu'na gitmez):\n\n{string.Join("\n", lines)}\n\n" +
-                         $"Toplam {Fmt.Bytes(sel.Sum(i => i.Size))}. Bunlar yeniden oluşturulabilir klasörlerdir; kaynak kodun silinmez.\n\nDevam edilsin mi?",
-                         "Geliştirici temizliği")) return;
+        if (sel.Count > 15) lines.Add(Trf("… ve {0} öğe daha", sel.Count - 15));
+        if (!Sys.Confirm(Trf("Aşağıdakiler KALICI olarak silinecek (Geri Dönüşüm Kutusu'na gitmez):\n\n{0}\n\n", string.Join("\n", lines)) +
+                         Trf("Toplam {0}. Bunlar yeniden oluşturulabilir klasörlerdir; kaynak kodun silinmez.\n\nDevam edilsin mi?", Fmt.Bytes(sel.Sum(i => i.Size))),
+                         Tr("Geliştirici temizliği"))) return;
 
         DeleteBtn.IsEnabled = ScanBtn.IsEnabled = false;
         long freed = 0; int fails = 0;
         foreach (var item in sel)
         {
-            Status.Text = "Siliniyor: " + item.Location;
+            Status.Text = Tr("Siliniyor: ") + item.Location;
             var (f, fl) = await Task.Run(() => DevCleanupService.Delete(item));
             freed += f; fails += fl;
             item.Selected = false;
         }
-        ActionLog.Add(ActionKind.Deleted, $"Geliştirici temizliği: {Fmt.Bytes(freed)} boşaltıldı",
+        ActionLog.Add(ActionKind.Deleted, Trf("Geliştirici temizliği: {0} boşaltıldı", Fmt.Bytes(freed)),
                       string.Join(", ", sel.Select(i => i.Name)));
         _projects = _projects.Where(p => p.Size > 0).ToList();
         _caches = _caches.Where(c => c.Size > 0).ToList();
         CacheGrid.ItemsSource = _caches;
         ApplyFilter(); UpdateSummary();
-        Status.Text = $"✓ {Fmt.Bytes(freed)} boşaltıldı." + (fails > 0 ? $" {fails} dosya kullanımda olduğu için silinemedi (ilgili program/IDE açık olabilir)." : "");
+        Status.Text = Trf("✓ {0} boşaltıldı.", Fmt.Bytes(freed)) + (fails > 0 ? Trf(" {0} dosya kullanımda olduğu için silinemedi (ilgili program/IDE açık olabilir).", fails) : "");
         DeleteBtn.IsEnabled = ScanBtn.IsEnabled = true;
     }
 }

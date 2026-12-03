@@ -14,7 +14,7 @@ public class PortEntry
     public bool Loopback { get; init; }
     public bool IsSystem { get; init; }
     public string Known { get; init; } = "";
-    public string ScopeText => Loopback ? "Yalnızca bu bilgisayar" : "Ağa açık";
+    public string ScopeText => Loopback ? Tr("Yalnızca bu bilgisayar") : Tr("Ağa açık");
     public string ScopeColor => Loopback ? "#9AA0AE" : "#F5B83D";
     public bool IsTcp => Protocol == "TCP";
 }
@@ -36,15 +36,15 @@ public static class PortsService
 
     private static readonly Dictionary<int, string> KnownPorts = new()
     {
-        [80] = "Web (HTTP)", [443] = "Web (HTTPS)", [135] = "Windows RPC", [139] = "Windows dosya paylaşımı", [445] = "Windows dosya paylaşımı (SMB)",
-        [3389] = "Uzak Masaüstü", [5357] = "Ağ keşfi", [5040] = "Windows", [7680] = "Windows Update dağıtımı", [1900] = "SSDP / UPnP", [5353] = "mDNS", [5355] = "LLMNR",
-        [3000] = "React / Node.js / Next.js", [3001] = "Node.js", [4200] = "Angular", [5173] = "Vite", [5174] = "Vite", [8080] = "Web sunucusu (geliştirme)",
-        [8000] = "Django / Python", [5000] = "Flask / .NET", [5001] = ".NET (HTTPS)", [8081] = "React Native Metro", [19000] = "Expo", [9229] = "Node.js hata ayıklama",
+        [80] = "Web (HTTP)", [443] = "Web (HTTPS)", [135] = "Windows RPC", [139] = Tr("Windows dosya paylaşımı"), [445] = Tr("Windows dosya paylaşımı (SMB)"),
+        [3389] = Tr("Uzak Masaüstü"), [5357] = Tr("Ağ keşfi"), [5040] = "Windows", [7680] = Tr("Windows Update dağıtımı"), [1900] = "SSDP / UPnP", [5353] = "mDNS", [5355] = "LLMNR",
+        [3000] = "React / Node.js / Next.js", [3001] = "Node.js", [4200] = "Angular", [5173] = "Vite", [5174] = "Vite", [8080] = Tr("Web sunucusu (geliştirme)"),
+        [8000] = "Django / Python", [5000] = "Flask / .NET", [5001] = ".NET (HTTPS)", [8081] = "React Native Metro", [19000] = "Expo", [9229] = Tr("Node.js hata ayıklama"),
         [5432] = "PostgreSQL", [3306] = "MySQL / MariaDB", [1433] = "SQL Server", [6379] = "Redis", [27017] = "MongoDB", [9200] = "Elasticsearch", [5672] = "RabbitMQ",
         [11434] = "Ollama", [1234] = "LM Studio", [7860] = "Gradio / Stable Diffusion", [8888] = "Jupyter", [6006] = "TensorBoard",
-        [5037] = "Android (adb)", [5554] = "Android emülatörü", [5555] = "Android emülatörü (adb)", [2375] = "Docker", [2376] = "Docker (TLS)",
-        [21115] = "RustDesk", [21116] = "RustDesk", [7070] = "AnyDesk", [41641] = "Tailscale", [27036] = "Steam yerel ağ", [27015] = "Steam / oyun sunucusu",
-        [22] = "SSH", [21] = "FTP", [25] = "SMTP", [53] = "DNS", [67] = "DHCP", [68] = "DHCP", [123] = "Saat (NTP)", [500] = "VPN (IKE)", [4500] = "VPN (IPsec)"
+        [5037] = "Android (adb)", [5554] = Tr("Android emülatörü"), [5555] = Tr("Android emülatörü (adb)"), [2375] = "Docker", [2376] = "Docker (TLS)",
+        [21115] = "RustDesk", [21116] = "RustDesk", [7070] = "AnyDesk", [41641] = "Tailscale", [27036] = Tr("Steam yerel ağ"), [27015] = "Steam / oyun sunucusu",
+        [22] = "SSH", [21] = "FTP", [25] = "SMTP", [53] = "DNS", [67] = "DHCP", [68] = "DHCP", [123] = Tr("Saat (NTP)"), [500] = "VPN (IKE)", [4500] = "VPN (IPsec)"
     };
 
     private static readonly HashSet<int> NoisyUdp = new() { 5353, 5355, 1900, 3702, 137, 138, 123, 500, 4500, 67, 68, 53 };

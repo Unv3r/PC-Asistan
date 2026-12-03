@@ -20,7 +20,7 @@ public class ProcRow : Observable
     private double _cpu; public double Cpu { get => _cpu; set { Set(ref _cpu, value); Raise(nameof(CpuText)); } }
     private long _mem; public long Mem { get => _mem; set { Set(ref _mem, value); Raise(nameof(MemText)); } }
     private double _memPct; public double MemPercent { get => _memPct; set => Set(ref _memPct, value); }
-    public string CpuText => $"%{Cpu:0.0}";
+    public string CpuText => Trf("%{0:0.0}", Cpu);
     public string MemText => Fmt.Bytes(Mem);
 }
 
@@ -116,7 +116,7 @@ public partial class ProcessesPage : UserControl
             }
             foreach (var r in existing.Values.Where(r => !agg.ContainsKey(r.Key)).ToList()) _rows.Remove(r);
 
-            Summary.Text = $"{samples.Count} işlem · toplam işlemci %{Math.Min(100, _rows.Sum(r => r.Cpu)):0}";
+            Summary.Text = Trf("{0} işlem · toplam işlemci %{1:0}", samples.Count, Math.Min(100, _rows.Sum(r => r.Cpu)));
         }
         finally { _busy = false; }
     }
@@ -162,26 +162,26 @@ public partial class ProcessesPage : UserControl
     private void Open_Click(object sender, RoutedEventArgs e)
     {
         if (Grid.SelectedItem is ProcRow r && r.Path != null) Sys.OpenInExplorer(r.Path);
-        else if (Grid.SelectedItem is ProcRow) Sys.Info("Bu işlemin dosya konumuna erişilemiyor (sistem işlemi olabilir).");
+        else if (Grid.SelectedItem is ProcRow) Sys.Info(Tr("Bu işlemin dosya konumuna erişilemiyor (sistem işlemi olabilir)."));
     }
 
     private void Kill_Click(object sender, RoutedEventArgs e)
     {
-        if (Grid.SelectedItem is not ProcRow r) { Sys.Info("Önce listeden bir işlem seç."); return; }
+        if (Grid.SelectedItem is not ProcRow r) { Sys.Info(Tr("Önce listeden bir işlem seç.")); return; }
         string[] critical = { "csrss", "wininit", "winlogon", "services", "lsass", "smss", "system", "registry", "svchost", "dwm", "fontdrvhost", "memory compression" };
         if (critical.Contains(r.Name.ToLowerInvariant()))
         {
-            Sys.Info($"“{r.Name}” Windows'un çalışması için gerekli bir sistem işlemi; sonlandırılamaz.");
+            Sys.Info(Trf("“{0}” Windows'un çalışması için gerekli bir sistem işlemi; sonlandırılamaz.", r.Name));
             return;
         }
-        if (!Sys.Confirm($"“{r.Title}” ({r.Count} işlem) sonlandırılsın mı?\n\nKaydedilmemiş çalışmalar kaybolabilir.", "Görevi sonlandır")) return;
+        if (!Sys.Confirm(Trf("“{0}” ({1} işlem) sonlandırılsın mı?\n\nKaydedilmemiş çalışmalar kaybolabilir.", r.Title, r.Count), Tr("Görevi sonlandır"))) return;
         int fail = 0;
         foreach (var pid in r.Pids)
         {
             try { using var p = Process.GetProcessById(pid); p.Kill(true); }
             catch { fail++; }
         }
-        if (fail > 0) Sys.Info($"{fail} işlem sonlandırılamadı (yetki gerekebilir).");
-        ActionLog.Add(ActionKind.ProcessKill, $"“{r.Title}” sonlandırıldı", $"{r.Pids.Count - fail} işlem");
+        if (fail > 0) Sys.Info(Trf("{0} işlem sonlandırılamadı (yetki gerekebilir).", fail));
+        ActionLog.Add(ActionKind.ProcessKill, Trf("“{0}” sonlandırıldı", r.Title), Trf("{0} işlem", r.Pids.Count - fail));
     }
 }

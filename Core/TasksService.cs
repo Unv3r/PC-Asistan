@@ -17,9 +17,9 @@ public class TaskItem : Observable
     private bool _enabled; private int _state;
     public bool Enabled { get => _enabled; set { Set(ref _enabled, value); Raise(nameof(StateText)); Raise(nameof(StateColor)); } }
     public int State { get => _state; set { Set(ref _state, value); Raise(nameof(StateText)); } }
-    public string StateText => !Enabled ? "Devre dışı" : State == 4 ? "Çalışıyor" : "Etkin";
+    public string StateText => !Enabled ? Tr("Devre dışı") : State == 4 ? Tr("Çalışıyor") : Tr("Etkin");
     public string StateColor => Enabled ? "#3DD68C" : "#9AA0AE";
-    public string LastRunText => LastRun is DateTime d ? Fmt.Ago(d) : "Hiç";
+    public string LastRunText => LastRun is DateTime d ? Fmt.Ago(d) : Tr("Hiç");
     public string NextRunText => NextRun is DateTime d ? d.ToString("dd.MM.yyyy HH:mm") : "–";
 }
 
@@ -28,7 +28,7 @@ public static class TasksService
 {
     private static dynamic Connect()
     {
-        var t = Type.GetTypeFromProgID("Schedule.Service") ?? throw new InvalidOperationException("Görev Zamanlayıcı bulunamadı.");
+        var t = Type.GetTypeFromProgID("Schedule.Service") ?? throw new InvalidOperationException(Tr("Görev Zamanlayıcı bulunamadı."));
         dynamic svc = Activator.CreateInstance(t)!;
         svc.Connect();
         return svc;
@@ -100,13 +100,13 @@ public static class TasksService
                 bool prev = task.Enabled;
                 task.Enabled = enabled;
                 if (log && prev != enabled)
-                    ActionLog.Add(ActionKind.TaskToggle, $"Zamanlanmış görev {(enabled ? "etkinleştirildi" : "devre dışı bırakıldı")}: {path}", "",
+                    ActionLog.Add(ActionKind.TaskToggle, Trf("Zamanlanmış görev {0}: {1}", (enabled ? Tr("etkinleştirildi") : Tr("devre dışı bırakıldı")), path), "",
                                   new[] { path, prev ? "1" : "0" });
             }
             finally { Marshal.FinalReleaseComObject(svc); }
             return null;
         }
-        catch (UnauthorizedAccessException) { return "Erişim engellendi — yönetici olarak başlatman gerekiyor."; }
+        catch (UnauthorizedAccessException) { return Tr("Erişim engellendi — yönetici olarak başlatman gerekiyor."); }
         catch (Exception ex) { return ex.Message; }
     }
 

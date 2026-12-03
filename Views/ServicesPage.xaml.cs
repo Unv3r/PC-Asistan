@@ -22,7 +22,7 @@ public partial class ServicesPage : UserControl
 
     private async Task LoadServicesAsync()
     {
-        SvcStatus.Text = "Hizmetler yükleniyor…";
+        SvcStatus.Text = Tr("Hizmetler yükleniyor…");
         try
         {
             _svcs = await Task.Run(ServicesService.Load);
@@ -31,7 +31,7 @@ public partial class ServicesPage : UserControl
             SvcGrid.ItemsSource = view;
             UpdateSvcSummary();
         }
-        catch (Exception ex) { SvcStatus.Text = "Hizmetler okunamadı: " + ex.Message; }
+        catch (Exception ex) { SvcStatus.Text = Tr("Hizmetler okunamadı: ") + ex.Message; }
     }
 
     private bool SvcFilter(object o)
@@ -47,9 +47,9 @@ public partial class ServicesPage : UserControl
     private void UpdateSvcSummary()
     {
         var shown = _svcs.Where(SvcFilter).ToList();
-        SvcStatus.Text = $"{shown.Count} hizmet gösteriliyor · {shown.Count(s => s.State == "Running")} çalışıyor · " +
-                         $"{shown.Count(s => s.Mode is "auto" or "delayed-auto")} Windows ile başlıyor" +
-                         (Sys.IsAdmin ? "" : "   (değişiklik için yönetici izni gerekir)");
+        SvcStatus.Text = Trf("{0} hizmet gösteriliyor · {1} çalışıyor · ", shown.Count, shown.Count(s => s.State == "Running")) +
+                         Trf("{0} Windows ile başlıyor", shown.Count(s => s.Mode is "auto" or "delayed-auto")) +
+                         (Sys.IsAdmin ? "" : Tr("   (değişiklik için yönetici izni gerekir)"));
     }
 
     private void SvcFilter_Changed(object sender, RoutedEventArgs e)
@@ -63,60 +63,60 @@ public partial class ServicesPage : UserControl
     {
         if (SvcGrid.SelectedItem is not ServiceItem s) return;
         ModeBox.SelectedValue = s.Mode;
-        SvcDetail.Text = (string.IsNullOrWhiteSpace(s.Description) ? "Açıklama yok." : s.Description) + "\n" + s.Path;
+        SvcDetail.Text = (string.IsNullOrWhiteSpace(s.Description) ? Tr("Açıklama yok.") : s.Description) + "\n" + s.Path;
     }
 
     private bool EnsureAdmin()
     {
         if (Sys.IsAdmin) return true;
-        if (Sys.Confirm("Bu işlem için yönetici izni gerekiyor. PC Asistan yönetici olarak yeniden başlatılsın mı?", "Yönetici izni"))
+        if (Sys.Confirm(Tr("Bu işlem için yönetici izni gerekiyor. PC Asistan yönetici olarak yeniden başlatılsın mı?"), Tr("Yönetici izni")))
             Sys.RestartAsAdmin();
         return false;
     }
 
     private async void ApplyMode_Click(object sender, RoutedEventArgs e)
     {
-        if (SvcGrid.SelectedItem is not ServiceItem s || ModeBox.SelectedValue is not string mode) { Sys.Info("Önce bir hizmet ve başlangıç türü seç."); return; }
+        if (SvcGrid.SelectedItem is not ServiceItem s || ModeBox.SelectedValue is not string mode) { Sys.Info(Tr("Önce bir hizmet ve başlangıç türü seç.")); return; }
         if (mode == s.Mode) return;
         if (s.IsMicrosoft && mode == "disabled" &&
-            !Sys.Confirm($"“{s.DisplayName}” bir Windows hizmeti. Devre dışı bırakmak bazı özellikleri bozabilir.\n\nYine de devre dışı bırakılsın mı?", "Dikkat"))
+            !Sys.Confirm(Trf("“{0}” bir Windows hizmeti. Devre dışı bırakmak bazı özellikleri bozabilir.\n\nYine de devre dışı bırakılsın mı?", s.DisplayName), Tr("Dikkat")))
             return;
         if (!EnsureAdmin()) return;
         var prev = s.Mode;
         var err = await Task.Run(() => ServicesService.SetStartMode(s.Name, mode, prev, log: true));
-        if (err != null) { Sys.Info("Değiştirilemedi: " + err); return; }
+        if (err != null) { Sys.Info(Tr("Değiştirilemedi: ") + err); return; }
         s.Mode = mode;
-        SvcStatus.Text = $"✓ “{s.DisplayName}” başlangıç türü: {ServicesService.ModeName(mode)}. Geçmiş sayfasından geri alabilirsin.";
+        SvcStatus.Text = Trf("✓ “{0}” başlangıç türü: {1}. Geçmiş sayfasından geri alabilirsin.", s.DisplayName, ServicesService.ModeName(mode));
     }
 
     private async void StartSvc_Click(object sender, RoutedEventArgs e)
     {
         if (SvcGrid.SelectedItem is not ServiceItem s) return;
         if (!EnsureAdmin()) return;
-        SvcStatus.Text = $"“{s.DisplayName}” başlatılıyor…";
+        SvcStatus.Text = Trf("“{0}” başlatılıyor…", s.DisplayName);
         var err = await Task.Run(() => ServicesService.Start(s.Name));
         await Task.Delay(800);
         s.State = await Task.Run(() => ServicesService.CurrentState(s.Name));
-        SvcStatus.Text = err == null ? $"✓ “{s.DisplayName}” başlatıldı." : "Başlatılamadı: " + err;
+        SvcStatus.Text = err == null ? Trf("✓ “{0}” başlatıldı.", s.DisplayName) : Tr("Başlatılamadı: ") + err;
     }
 
     private async void StopSvc_Click(object sender, RoutedEventArgs e)
     {
         if (SvcGrid.SelectedItem is not ServiceItem s) return;
-        if (!Sys.Confirm($"“{s.DisplayName}” hizmeti durdurulsun mu?\n\nBaşlangıç türü değişmez; bilgisayar yeniden başlayınca yine çalışabilir.", "Hizmeti durdur")) return;
+        if (!Sys.Confirm(Trf("“{0}” hizmeti durdurulsun mu?\n\nBaşlangıç türü değişmez; bilgisayar yeniden başlayınca yine çalışabilir.", s.DisplayName), Tr("Hizmeti durdur"))) return;
         if (!EnsureAdmin()) return;
-        SvcStatus.Text = $"“{s.DisplayName}” durduruluyor…";
+        SvcStatus.Text = Trf("“{0}” durduruluyor…", s.DisplayName);
         var err = await Task.Run(() => ServicesService.Stop(s.Name, s.DisplayName));
         await Task.Delay(800);
         s.State = await Task.Run(() => ServicesService.CurrentState(s.Name));
-        SvcStatus.Text = err == null ? $"✓ “{s.DisplayName}” durduruldu." : "Durdurulamadı: " + err;
+        SvcStatus.Text = err == null ? Trf("✓ “{0}” durduruldu.", s.DisplayName) : Tr("Durdurulamadı: ") + err;
     }
 
     // ---------- Zamanlanmış görevler ----------
 
     private async Task LoadTasksAsync()
     {
-        TaskStatus.Text = "Görevler yükleniyor…";
+        TaskStatus.Text = Tr("Görevler yükleniyor…");
         try
         {
             _tasks = await Task.Run(TasksService.Load);
@@ -125,7 +125,7 @@ public partial class ServicesPage : UserControl
             TaskGrid.ItemsSource = view;
             UpdateTaskSummary();
         }
-        catch (Exception ex) { TaskStatus.Text = "Görevler okunamadı: " + ex.Message; }
+        catch (Exception ex) { TaskStatus.Text = Tr("Görevler okunamadı: ") + ex.Message; }
     }
 
     private bool TaskFilter(object o)
@@ -140,7 +140,7 @@ public partial class ServicesPage : UserControl
     private void UpdateTaskSummary()
     {
         var shown = _tasks.Where(TaskFilter).ToList();
-        TaskStatus.Text = $"{shown.Count} görev gösteriliyor · {shown.Count(t => t.Enabled)} etkin";
+        TaskStatus.Text = Trf("{0} görev gösteriliyor · {1} etkin", shown.Count, shown.Count(t => t.Enabled));
     }
 
     private void TaskFilter_Changed(object sender, RoutedEventArgs e)
@@ -155,28 +155,28 @@ public partial class ServicesPage : UserControl
         if (TaskGrid.SelectedItem is not TaskItem t) return;
         var parts = new List<string>();
         if (!string.IsNullOrWhiteSpace(t.Description)) parts.Add(t.Description.Trim());
-        if (!string.IsNullOrWhiteSpace(t.Author)) parts.Add("Oluşturan: " + t.Author);
-        parts.Add("Yol: " + t.Path);
-        if (t.LastRun != null) parts.Add($"Son sonuç kodu: 0x{t.LastResult:X}");
+        if (!string.IsNullOrWhiteSpace(t.Author)) parts.Add(Tr("Oluşturan: ") + t.Author);
+        parts.Add(Tr("Yol: ") + t.Path);
+        if (t.LastRun != null) parts.Add(Trf("Son sonuç kodu: 0x{0:X}", t.LastResult));
         TaskDetail.Text = string.Join("\n", parts);
     }
 
     private async Task ToggleTask(bool enable)
     {
-        if (TaskGrid.SelectedItem is not TaskItem t) { Sys.Info("Önce bir görev seç."); return; }
+        if (TaskGrid.SelectedItem is not TaskItem t) { Sys.Info(Tr("Önce bir görev seç.")); return; }
         if (t.Enabled == enable) return;
         if (!enable && t.IsMicrosoft &&
-            !Sys.Confirm($"“{t.Name}” bir Windows görevi. Devre dışı bırakmak bakım işlerini etkileyebilir.\n\nDevam edilsin mi?", "Dikkat"))
+            !Sys.Confirm(Trf("“{0}” bir Windows görevi. Devre dışı bırakmak bakım işlerini etkileyebilir.\n\nDevam edilsin mi?", t.Name), Tr("Dikkat")))
             return;
         var err = await Task.Run(() => TasksService.SetEnabled(t.Path, enable, log: true));
         if (err != null)
         {
-            if (!Sys.IsAdmin && Sys.Confirm(err + "\n\nYönetici olarak yeniden başlatılsın mı?", "Yönetici izni")) Sys.RestartAsAdmin();
-            else if (Sys.IsAdmin) Sys.Info("Değiştirilemedi: " + err);
+            if (!Sys.IsAdmin && Sys.Confirm(err + Tr("\n\nYönetici olarak yeniden başlatılsın mı?"), Tr("Yönetici izni"))) Sys.RestartAsAdmin();
+            else if (Sys.IsAdmin) Sys.Info(Tr("Değiştirilemedi: ") + err);
             return;
         }
         t.Enabled = enable;
-        TaskStatus.Text = $"✓ “{t.Name}” {(enable ? "etkinleştirildi" : "devre dışı bırakıldı")}. Geçmiş sayfasından geri alabilirsin.";
+        TaskStatus.Text = Trf("✓ “{0}” {1}. Geçmiş sayfasından geri alabilirsin.", t.Name, (enable ? Tr("etkinleştirildi") : Tr("devre dışı bırakıldı")));
     }
 
     private async void EnableTask_Click(object sender, RoutedEventArgs e) => await ToggleTask(true);
@@ -185,8 +185,8 @@ public partial class ServicesPage : UserControl
     private async void RunTask_Click(object sender, RoutedEventArgs e)
     {
         if (TaskGrid.SelectedItem is not TaskItem t) return;
-        if (!Sys.Confirm($"“{t.Name}” görevi şimdi çalıştırılsın mı?\n\n{t.Action}", "Görevi çalıştır")) return;
+        if (!Sys.Confirm(Trf("“{0}” görevi şimdi çalıştırılsın mı?\n\n{1}", t.Name, t.Action), Tr("Görevi çalıştır"))) return;
         var err = await Task.Run(() => TasksService.Run(t.Path));
-        TaskStatus.Text = err == null ? $"✓ “{t.Name}” başlatıldı." : "Çalıştırılamadı: " + err;
+        TaskStatus.Text = err == null ? Trf("✓ “{0}” başlatıldı.", t.Name) : Tr("Çalıştırılamadı: ") + err;
     }
 }

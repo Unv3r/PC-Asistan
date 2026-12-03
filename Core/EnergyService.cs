@@ -18,9 +18,9 @@ public class SleepSession
     public double Hours => (End - Start).TotalHours;
     public double RatePerHour => Hours > 0.05 ? Drop / Hours : 0;
     public string StartText => Start.ToString("dd.MM HH:mm");
-    public string DurationText => Hours >= 1 ? $"{(int)Hours} sa {(End - Start).Minutes} dk" : $"{(End - Start).TotalMinutes:0} dk";
-    public string DropText => OnBattery ? $"%{Drop:0.#}" : "Prizde";
-    public string RateText => OnBattery && Hours > 0.05 ? $"%{RatePerHour:0.0} / saat" : "–";
+    public string DurationText => Hours >= 1 ? Trf("{0} sa {1} dk", (int)Hours, (End - Start).Minutes) : Trf("{0:0} dk", (End - Start).TotalMinutes);
+    public string DropText => OnBattery ? Trf("%{0:0.#}", Drop) : Tr("Prizde");
+    public string RateText => OnBattery && Hours > 0.05 ? Trf("%{0:0.0} / saat", RatePerHour) : "–";
     public string RateColor => !OnBattery ? "#9AA0AE" : RatePerHour >= 3 ? "#FF5D6C" : RatePerHour >= 1.5 ? "#F5B83D" : "#3DD68C";
 }
 
@@ -32,7 +32,7 @@ public class WakeEvent
     public string Source { get; init; } = "";
     public string SleepText => Sleep.ToString("dd.MM.yyyy HH:mm");
     public string WakeText => Wake.ToString("dd.MM.yyyy HH:mm");
-    public string DurationText { get { var d = Wake - Sleep; return d.TotalHours >= 1 ? $"{(int)d.TotalHours} sa {d.Minutes} dk" : $"{d.TotalMinutes:0} dk"; } }
+    public string DurationText { get { var d = Wake - Sleep; return d.TotalHours >= 1 ? Trf("{0} sa {1} dk", (int)d.TotalHours, d.Minutes) : Trf("{0:0} dk", d.TotalMinutes); } }
 }
 
 public class EnergyApp
@@ -41,7 +41,7 @@ public class EnergyApp
     public string Path { get; init; } = "";
     public double Value { get; init; }
     public double Share { get; set; }
-    public string ShareText => $"%{Share:0.#}";
+    public string ShareText => Trf("%{0:0.#}", Share);
     public string Detail { get; init; } = "";
 }
 
@@ -51,7 +51,7 @@ public class GpuHolder
     public string Name { get; init; } = "";
     public string Path { get; init; } = "";
     public string Type { get; init; } = "";
-    public string TypeText => Type.Contains('G') ? "Görüntü" + (Type.Contains('C') ? " + hesaplama" : "") : "Hesaplama";
+    public string TypeText => Type.Contains('G') ? Tr("Görüntü") + (Type.Contains('C') ? Tr(" + hesaplama") : "") : Tr("Hesaplama");
 }
 
 /// <summary>Uyku sırasında pil kaybı, uyandırma nedenleri, pil tüketen uygulamalar ve harici ekran kartını uyanık tutan programlar.</summary>
@@ -74,7 +74,7 @@ public static class EnergyService
             list.Add(new SleepSession
             {
                 Start = e.time, End = n.time, OnBattery = onBattery, Drop = drop,
-                Kind = e.type switch { "ConnectedStandby" => "Modern bekleme", "Hibernate" => "Hazırda bekletme", _ => "Uyku" }
+                Kind = e.type switch { "ConnectedStandby" => Tr("Modern bekleme"), "Hibernate" => Tr("Hazırda bekletme"), _ => Tr("Uyku") }
             });
         }
         return list.OrderByDescending(s => s.Start).ToList();
@@ -106,15 +106,15 @@ public static class EnergyService
                     d.TryGetValue("HiberPagesWritten", out var hib);
                     d.TryGetValue("WakeTimerOwner", out var timer);
                     string source = !string.IsNullOrWhiteSpace(src) ? src!
-                        : !string.IsNullOrWhiteSpace(timer) ? "Zamanlayıcı: " + Path.GetFileName(timer)
-                        : srcType switch { "1" => "Güç düğmesi", "3" => "Aygıt", "5" => "Zamanlayıcı", _ => "Bilinmiyor (güç düğmesi, kapak ya da klavye)" };
+                        : !string.IsNullOrWhiteSpace(timer) ? Tr("Zamanlayıcı: ") + Path.GetFileName(timer)
+                        : srcType switch { "1" => Tr("Güç düğmesi"), "3" => Tr("Aygıt"), "5" => Tr("Zamanlayıcı"), _ => Tr("Bilinmiyor (güç düğmesi, kapak ya da klavye)") };
                     list.Add(new WakeEvent
                     {
                         Sleep = sleep, Wake = wake, Source = source,
                         // EffectiveState: 2–4 uyku (S1–S3), 5 hazırda bekletme (S4)
                         Kind = d.TryGetValue("EffectiveState", out var es) && int.TryParse(es, out var esv)
-                            ? (esv == 5 ? "Hazırda bekletme" : "Uyku")
-                            : long.TryParse(hib, out var hp) && hp > 0 ? "Hazırda bekletme" : "Uyku"
+                            ? (esv == 5 ? Tr("Hazırda bekletme") : Tr("Uyku"))
+                            : long.TryParse(hib, out var hp) && hp > 0 ? Tr("Hazırda bekletme") : Tr("Uyku")
                     });
                 }
             }
@@ -134,7 +134,7 @@ public static class EnergyService
     {
         var r = Shell.Run("powercfg.exe", $"/devicedisablewake \"{device}\"", null, 20_000);
         if (r.ExitCode != 0) return r.Output.Trim();
-        ActionLog.Add(ActionKind.Other, $"Uyandırma kapatıldı: {device}", $"Geri açmak için: powercfg /deviceenablewake \"{device}\"");
+        ActionLog.Add(ActionKind.Other, Trf("Uyandırma kapatıldı: {0}", device), Trf("Geri açmak için: powercfg /deviceenablewake \"{0}\"", device));
         return null;
     }
 
@@ -163,7 +163,7 @@ public static class EnergyService
             if (!m.Success) continue;
             int pid = int.Parse(m.Groups[1].Value);
             var (name, path) = NetworkMonitor.ProcName(pid);
-            if (name.StartsWith("(kapanmış")) name = m.Groups[3].Value.Trim();
+            if (name.StartsWith(Tr("(kapanmış"))) name = m.Groups[3].Value.Trim();
             list.Add(new GpuHolder { Pid = pid, Name = name, Path = path, Type = m.Groups[2].Value });
         }
         return list;
@@ -182,7 +182,7 @@ public static class EnergyService
         var csv = Path.Combine(dir, "srum.csv");
         try { File.Delete(csv); } catch { }
         var r = Shell.Run("powercfg.exe", $"/srumutil /output \"{csv}\" /csv", null, 120_000);
-        if (!File.Exists(csv)) { error = "Windows enerji kayıtları okunamadı. " + r.Output.Trim(); return new(); }
+        if (!File.Exists(csv)) { error = Tr("Windows enerji kayıtları okunamadı. ") + r.Output.Trim(); return new(); }
 
         var lines = File.ReadAllLines(csv);
         if (lines.Length < 2) return new();
@@ -192,7 +192,7 @@ public static class EnergyService
         int iTotal = head.FindIndex(h => h.Replace(" ", "").Equals("TotalEnergyConsumption", StringComparison.OrdinalIgnoreCase));
         var energyCols = iTotal >= 0 ? new List<int> { iTotal }
             : head.Select((h, i) => (h, i)).Where(x => x.h.Contains("EnergyConsumption", StringComparison.OrdinalIgnoreCase) && !x.h.Contains("WorkOnBehalf", StringComparison.OrdinalIgnoreCase)).Select(x => x.i).ToList();
-        if (iApp < 0 || energyCols.Count == 0) { error = "Enerji kayıtlarının biçimi tanınmadı."; return new(); }
+        if (iApp < 0 || energyCols.Count == 0) { error = Tr("Enerji kayıtlarının biçimi tanınmadı."); return new(); }
 
         var cutoff = DateTime.Now.AddDays(-7);
         var sums = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase);
@@ -240,7 +240,7 @@ public static class EnergyService
                   .Select(kv => new EnergyApp
                   {
                       Name = Describe(kv.Key, kv.Value.path), Path = kv.Value.path, Value = kv.Value.sec, Share = kv.Value.sec * 100 / total,
-                      Detail = kv.Value.sec >= 3600 ? $"{kv.Value.sec / 3600:0.#} sa işlemci" : $"{kv.Value.sec / 60:0} dk işlemci"
+                      Detail = kv.Value.sec >= 3600 ? Trf("{0:0.#} sa işlemci", kv.Value.sec / 3600) : Trf("{0:0} dk işlemci", kv.Value.sec / 60)
                   }).ToList();
     }
 

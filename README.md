@@ -1,68 +1,95 @@
-# PC Asistan 4.0
+# PC Asistan
 
-Windows için bilgisayar bakım ve analiz programı (.NET 10, WPF, koyu tema).
+**English** · [Türkçe](README.tr.md)
 
-## Çalıştırma
+An all-in-one maintenance and analysis tool for Windows PCs, built with .NET 10 and WPF (dark theme).
+It cleans up disk space, explains where the space and battery go, keeps an eye on the hardware and lets you undo what it changed.
 
-- Hazır program: masaüstündeki **PC Asistan** kısayolu ya da `Uygulama\PCAsistan.exe`.
-- Kaynaktan çalıştırma: `dotnet run -c Release`
-- Yeniden derleme: `dotnet publish -c Release -o Uygulama -p:PublishSingleFile=true --self-contained false`
-  (Program açıksa önce tepsi simgesinden **Çıkış** ile kapat.)
+The interface is available in **English** and **Turkish**. It follows the Windows display language by default; change it under *Automation & Settings > Language*.
 
-Program normal kullanıcı olarak açılır. Yönetici izni gerektiren işler için sol alttaki **Yönetici olarak aç** düğmesini kullan:
-sistem klasörlerinin temizliği, disk sıcaklığı/aşınması, program başına ağ trafiği, hizmet ve görev değişiklikleri, sanal disk küçültme,
-Lenovo fan modu ve sensörleri, oyunlarda FPS, geri yükleme noktaları, ayrıntılı açılış analizi.
+![PC Asistan](docs/screenshot.png)
 
-Pencereyi kapatınca program sistem tepsisinde çalışmaya devam eder (Otomasyon ve Ayarlar'dan değiştirilebilir).
-Tamamen kapatmak için tepsi simgesine sağ tıklayıp **Çıkış**'ı seç.
+## Requirements and running
 
-## Bölümler
+- Windows 10 / 11 (x64)
+- [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0) (or the SDK to build)
 
-| Bölüm | Ne yapar |
+```powershell
+dotnet run -c Release
+```
+
+Build a single-file executable:
+
+```powershell
+dotnet publish -c Release -o Uygulama -p:PublishSingleFile=true --self-contained false
+```
+
+The app starts as a normal user. Use **Run as administrator** at the bottom left for the features that need it: cleaning system folders, disk temperature/wear, per-app network traffic, changing services and tasks, shrinking virtual disks, Lenovo fan mode and sensors, in-game FPS, restore points and detailed boot analysis.
+
+Closing the window keeps the app running in the system tray (configurable). To quit, right-click the tray icon and choose **Exit**.
+
+## Pages
+
+| Page | What it does |
 |---|---|
-| Genel Bakış | Canlı CPU / RAM / ağ, sürücü doluluğu ve değişimi, disk sağlığı, donanım bilgileri, öneriler |
-| Sıcaklık ve Donanım | İşlemci yükü ve saat hızı, iş parçacığı başına yük, sistem (ACPI) ve ekran kartı sıcaklığı, 2 dakikalık grafikler, disk sıcaklığı; Lenovo cihazlarda gerçek işlemci sıcaklığı ve fan hızları |
-| Pil | Pil sağlığı, kapasite kaybı, şarj döngüsü, sağlık geçmişi, son 7 günün şarj grafiği; **şarj sınırı** (Lenovo pil koruma modu) ve **güç modu** (Sessiz / Dengeli / Performans); **yolculuk şarjı** (bir kez %100, fişten çekince koruma modu kendiliğinden geri açılır) |
-| Güç ve Uyku | Pili en çok tüketen uygulamalar, harici ekran kartını uyanık tutan programlar, uykuda saatlik pil kaybı, uyanma geçmişi ve bilgisayarı uyandırabilen aygıtlar |
-| Güvenlik ve Sürücüler | Virüs koruması, güvenlik duvarı, Windows Update, BitLocker, UAC, Secure Boot özeti; geri yükleme noktaları (büyük değişikliklerden önce otomatik); kurulu sürücüler ve Windows Update sürücü güncellemeleri |
-| Açılış Süresi | Son açılışların süresi ve grafiği; yönetici modunda açılışı yavaşlatan program/hizmetler |
-| Depolama Analizi | Sürücü/klasör tarar; dosya türü dağılımı, klasör listesi veya **ağaç haritası**, en büyük dosyalar, uzantılar |
-| Temizlik | Geçici dosyalar, önbellekler, hata dökümleri, Windows Update artıkları, Geri Dönüşüm Kutusu |
-| Kullanılmayan Dosyalar | Uzun süredir açılmamış büyük dosyalar; geri dönüşüme gönderme veya başka diske taşıma |
-| Kopya Dosyalar | İçeriği aynı dosyalar (SHA-256); her gruptan en az bir kopya korunur |
-| Benzer Fotoğraflar | Birebir aynı olmayan ama çok benzeyen fotoğraflar (seri çekim, küçültülmüş/sıkıştırılmış kopyalar); en yüksek çözünürlüklü olan korunur |
-| İndirilenler | Kurulmuş programların kurulum dosyaları, yarım indirmeler, iki kez indirilenler, eski kurulumlar; türlere göre klasörleme |
-| Klasör Büyümesi | Taramalar arasında hangi klasörün ne kadar büyüdüğü (boştayken haftada bir otomatik tarama); **son 24 saatte en çok yazılan klasörler** (canlı) |
-| Başka Sürücüye Taşı | Büyük klasörleri (İndirilenler, Android SDK, Gradle…) başka diske taşır, eski yerine bağlantı bırakır; WSL dağıtımlarını taşır; geri alınabilir |
-| Yedekleme | Seçilen klasörlerin başka sürücüye günlük artımlı yedeği; değişen/silinen dosyaların eski sürümleri saklanır, istenen sürüm geri yüklenir |
-| Sanal Diskler (WSL) | WSL ve Docker'ın .vhdx dosyalarını küçültür (içindeki boş alanı Windows'a geri verir) |
-| Geliştirici Temizliği | Eski projelerdeki node_modules, bin/obj, build, Library… ve Gradle/npm/pip/NuGet önbellekleri, Android emülatörleri |
-| Yapay Zekâ Modelleri | Ollama, Hugging Face, LM Studio, GPT4All, Jan modelleri ve dağınık model dosyaları |
-| Programlar | Kurulu programlar, boyut ve son kullanım; kaldırma |
-| Oyunlar | Steam / Epic / GOG oyunları, boyut, son oynanma; oynama, kaldırma, başka sürücüye taşıma yardımı |
-| Güncellemeler | winget ile güncellemesi olan programlar; seçilenleri ya da tümünü görünür konsolda güncelleme; **yeni bilgisayar paketi** (programları + VS Code eklentilerini yeni bilgisayarda tek tıkla kuran betik) |
-| Başlangıç | Açılışta başlayan programları açma/kapama |
-| Hizmetler ve Görevler | Microsoft dışı hizmetlerin başlangıç türü, başlatma/durdurma; zamanlanmış görevleri etkinleştirme/devre dışı bırakma |
-| Kurulum İzleyici | Bir kurulumun diske yazdıklarını, eklediği hizmet/görev/başlangıç öğelerini ve PATH değişikliklerini kaydeder; kaldırma sonrası artıkları bulup temizler |
-| Portlar | Dinlenen TCP/UDP portları ve sahibi programlar; “port kullanımda” sorununu bulup programı kapatma |
-| Docker | Konteynerler, imajlar, disk kullanımı; başlat/durdur/sil ve kullanılmayanları temizleme |
-| Çalışan İşlemler | Canlı CPU/bellek kullanımı, görevi sonlandırma |
-| Ağ Kullanımı | Hangi programın nereye bağlı olduğu; yönetici modunda program başına indirme/gönderme hızı ve toplamı |
-| İnternet ve Wi-Fi | Wi-Fi sinyali, bant ve kanal yoğunluğu, canlı gecikme/kopma grafiği, en hızlı DNS sunucusunu bulma (yönetici modunda tek tıkla ayarlama), hız testi |
-| Ekran Süresi | Hangi programın ne kadar kullanıldığı; günlük, saatlik ve 14 günlük grafikler (yalnızca bu bilgisayarda tutulur); **odak modu** (seçilen programları/siteleri belirli süre engeller) ve **mola hatırlatıcı** (20-20-20 göz kuralı dahil) |
-| Otomasyon ve Ayarlar | Tepsi davranışı, Windows ile başlama, disk doluluk uyarısı, **ani disk dolması alarmı**, haftalık otomatik temizlik, oyun modu, **otomatik güç profilleri** (program açıkken / pilde / saat aralığında güç modu), mini izleme penceresi, telefona bildirim ve **telefondan komut** (PIN ile: durum, temizle, yedekle, kilitle, uyku, kapat) |
-| Rapor Oluştur | Bilgisayarın durumunu tek bir HTML raporunda toplar (`Belgeler\PC Asistan Raporları`) |
-| İşlem Geçmişi | Yapılan tüm değişiklikler; geri alınabilenleri tek tıkla geri alma |
+| Overview | Live CPU / RAM / network, drive usage and change, disk health, hardware info, suggestions |
+| Temperature and Hardware | CPU load and clock, per-thread load, ACPI and GPU temperatures, 2-minute charts, disk temperatures; real CPU temperature and fan speeds on Lenovo devices |
+| Battery | Health, capacity loss, charge cycles, health history, 7-day charge chart; **charge limit** (Lenovo conservation mode), **power mode**, **trip charge** (100% once, the limit turns back on when unplugged) |
+| Power and Sleep | Apps that drain the battery most, programs keeping the dedicated GPU awake, battery loss during sleep, wake history and wake-capable devices |
+| Security and Drivers | Antivirus, firewall, Windows Update, BitLocker, UAC, Secure Boot summary; restore points; installed drivers and driver updates |
+| Boot Time | Recent boot durations and chart; in admin mode, what slows the boot down |
+| Storage Analysis | Scan a drive or folder: file type breakdown, folder list or **treemap**, largest files, extensions |
+| Cleanup | Temporary files, caches, crash dumps, Windows Update leftovers, Recycle Bin |
+| Unused Files | Large files not opened in a long time; recycle them or move them to another disk |
+| Duplicate Files | Files with identical content (SHA-256); at least one copy of each group is always kept |
+| Similar Photos | Near-duplicate photos (bursts, resized or recompressed copies); the highest resolution one is kept |
+| Downloads | Installers of programs already installed, partial and duplicate downloads, old setups; sort into folders by type |
+| Folder Growth | Which folders grew between scans (weekly automatic scan when idle); **most-written folders in the last 24 hours** (live) |
+| Move to Another Drive | Moves large folders (Downloads, Android SDK, Gradle…) to another disk and leaves a link behind; moves WSL distributions; undoable |
+| Backup | Daily incremental backup of chosen folders to another drive, keeping older versions of changed/deleted files |
+| Virtual Disks (WSL) | Shrinks WSL and Docker .vhdx files (gives free space inside them back to Windows) |
+| Developer Cleanup | node_modules, bin/obj, build, Library… in old projects; Gradle/npm/pip/NuGet caches, Android emulators |
+| AI Models | Ollama, Hugging Face, LM Studio, GPT4All, Jan models and loose model files |
+| Programs | Installed programs by size and last use; uninstall |
+| Games | Steam / Epic / GOG games, size, last played; play, uninstall, help moving to another drive |
+| Updates | Programs with updates via winget; update selected or all in a visible console; **new PC package** (a script that installs your programs and VS Code extensions on a new computer) |
+| Startup | Turn startup programs on and off |
+| Services and Tasks | Startup type of non-Microsoft services, start/stop; enable/disable scheduled tasks |
+| Install Tracker | Records what an installer writes to disk, which services/tasks/startup items and PATH entries it adds; finds and removes leftovers after uninstall |
+| Ports | Listening TCP/UDP ports and the programs behind them; find and close the culprit of “port already in use” |
+| Docker | Containers, images, disk usage; start/stop/remove and prune |
+| Running Processes | Live CPU/memory usage, end task |
+| Network Usage | Which program connects where; in admin mode per-app download/upload speed and totals |
+| Internet and Wi-Fi | Signal, band and channel congestion, live latency/drop chart, fastest DNS finder (one-click apply in admin mode), speed test |
+| Screen Time | Time spent per app; daily, hourly and 14-day charts (stored only on this PC); **focus mode** (blocks chosen apps/sites for a while) and **break reminders** (including the 20-20-20 eye rule) |
+| Automation & Settings | Language, tray behavior, start with Windows, low disk warning, **sudden disk fill alarm**, weekly automatic cleanup, game mode, **automatic power profiles**, mini monitor window, phone notifications and **phone commands** (with a PIN: status, clean, backup, lock, sleep, shut down) |
+| Create Report | Collects the PC's state in a single HTML report |
+| Action History | Every change made; undo the undoable ones in one click |
 
-## Güvenlik
+## Safety
 
-- Kişisel dosyalar Geri Dönüşüm Kutusu'na gönderilir ve **İşlem Geçmişi**'nden geri alınabilir.
-- Başlangıç, hizmet ve görev değişiklikleri de geçmişten geri alınabilir.
-- Kalıcı silme yapan bölümler (geliştirici önbellekleri, modeller, temizlik) her seferinde önce onay ister.
-- Güncellemeler görünür bir konsol penceresinde çalışır; lisans onayı gibi soruları kullanıcı yanıtlar.
-- Klasör taşıma önce kopyalar ve boyutu doğrular, ancak ondan sonra eskisini siler; İşlem Geçmişi'nden geri taşınabilir.
-- Telefona bildirim yalnızca açıkça etkinleştirilirse ve yalnızca seçilen sunucuya gönderilir; konu adı rastgele üretilir, bilgisayar adı gönderilmez.
-- Telefondan komutlar yalnızca PIN ile çalışır, 5 dakikadan eski komutlar yok sayılır, her komut İşlem Geçmişi'ne yazılır.
-- Odak modunun site engeli hosts dosyasına işaretli bir bölüm olarak eklenir ve süre bitince kaldırılır (yönetici gerekir).
-- Haftalık otomatik temizlik yalnızca "güvenli" işaretli öğeleri temizler (Windows Görev Zamanlayıcı: *PC Asistan Haftalik Temizlik*).
-- Veriler `%LocalAppData%\PCAsistan` içinde tutulur: `settings.json`, `actions.json` (işlem geçmişi), `history.json` (disk doluluk geçmişi), `usage\` (ekran süresi), `snapshots\` (klasör büyümesi), `photo-hashes.json` (fotoğraf benzerlik önbelleği), `installs\` (kurulum izleyici kayıtları). Yedekler hedef sürücüde `PC Asistan\Yedek` altında: `Güncel\` ve `Önceki\<tarih>\`.
+- Personal files go to the Recycle Bin and can be restored from **Action History**.
+- Startup, service and task changes can also be undone from the history.
+- Sections that delete permanently (developer caches, models, cleanup) always ask first.
+- Updates run in a visible console; you answer license and permission prompts yourself.
+- Moving a folder copies and verifies it first and only then deletes the original; it can be moved back from Action History.
+- Phone notifications are only sent when explicitly enabled, only to the server you choose; the topic name is random and the computer name is not sent.
+- Phone commands only run with a PIN, commands older than 5 minutes are ignored, and every command is logged in Action History.
+- Focus mode's site blocking adds a marked section to the hosts file and removes it when the time is up (admin required).
+- The weekly automatic cleanup only cleans items marked “safe” (Windows Task Scheduler: *PC Asistan Haftalik Temizlik*).
+- Data is kept in `%LocalAppData%\PCAsistan` (settings, action history, disk usage history, screen time, folder snapshots, photo hash cache, install tracker records). There is no telemetry; the app only goes online for the features you use (speed test, DNS test, winget, phone notifications).
+
+## Translations
+
+Source strings are Turkish and double as lookup keys:
+
+- In C#, user-facing text goes through `Tr("…")`, or `Trf("… {0}", value)` for formatted text.
+- Text written in XAML is translated automatically when windows and pages load.
+- Translations live in [`Lang/en.json`](Lang/en.json) as `{ "Turkish source": "translation" }` and are embedded in the executable.
+
+To add a language, create `Lang/<code>.json` with the same keys and add the language to `Loc.Languages` in [`Core/Loc.cs`](Core/Loc.cs).
+Run with `--lang=<code>` (e.g. `--lang=en`) to try a language without changing the setting.
+
+## License
+
+[MIT](LICENSE)

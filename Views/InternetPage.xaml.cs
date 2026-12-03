@@ -36,17 +36,17 @@ public partial class InternetPage : UserControl
         var (info, neighbors, note) = await Task.Run(NetHealthService.Wifi);
         if (info == null)
         {
-            Signal.Text = "–"; SignalNote.Text = "Wi-Fi'ye bağlı değil (kablolu bağlantı ya da Wi-Fi kapalı).";
-            Link.Text = "Kablolu?"; LinkNote.Text = "";
+            Signal.Text = "–"; SignalNote.Text = Tr("Wi-Fi'ye bağlı değil (kablolu bağlantı ya da Wi-Fi kapalı).");
+            Link.Text = Tr("Kablolu?"); LinkNote.Text = "";
             WifiCard.Visibility = Visibility.Collapsed;
             return;
         }
-        Signal.Text = $"%{info.Quality}";
+        Signal.Text = Trf("%{0}", info.Quality);
         Signal.Foreground = (Brush)FindResource(info.Quality >= 70 ? "Good" : info.Quality >= 45 ? "Warn" : "Bad");
         SignalNote.Text = $"{info.Ssid}" + (info.Rssi is int r ? $" · {r} dBm" : "") +
-                          (info.Quality < 45 ? " · Zayıf: modeme yaklaş ya da arada duvar olmasın." : "");
+                          (info.Quality < 45 ? Tr(" · Zayıf: modeme yaklaş ya da arada duvar olmasın.") : "");
         Link.Text = $"{info.RxMbps:0} Mbps";
-        LinkNote.Text = $"{info.Standard} · {info.Band}, kanal {info.Channel}";
+        LinkNote.Text = Trf("{0} · {1}, kanal {2}", info.Standard, info.Band, info.Channel);
 
         WifiCard.Visibility = Visibility.Visible;
         WifiGrid.ItemsSource = neighbors;
@@ -54,14 +54,14 @@ public partial class InternetPage : UserControl
         if (info.Band == "2,4 GHz")
         {
             var same5 = neighbors.Any(n => n.Ssid == info.Ssid && n.Band != "2,4 GHz");
-            advice.Add(same5 ? $"Modemin 5 GHz yayını da var; ona bağlanırsan ({info.Ssid} 5G gibi bir adla) hız ve kararlılık artar."
-                             : "2,4 GHz bandındasın: uzağa iyi ulaşır ama yavaştır ve kalabalıktır. Modemin destekliyorsa 5 GHz'i kullan.");
+            advice.Add(same5 ? Trf("Modemin 5 GHz yayını da var; ona bağlanırsan ({0} 5G gibi bir adla) hız ve kararlılık artar.", info.Ssid)
+                             : Tr("2,4 GHz bandındasın: uzağa iyi ulaşır ama yavaştır ve kalabalıktır. Modemin destekliyorsa 5 GHz'i kullan."));
         }
         int crowd = NetHealthService.Crowding(neighbors, info.Channel);
         if (neighbors.Count > 0)
         {
-            advice.Add(crowd == 0 ? $"Kanal {info.Channel} temiz; çevrede çakışan ağ yok."
-                : $"Kanal {info.Channel}'de seninle çakışan {crowd} ağ var." + (info.Channel <= 14 ? $" Modem ayarlarından {BestChannel(neighbors)}. kanalı seçmek parazitlenmeyi azaltabilir." : ""));
+            advice.Add(crowd == 0 ? Trf("Kanal {0} temiz; çevrede çakışan ağ yok.", info.Channel)
+                : Trf("Kanal {0}'de seninle çakışan {1} ağ var.", info.Channel, crowd) + (info.Channel <= 14 ? Trf(" Modem ayarlarından {0}. kanalı seçmek parazitlenmeyi azaltabilir.", BestChannel(neighbors)) : ""));
         }
         if (note != null) advice.Add(note);
         WifiAdvice.Text = string.Join("\n", advice);
@@ -99,25 +99,25 @@ public partial class InternetPage : UserControl
             }
 
             var ok = _samples.Where(s => s.ms != null).Select(s => s.ms!.Value).ToList();
-            Ping.Text = ms is double m ? $"{m:0} ms" : "Yanıt yok";
+            Ping.Text = ms is double m ? $"{m:0} ms" : Tr("Yanıt yok");
             Ping.Foreground = (Brush)FindResource(ms == null ? "Bad" : ms < 40 ? "Good" : ms < 100 ? "Warn" : "Bad");
             if (ok.Count > 1)
             {
                 double jitter = ok.Zip(ok.Skip(1), (a, b) => Math.Abs(a - b)).Average();
-                PingNote.Text = $"Ortalama {ok.Average():0} ms · dalgalanma {jitter:0} ms" + (gw is double g ? $" · modem {g:0} ms" : _gw != null ? " · modem yanıt vermiyor" : "");
+                PingNote.Text = Trf("Ortalama {0:0} ms · dalgalanma {1:0} ms", ok.Average(), jitter) + (gw is double g ? Trf(" · modem {0:0} ms", g) : _gw != null ? Tr(" · modem yanıt vermiyor") : "");
             }
             double loss = _samples.Count == 0 ? 0 : _samples.Count(s => s.ms == null) * 100.0 / _samples.Count;
-            Loss.Text = $"%{loss:0.#}";
+            Loss.Text = Trf("%{0:0.#}", loss);
             Loss.Foreground = (Brush)FindResource(loss < 1 ? "Good" : loss < 5 ? "Warn" : "Bad");
-            LossNote.Text = _outages.Count == 0 ? $"Son {_samples.Count} ölçümde kopma yok."
-                : $"{_outages.Count} kopma · son: {_outages[^1].start:HH:mm:ss} ({_outages[^1].len.TotalSeconds:0} sn)";
+            LossNote.Text = _outages.Count == 0 ? Trf("Son {0} ölçümde kopma yok.", _samples.Count)
+                : Trf("{0} kopma · son: {1:HH:mm:ss} ({2:0} sn)", _outages.Count, _outages[^1].start, _outages[^1].len.TotalSeconds);
 
             PingChart.Points = _samples.Where(s => s.ms != null).Select(s => (s.t, s.ms!.Value)).ToList();
             PingChart.MaxY = Math.Max(50, ok.Count > 0 ? ok.Max() * 1.2 : 50);
             PingChart.Refresh();
-            if (ms == null && gw != null) PingDetail.Text = "Modeme ulaşılıyor ama internete ulaşılamıyor: sorun modem ya da operatör tarafında.";
-            else if (ms == null && gw == null) PingDetail.Text = "Modeme de ulaşılamıyor: Wi-Fi/kablo bağlantısını kontrol et.";
-            else if (gw is double g2 && g2 > 30) PingDetail.Text = $"Modeme gecikme yüksek ({g2:0} ms): Wi-Fi sinyali zayıf ya da ağda yoğun trafik var.";
+            if (ms == null && gw != null) PingDetail.Text = Tr("Modeme ulaşılıyor ama internete ulaşılamıyor: sorun modem ya da operatör tarafında.");
+            else if (ms == null && gw == null) PingDetail.Text = Tr("Modeme de ulaşılamıyor: Wi-Fi/kablo bağlantısını kontrol et.");
+            else if (gw is double g2 && g2 > 30) PingDetail.Text = Trf("Modeme gecikme yüksek ({0:0} ms): Wi-Fi sinyali zayıf ya da ağda yoğun trafik var.", g2);
             else PingDetail.Text = "";
         }
         finally { _pinging = false; }
@@ -127,7 +127,7 @@ public partial class InternetPage : UserControl
     {
         _running = !_running;
         if (_running) _ping.Start(); else _ping.Stop();
-        PingBtn.Content = _running ? "Durdur" : "Devam et";
+        PingBtn.Content = _running ? Tr("Durdur") : Tr("Devam et");
     }
 
     private List<DnsResult> _dns = new();
@@ -139,7 +139,7 @@ public partial class InternetPage : UserControl
         DnsBtn.IsEnabled = false;
         _dns = NetHealthService.DnsCandidates();
         DnsGrid.ItemsSource = null; DnsGrid.ItemsSource = _dns; DnsGrid.Visibility = Visibility.Visible;
-        DnsNote.Text = "Ölçülüyor…";
+        DnsNote.Text = Tr("Ölçülüyor…");
         try
         {
             await NetHealthService.BenchDns(_dns, _ => Dispatcher.BeginInvoke(() => DnsGrid.Items.Refresh()), _cts.Token);
@@ -147,12 +147,12 @@ public partial class InternetPage : UserControl
             DnsGrid.ItemsSource = ok.Concat(_dns.Where(d => d.Median < 0)).ToList();
             var cur = _dns.Where(d => d.Current && d.Median >= 0).OrderBy(d => d.Median).FirstOrDefault();
             var best = ok.FirstOrDefault();
-            if (best == null) DnsNote.Text = "Hiçbir DNS sunucusu yanıt vermedi; internet bağlantını kontrol et.";
+            if (best == null) DnsNote.Text = Tr("Hiçbir DNS sunucusu yanıt vermedi; internet bağlantını kontrol et.");
             else if (cur == null || best.Current || cur.Median - best.Median < 5)
-                DnsNote.Text = $"✓ Şu an kullandığın DNS ({cur?.Name ?? best.Name}) zaten iyi; değiştirmeye gerek yok.";
+                DnsNote.Text = Trf("✓ Şu an kullandığın DNS ({0}) zaten iyi; değiştirmeye gerek yok.", cur?.Name ?? best.Name);
             else
-                DnsNote.Text = $"{best.Name} ({best.Server}) senin bağlantında en hızlısı: {best.Median:0} ms, şu anki DNS'in {cur.Median:0} ms. " +
-                               (Sys.IsAdmin ? "Seçip “Seçileni kullan”a basabilirsin." : "Değiştirmek için Ayarlar > Ağ ve İnternet > (bağlantın) > DNS sunucusu ataması > Düzenle; ya da PC Asistan'ı yönetici olarak başlat.");
+                DnsNote.Text = Trf("{0} ({1}) senin bağlantında en hızlısı: {2:0} ms, şu anki DNS'in {3:0} ms. ", best.Name, best.Server, best.Median, cur.Median) +
+                               (Sys.IsAdmin ? Tr("Seçip “Seçileni kullan”a basabilirsin.") : Tr("Değiştirmek için Ayarlar > Ağ ve İnternet > (bağlantın) > DNS sunucusu ataması > Düzenle; ya da PC Asistan'ı yönetici olarak başlat."));
         }
         catch (OperationCanceledException) { }
         finally { DnsBtn.IsEnabled = true; _cts = null; }
@@ -160,17 +160,17 @@ public partial class InternetPage : UserControl
 
     private async void DnsApply_Click(object sender, RoutedEventArgs e)
     {
-        if (DnsGrid.SelectedItem is not DnsResult d || d.Current) { Sys.Info("Önce listeden kullanmak istediğin DNS sunucusunu seç."); return; }
+        if (DnsGrid.SelectedItem is not DnsResult d || d.Current) { Sys.Info(Tr("Önce listeden kullanmak istediğin DNS sunucusunu seç.")); return; }
         var pair = NetHealthService.Pair(d.Server);
-        if (!Sys.Confirm($"Bağlantının DNS sunucusu {d.Name} ({string.Join(", ", pair)}) olarak değiştirilecek. “Otomatiğe döndür” ile geri alabilirsin.\n\nDevam edilsin mi?", "DNS değiştir")) return;
+        if (!Sys.Confirm(Trf("Bağlantının DNS sunucusu {0} ({1}) olarak değiştirilecek. “Otomatiğe döndür” ile geri alabilirsin.\n\nDevam edilsin mi?", d.Name, string.Join(", ", pair)), Tr("DNS değiştir"))) return;
         var err = await Task.Run(() => NetHealthService.SetDns(pair));
-        DnsNote.Text = err == null ? $"✓ DNS {d.Name} olarak ayarlandı." : "Değiştirilemedi: " + err;
+        DnsNote.Text = err == null ? Trf("✓ DNS {0} olarak ayarlandı.", d.Name) : Tr("Değiştirilemedi: ") + err;
     }
 
     private async void DnsAuto_Click(object sender, RoutedEventArgs e)
     {
         var err = await Task.Run(() => NetHealthService.SetDns(Array.Empty<string>()));
-        DnsNote.Text = err == null ? "✓ DNS otomatiğe (modem/operatör) döndürüldü." : "Değiştirilemedi: " + err;
+        DnsNote.Text = err == null ? Tr("✓ DNS otomatiğe (modem/operatör) döndürüldü.") : Tr("Değiştirilemedi: ") + err;
     }
 
     private async void Speed_Click(object sender, RoutedEventArgs e)
@@ -180,10 +180,10 @@ public partial class InternetPage : UserControl
         try
         {
             var (down, up, ping) = await NetHealthService.SpeedTest(m => Dispatcher.BeginInvoke(() => SpeedNote.Text = m), CancellationToken.None);
-            SpeedResult.Text = $"↓ {down:0} Mbps   ↑ {up:0} Mbps   ⏱ {ping:0} ms";
-            SpeedNote.Text = $"{DateTime.Now:HH:mm} itibarıyla. " + (down < 10 ? "Oldukça yavaş: modemi yeniden başlatmayı ya da kabloyla denemeyi düşün." : down < 50 ? "Günlük kullanım için yeterli." : "Hızlı bir bağlantı. 👍");
+            SpeedResult.Text = Trf("↓ {0:0} Mbps   ↑ {1:0} Mbps   ⏱ {2:0} ms", down, up, ping);
+            SpeedNote.Text = Trf("{0:HH:mm} itibarıyla. ", DateTime.Now) + (down < 10 ? Tr("Oldukça yavaş: modemi yeniden başlatmayı ya da kabloyla denemeyi düşün.") : down < 50 ? Tr("Günlük kullanım için yeterli.") : Tr("Hızlı bir bağlantı. 👍"));
         }
-        catch (Exception ex) { SpeedNote.Text = "Hız testi yapılamadı: " + ex.Message; }
+        catch (Exception ex) { SpeedNote.Text = Tr("Hız testi yapılamadı: ") + ex.Message; }
         finally { SpeedBtn.IsEnabled = true; }
     }
 }

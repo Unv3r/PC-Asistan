@@ -17,15 +17,15 @@ public partial class VirtualDisksPage : UserControl
 
     private async Task LoadAsync()
     {
-        Summary.Text = "Sanal diskler aranıyor…";
+        Summary.Text = Tr("Sanal diskler aranıyor…");
         _disks = await Task.Run(VirtualDiskService.Find);
         List.ItemsSource = _disks;
         Summary.Text = _disks.Count == 0
-            ? "WSL veya Docker sanal diski bulunamadı."
-            : $"{_disks.Count} sanal disk · toplam {Fmt.Bytes(_disks.Sum(d => d.Size))}";
+            ? Tr("WSL veya Docker sanal diski bulunamadı.")
+            : Trf("{0} sanal disk · toplam {1}", _disks.Count, Fmt.Bytes(_disks.Sum(d => d.Size)));
         Note.Text = Sys.IsAdmin
-            ? "Küçültme sırasında WSL kapatılır. Docker Desktop açıksa önce kapatman gerekir."
-            : "Küçültmek için yönetici modu gerekir (sol alttaki düğme). Küçültme sırasında WSL kapatılır.";
+            ? Tr("Küçültme sırasında WSL kapatılır. Docker Desktop açıksa önce kapatman gerekir.")
+            : Tr("Küçültmek için yönetici modu gerekir (sol alttaki düğme). Küçültme sırasında WSL kapatılır.");
     }
 
     private void Append(string line) => Dispatcher.Invoke(() =>
@@ -39,38 +39,38 @@ public partial class VirtualDisksPage : UserControl
         if (_busy || disks.Count == 0) return;
         if (!Sys.IsAdmin)
         {
-            if (Sys.Confirm("Sanal diskleri küçültmek için yönetici izni gerekiyor. Program yönetici olarak yeniden açılsın mı?"))
+            if (Sys.Confirm(Tr("Sanal diskleri küçültmek için yönetici izni gerekiyor. Program yönetici olarak yeniden açılsın mı?")))
                 Sys.RestartAsAdmin();
             return;
         }
         if (disks.Any(d => d.Owner.StartsWith("Docker")) && VirtualDiskService.DockerRunning())
         {
-            Sys.Info("Docker Desktop şu an açık. Lütfen önce Docker Desktop'ı kapat (saatin yanındaki balina simgesi > Quit Docker Desktop), sonra tekrar dene.");
+            Sys.Info(Tr("Docker Desktop şu an açık. Lütfen önce Docker Desktop'ı kapat (saatin yanındaki balina simgesi > Quit Docker Desktop), sonra tekrar dene."));
             return;
         }
         var list = string.Join("\n", disks.Select(d => $"•  {d.Owner} — {d.SizeText}"));
-        if (!Sys.Confirm($"Şu sanal diskler küçültülecek:\n\n{list}\n\nBu sırada tüm WSL dağıtımları kapatılacak (açık Linux terminallerin kapanır). Devam edilsin mi?", "Sanal disk küçült"))
+        if (!Sys.Confirm(Trf("Şu sanal diskler küçültülecek:\n\n{0}\n\nBu sırada tüm WSL dağıtımları kapatılacak (açık Linux terminallerin kapanır). Devam edilsin mi?", list), Tr("Sanal disk küçült")))
             return;
 
         _busy = true; AllBtn.IsEnabled = false;
         long total = 0;
         foreach (var d in disks)
         {
-            d.Status = "Küçültülüyor…";
+            d.Status = Tr("Küçültülüyor…");
             try
             {
                 long g = await Task.Run(() => VirtualDiskService.Compact(d, Append));
                 total += g;
-                d.Status = $"✓ {Fmt.Bytes(g)} kazanıldı";
+                d.Status = Trf("✓ {0} kazanıldı", Fmt.Bytes(g));
             }
             catch (Exception ex)
             {
-                d.Status = "Hata";
+                d.Status = Tr("Hata");
                 Append("✗ " + ex.Message);
             }
         }
-        Append($"Bitti. Toplam {Fmt.Bytes(total)} alan geri kazanıldı.");
-        Summary.Text = $"{_disks.Count} sanal disk · toplam {Fmt.Bytes(_disks.Sum(d => d.Size))}  (✓ {Fmt.Bytes(total)} kazanıldı)";
+        Append(Trf("Bitti. Toplam {0} alan geri kazanıldı.", Fmt.Bytes(total)));
+        Summary.Text = Trf("{0} sanal disk · toplam {1}  (✓ {2} kazanıldı)", _disks.Count, Fmt.Bytes(_disks.Sum(d => d.Size)), Fmt.Bytes(total));
         _busy = false; AllBtn.IsEnabled = true;
     }
 

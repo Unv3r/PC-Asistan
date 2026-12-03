@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using PCAsistan.Core;
@@ -14,9 +14,12 @@ public partial class AutomationPage : UserControl
     public AutomationPage()
     {
         InitializeComponent();
-        var tr = new CultureInfo("tr-TR");
+        var tr = Loc.Culture;
         DayBox.ItemsSource = Days.Select(d => tr.DateTimeFormat.GetDayName(d)).ToList();
         HourBox.ItemsSource = Enumerable.Range(0, 24).Select(h => $"{h:00}:00").ToList();
+        LangBox.ItemsSource = new[] { Tr("Otomatik (Windows dili)") }.Concat(Loc.Languages.Select(l => l.Name)).ToList();
+        var cur = AppSettings.Current.Language;
+        LangBox.SelectedIndex = Math.Max(0, Array.FindIndex(Loc.Languages, l => l.Code == cur) + 1);
         Loaded += async (_, _) => await LoadAsync();
     }
 
@@ -28,7 +31,7 @@ public partial class AutomationPage : UserControl
         StartWithWindows.IsChecked = Autostart.IsEnabled();
         DiskWarn.IsChecked = s.DiskWarnEnabled;
         WarnSlider.Value = s.DiskWarnPercent;
-        WarnValue.Text = $"%{s.DiskWarnPercent}";
+        WarnValue.Text = Trf("%{0}", s.DiskWarnPercent);
         DayBox.SelectedIndex = Array.IndexOf(Days, s.AutoCleanDay);
         HourBox.SelectedIndex = s.AutoCleanHour;
         bool exists = await Task.Run(Autostart.AutoCleanTaskExists);
@@ -68,7 +71,7 @@ public partial class AutomationPage : UserControl
         s.GameModePerformance = GamePerf.IsChecked == true;
         s.GameModeShowOverlay = GameOverlay.IsChecked == true;
         s.Save();
-        Saved(s.GameModeEnabled ? "✓ Oyun modu açık. Kütüphanedeki bir oyun ön plana gelince birkaç saniye içinde devreye girer." : "✓ Ayarlar kaydedildi.");
+        Saved(s.GameModeEnabled ? Tr("✓ Oyun modu açık. Kütüphanedeki bir oyun ön plana gelince birkaç saniye içinde devreye girer.") : Tr("✓ Ayarlar kaydedildi."));
     }
 
     private void RunningApps_Open(object? sender, EventArgs e) => RunningApps.ItemsSource = RunningAppList();
@@ -99,7 +102,7 @@ public partial class AutomationPage : UserControl
 
     private void AddCloseApp_Click(object sender, RoutedEventArgs e)
     {
-        if (RunningApps.SelectedValue is not string path) { Sys.Info("Açılır listeden çalışan bir program seç."); return; }
+        if (RunningApps.SelectedValue is not string path) { Sys.Info(Tr("Açılır listeden çalışan bir program seç.")); return; }
         var s = AppSettings.Current;
         if (!s.GameModeCloseApps.Contains(path, StringComparer.OrdinalIgnoreCase)) s.GameModeCloseApps.Add(path);
         s.Save();
@@ -164,27 +167,41 @@ public partial class AutomationPage : UserControl
 
     private void NtfyCopy_Click(object sender, RoutedEventArgs e)
     {
-        try { Clipboard.SetText(NtfyTopic.Text); NtfyStatus.Text = "Konu adı kopyalandı."; } catch { }
+        try { Clipboard.SetText(NtfyTopic.Text); NtfyStatus.Text = Tr("Konu adı kopyalandı."); } catch { }
     }
 
     private async void NtfyTest_Click(object sender, RoutedEventArgs e)
     {
         SaveNtfy();
-        if (string.IsNullOrWhiteSpace(AppSettings.Current.NtfyTopic)) { NtfyStatus.Text = "Önce bir konu adı gir ya da “Rastgele ad”a bas."; return; }
-        NtfyStatus.Text = "Gönderiliyor…";
-        var err = await NotifyService.SendAsync("PC Asistan", "Deneme bildirimi: telefon bildirimleri çalışıyor.", 3, "white_check_mark", force: true);
-        NtfyStatus.Text = err == null ? "✓ Gönderildi. Telefonunda göründüyse kurulum tamam." : "Gönderilemedi: " + err;
+        if (string.IsNullOrWhiteSpace(AppSettings.Current.NtfyTopic)) { NtfyStatus.Text = Tr("Önce bir konu adı gir ya da “Rastgele ad”a bas."); return; }
+        NtfyStatus.Text = Tr("Gönderiliyor…");
+        var err = await NotifyService.SendAsync("PC Asistan", Tr("Deneme bildirimi: telefon bildirimleri çalışıyor."), 3, "white_check_mark", force: true);
+        NtfyStatus.Text = err == null ? Tr("✓ Gönderildi. Telefonunda göründüyse kurulum tamam.") : Tr("Gönderilemedi: ") + err;
     }
 
     private void ShowLast()
     {
         var s = AppSettings.Current;
         LastClean.Text = s.LastAutoClean is DateTime t
-            ? $"Son otomatik temizlik: {t:dd.MM.yyyy HH:mm} · {Fmt.Bytes(s.LastAutoCleanFreed)} boşaltıldı"
-            : "Henüz otomatik temizlik yapılmadı.";
+            ? Trf("Son otomatik temizlik: {0:dd.MM.yyyy HH:mm} · {1} boşaltıldı", t, Fmt.Bytes(s.LastAutoCleanFreed))
+            : Tr("Henüz otomatik temizlik yapılmadı.");
     }
 
-    private void Saved(string msg = "✓ Ayarlar kaydedildi.") => SavedNote.Text = msg;
+    private void Saved(string? msg = null) => SavedNote.Text = msg ?? Tr("✓ Ayarlar kaydedildi.");
+
+    private void Lang_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        if (LangBox.SelectedIndex < 0) return;
+        var code = LangBox.SelectedIndex == 0 ? "auto" : Loc.Languages[LangBox.SelectedIndex - 1].Code;
+        var s = AppSettings.Current;
+        if (s.Language == code) return;
+        s.Language = code; s.Save();
+        bool differs = Loc.Resolve(code) != Loc.Lang;
+        LangRestart.Visibility = differs ? Visibility.Visible : Visibility.Collapsed;
+        LangNote.Text = differs ? Tr("Yeni dil için PC Asistan'ı yeniden başlat.") : Tr("Dil değişikliği PC Asistan yeniden başlatılınca uygulanır.");
+    }
+
+    private void LangRestart_Click(object sender, RoutedEventArgs e) => App.Current.Restart();
 
     private void Save_Click(object sender, RoutedEventArgs e)
     {
@@ -200,7 +217,7 @@ public partial class AutomationPage : UserControl
     private void Slider_Changed(object sender, RoutedPropertyChangedEventArgs<double> e)
     {
         if (WarnValue == null) return;
-        WarnValue.Text = $"%{(int)WarnSlider.Value}";
+        WarnValue.Text = Trf("%{0}", (int)WarnSlider.Value);
         Save_Click(sender, e);
     }
 
@@ -209,9 +226,9 @@ public partial class AutomationPage : UserControl
         try
         {
             Autostart.Set(StartWithWindows.IsChecked == true);
-            Saved(StartWithWindows.IsChecked == true ? "✓ Windows açılışında arka planda başlayacak." : "✓ Windows açılışında başlatma kapatıldı.");
+            Saved(StartWithWindows.IsChecked == true ? Tr("✓ Windows açılışında arka planda başlayacak.") : Tr("✓ Windows açılışında başlatma kapatıldı."));
         }
-        catch (Exception ex) { Sys.Info("Ayar değiştirilemedi: " + ex.Message); }
+        catch (Exception ex) { Sys.Info(Tr("Ayar değiştirilemedi: ") + ex.Message); }
     }
 
     private async void AutoClean_Click(object sender, RoutedEventArgs e) => await ApplySchedule();
@@ -235,30 +252,30 @@ public partial class AutomationPage : UserControl
         var err = await Task.Run(() => Autostart.SetAutoClean(on, day, hour));
         if (err != null)
         {
-            Sys.Info("Zamanlanmış görev oluşturulamadı:\n" + err);
+            Sys.Info(Tr("Zamanlanmış görev oluşturulamadı:\n") + err);
             AutoClean.IsChecked = false;
             on = false;
         }
         s.AutoCleanEnabled = on; s.Save();
-        ActionLog.Add(ActionKind.Other, on ? $"Haftalık temizlik açıldı ({DayBox.SelectedItem} {HourBox.SelectedItem})" : "Haftalık temizlik kapatıldı");
-        Saved(on ? $"✓ Her {DayBox.SelectedItem} saat {HourBox.SelectedItem}'da otomatik temizlik yapılacak." : "✓ Otomatik temizlik kapatıldı.");
+        ActionLog.Add(ActionKind.Other, on ? Trf("Haftalık temizlik açıldı ({0} {1})", DayBox.SelectedItem, HourBox.SelectedItem) : Tr("Haftalık temizlik kapatıldı"));
+        Saved(on ? Trf("✓ Her {0} saat {1}'da otomatik temizlik yapılacak.", DayBox.SelectedItem, HourBox.SelectedItem) : Tr("✓ Otomatik temizlik kapatıldı."));
     }
 
     private async void RunNow_Click(object sender, RoutedEventArgs e)
     {
         RunNowBtn.IsEnabled = false;
-        LastClean.Text = "Temizleniyor…";
+        LastClean.Text = Tr("Temizleniyor…");
         long freed = await Task.Run(Autostart.RunSafeClean);
         ShowLast();
         RunNowBtn.IsEnabled = true;
-        App.Current.Tray?.Notify("Temizlik tamamlandı", $"{Fmt.Bytes(freed)} alan boşaltıldı.");
+        App.Current.Tray?.Notify(Tr("Temizlik tamamlandı"), Trf("{0} alan boşaltıldı.", Fmt.Bytes(freed)));
     }
 
     private void TestNotify_Click(object sender, RoutedEventArgs e)
     {
         var c = SystemInfo.Volumes().FirstOrDefault();
-        App.Current.Tray?.Notify(c != null ? $"{c.Title} %{c.Percent:0} dolu" : "Disk uyarısı",
-                                 c != null ? $"{Fmt.Bytes(c.Free)} boş alan var. (Bu bir örnek bildirimdir.)" : "Örnek bildirim.",
+        App.Current.Tray?.Notify(c != null ? Trf("{0} %{1:0} dolu", c.Title, c.Percent) : Tr("Disk uyarısı"),
+                                 c != null ? Trf("{0} boş alan var. (Bu bir örnek bildirimdir.)", Fmt.Bytes(c.Free)) : Tr("Örnek bildirim."),
                                  System.Windows.Forms.ToolTipIcon.Warning);
     }
 
@@ -278,7 +295,7 @@ public partial class AutomationPage : UserControl
     private void ShowProfileNote()
     {
         var s = AppSettings.Current;
-        ProfileNote.Text = !s.ProfilesEnabled ? "" : ProfileService.ActiveRule is string r ? $"Şu an geçerli: {r}" : s.Profiles.Count == 0 ? "Henüz kural yok." : "Şu an uyan kural yok; senin seçtiğin mod kullanılıyor.";
+        ProfileNote.Text = !s.ProfilesEnabled ? "" : ProfileService.ActiveRule is string r ? Trf("Şu an geçerli: {0}", r) : s.Profiles.Count == 0 ? Tr("Henüz kural yok.") : Tr("Şu an uyan kural yok; senin seçtiğin mod kullanılıyor.");
     }
 
     private void Profiles_Click(object sender, RoutedEventArgs e)
@@ -287,7 +304,7 @@ public partial class AutomationPage : UserControl
         s.ProfilesEnabled = Profiles.IsChecked == true;
         s.Save();
         ShowProfileNote();
-        Saved(s.ProfilesEnabled ? "✓ Otomatik profiller açık; kurallar 15 saniyede bir denetlenir." : "✓ Otomatik profiller kapalı.");
+        Saved(s.ProfilesEnabled ? Tr("✓ Otomatik profiller açık; kurallar 15 saniyede bir denetlenir.") : Tr("✓ Otomatik profiller kapalı."));
     }
 
     private void Rule_Changed(object sender, RoutedEventArgs e)
@@ -322,7 +339,7 @@ public partial class AutomationPage : UserControl
         Add("battery", "", 1);
         s.Save();
         Rules.ItemsSource = null; Rules.ItemsSource = s.Profiles;
-        Saved("✓ Örnek kurallar eklendi: Android Studio ve Docker açıkken Performans, gece ve pilde Sessiz. İstediğin gibi düzenleyebilirsin.");
+        Saved(Tr("✓ Örnek kurallar eklendi: Android Studio ve Docker açıkken Performans, gece ve pilde Sessiz. İstediğin gibi düzenleyebilirsin."));
     }
 
     // ---- Telefondan komut ----
@@ -330,9 +347,9 @@ public partial class AutomationPage : UserControl
     {
         var s = AppSettings.Current;
         RemoteHelp.Text = string.IsNullOrWhiteSpace(s.NtfyTopic)
-            ? "Önce yukarıda bir konu adı belirle."
-            : $"ntfy uygulamasında “{RemoteService.CommandTopic}” konusuna da abone ol ve komutları oraya yaz, ör. “{(s.RemotePin.Length >= 4 ? s.RemotePin : "1234")} durum”. " +
-              "Yanıtlar normal bildirim konusuna gelir. 5 dakikadan eski komutlar çalıştırılmaz.\n\n" + RemoteService.Help;
+            ? Tr("Önce yukarıda bir konu adı belirle.")
+            : Trf("ntfy uygulamasında “{0}” konusuna da abone ol ve komutları oraya yaz, ör. “{1} durum”. ", RemoteService.CommandTopic, (s.RemotePin.Length >= 4 ? s.RemotePin : "1234")) +
+              Tr("Yanıtlar normal bildirim konusuna gelir. 5 dakikadan eski komutlar çalıştırılmaz.\n\n") + RemoteService.Help;
     }
 
     private void Remote_Changed(object sender, RoutedEventArgs e)
@@ -342,15 +359,15 @@ public partial class AutomationPage : UserControl
         var pin = RemotePin.Text.Trim();
         if (Remote.IsChecked == true && (pin.Length < 4 || !pin.All(char.IsDigit)))
         {
-            if (sender == Remote) { Sys.Info("Önce en az 4 haneli bir PIN belirle (yalnızca rakam)."); Remote.IsChecked = false; }
+            if (sender == Remote) { Sys.Info(Tr("Önce en az 4 haneli bir PIN belirle (yalnızca rakam).")); Remote.IsChecked = false; }
             s.RemoteEnabled = false;
         }
         else s.RemoteEnabled = Remote.IsChecked == true;
-        if (s.RemoteEnabled && !s.NtfyEnabled) { Sys.Info("Komutların çalışması için “Önemli uyarıları telefonuma da gönder” de açık olmalı."); }
+        if (s.RemoteEnabled && !s.NtfyEnabled) { Sys.Info(Tr("Komutların çalışması için “Önemli uyarıları telefonuma da gönder” de açık olmalı.")); }
         s.RemotePin = pin;
         s.Save();
         if (s.RemoteEnabled) RemoteService.Start();
         ShowRemoteHelp();
-        Saved(s.RemoteEnabled ? "✓ Telefondan komut açık." : "✓ Ayarlar kaydedildi.");
+        Saved(s.RemoteEnabled ? Tr("✓ Telefondan komut açık.") : Tr("✓ Ayarlar kaydedildi."));
     }
 }

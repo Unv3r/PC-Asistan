@@ -17,10 +17,10 @@ public class StartupEntry : Observable
     internal string ApprovedValue { get; init; } = "";
 
     private bool _enabled; public bool Enabled { get => _enabled; set { Set(ref _enabled, value); Raise(nameof(StateText)); Raise(nameof(StateColor)); } }
-    public string StateText => Enabled ? "Açık" : "Kapalı";
+    public string StateText => Enabled ? Tr("Açık") : Tr("Kapalı");
     public string StateColor => Enabled ? "#3DD68C" : "#9AA0AE";
     public bool CanChange => !MachineWide || Sys.IsAdmin;
-    public string Scope => MachineWide ? "Tüm kullanıcılar" : "Sadece ben";
+    public string Scope => MachineWide ? Tr("Tüm kullanıcılar") : Tr("Sadece ben");
 }
 
 public static class StartupService
@@ -46,9 +46,9 @@ public static class StartupService
             catch { }
         }
 
-        FromRun(Registry.CurrentUser, @"Software\Microsoft\Windows\CurrentVersion\Run", "Run", false, "Kayıt defteri (kullanıcı)");
-        FromRun(Registry.LocalMachine, @"SOFTWARE\Microsoft\Windows\CurrentVersion\Run", "Run", true, "Kayıt defteri (sistem)");
-        FromRun(Registry.LocalMachine, @"SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Run", "Run32", true, "Kayıt defteri (sistem, 32 bit)");
+        FromRun(Registry.CurrentUser, @"Software\Microsoft\Windows\CurrentVersion\Run", "Run", false, Tr("Kayıt defteri (kullanıcı)"));
+        FromRun(Registry.LocalMachine, @"SOFTWARE\Microsoft\Windows\CurrentVersion\Run", "Run", true, Tr("Kayıt defteri (sistem)"));
+        FromRun(Registry.LocalMachine, @"SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Run", "Run32", true, Tr("Kayıt defteri (sistem, 32 bit)"));
 
         void FromFolder(string dir, RegistryKey root, bool machine, string loc)
         {
@@ -60,8 +60,8 @@ public static class StartupService
                 list.Add(Make(Path.GetFileNameWithoutExtension(f), f, loc, machine, root, Approved + "StartupFolder", fn));
             }
         }
-        FromFolder(Environment.GetFolderPath(Environment.SpecialFolder.Startup), Registry.CurrentUser, false, "Başlangıç klasörü (kullanıcı)");
-        FromFolder(Environment.GetFolderPath(Environment.SpecialFolder.CommonStartup), Registry.LocalMachine, true, "Başlangıç klasörü (ortak)");
+        FromFolder(Environment.GetFolderPath(Environment.SpecialFolder.Startup), Registry.CurrentUser, false, Tr("Başlangıç klasörü (kullanıcı)"));
+        FromFolder(Environment.GetFolderPath(Environment.SpecialFolder.CommonStartup), Registry.LocalMachine, true, Tr("Başlangıç klasörü (ortak)"));
 
         return list.OrderByDescending(e => e.Enabled).ThenBy(e => e.Name).ToList();
     }
@@ -110,7 +110,7 @@ public static class StartupService
         if (!SetRaw(rootName, e.ApprovedPath, e.ApprovedValue, enabled)) return false;
         e.Enabled = enabled;
         ActionLog.Add(ActionKind.StartupToggle,
-            $"Başlangıçta “{e.Name}” {(enabled ? "açıldı" : "kapatıldı")}", e.Command,
+            Trf("Başlangıçta “{0}” {1}", e.Name, (enabled ? Tr("açıldı") : Tr("kapatıldı"))), e.Command,
             new[] { rootName, e.ApprovedPath, e.ApprovedValue, enabled ? "0" : "1" });
         return true;
     }

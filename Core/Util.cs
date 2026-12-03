@@ -35,17 +35,17 @@ public static class Fmt
 
     public static string Ago(DateTime? t)
     {
-        if (t is null || t.Value.Year < 1990) return "Bilinmiyor";
+        if (t is null || t.Value.Year < 1990) return Tr("Bilinmiyor");
         var d = DateTime.Now - t.Value;
-        if (d.TotalDays < 1) return "Bugün";
-        if (d.TotalDays < 2) return "Dün";
-        if (d.TotalDays < 30) return $"{(int)d.TotalDays} gün önce";
-        if (d.TotalDays < 365) return $"{(int)(d.TotalDays / 30)} ay önce";
-        return $"{d.TotalDays / 365:0.#} yıl önce";
+        if (d.TotalDays < 1) return Tr("Bugün");
+        if (d.TotalDays < 2) return Tr("Dün");
+        if (d.TotalDays < 30) return Trf("{0} gün önce", (int)d.TotalDays);
+        if (d.TotalDays < 365) return Trf("{0} ay önce", (int)(d.TotalDays / 30));
+        return Trf("{0:0.#} yıl önce", d.TotalDays / 365);
     }
 
     public static string Duration(TimeSpan t) =>
-        t.TotalDays >= 1 ? $"{(int)t.TotalDays} gün {t.Hours} sa" : $"{t.Hours} sa {t.Minutes} dk";
+        t.TotalDays >= 1 ? Trf("{0} gün {1} sa", (int)t.TotalDays, t.Hours) : Trf("{0} sa {1} dk", t.Hours, t.Minutes);
 }
 
 public static class Sys
@@ -82,8 +82,8 @@ public static class Sys
         catch { }
     }
 
-    public static bool Confirm(string message, string title = "Onay") =>
-        MessageBox.Show(message, title, MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes;
+    public static bool Confirm(string message, string? title = null) =>
+        MessageBox.Show(message, title ?? Tr("Onay"), MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes;
 
     public static void Info(string message, string title = "PC Asistan") =>
         MessageBox.Show(message, title, MessageBoxButton.OK, MessageBoxImage.Information);
@@ -145,7 +145,7 @@ public static class RecycleBin
 public static class FileCategories
 {
     public static readonly string[] Order =
-        { "Video", "Resim", "Müzik", "Belge", "Arşiv", "Program", "Kod", "Oyun / Veri", "Sanal disk", "Sistem", "Diğer" };
+        { "Video", Tr("Resim"), Tr("Müzik"), Tr("Belge"), Tr("Arşiv"), "Program", Tr("Kod"), Tr("Oyun / Veri"), Tr("Sanal disk"), Tr("Sistem"), Tr("Diğer") };
 
     private static readonly Dictionary<string, string> Map = Build();
 
@@ -154,32 +154,27 @@ public static class FileCategories
         var d = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         void Add(string cat, string exts) { foreach (var e in exts.Split(' ')) d["." + e] = cat; }
         Add("Video", "mp4 mkv avi mov wmv flv webm m4v mpg mpeg 3gp ts m2ts vob");
-        Add("Resim", "jpg jpeg png gif bmp tif tiff webp heic heif raw cr2 nef arw dng psd svg ico avif");
-        Add("Müzik", "mp3 wav flac aac ogg m4a wma opus aiff mid");
-        Add("Belge", "pdf doc docx xls xlsx ppt pptx odt ods odp txt rtf csv md epub");
-        Add("Arşiv", "zip rar 7z tar gz bz2 xz iso img cab tgz");
+        Add(Tr("Resim"), "jpg jpeg png gif bmp tif tiff webp heic heif raw cr2 nef arw dng psd svg ico avif");
+        Add(Tr("Müzik"), "mp3 wav flac aac ogg m4a wma opus aiff mid");
+        Add(Tr("Belge"), "pdf doc docx xls xlsx ppt pptx odt ods odp txt rtf csv md epub");
+        Add(Tr("Arşiv"), "zip rar 7z tar gz bz2 xz iso img cab tgz");
         Add("Program", "exe msi msix appx dll msp");
-        Add("Sanal disk", "vhd vhdx vdi vmdk qcow2 avhdx");
-        Add("Kod", "cs js ts py java cpp c h html css json xml yml yaml sql go rs php rb sh ps1 bat ipynb");
-        Add("Oyun / Veri", "pak bin dat db sqlite vpk bundle assets unity3d bsa ba2 ucas utoc");
-        Add("Sistem", "log tmp bak old cache etl dmp evtx sys");
+        Add(Tr("Sanal disk"), "vhd vhdx vdi vmdk qcow2 avhdx");
+        Add(Tr("Kod"), "cs js ts py java cpp c h html css json xml yml yaml sql go rs php rb sh ps1 bat ipynb");
+        Add(Tr("Oyun / Veri"), "pak bin dat db sqlite vpk bundle assets unity3d bsa ba2 ucas utoc");
+        Add(Tr("Sistem"), "log tmp bak old cache etl dmp evtx sys");
         return d;
     }
 
-    public static string Of(string ext) => Map.TryGetValue(ext, out var c) ? c : "Diğer";
+    public static string Of(string ext) => Map.TryGetValue(ext, out var c) ? c : Tr("Diğer");
 
-    public static string Color(string cat) => cat switch
+    // Kategori adları dile göre çevrildiği için renkler de çevrilmiş adla eşleştirilir
+    private static readonly Dictionary<string, string> Colors = new()
     {
-        "Video" => "#FF6B8B",
-        "Resim" => "#4FC3F7",
-        "Müzik" => "#BA8CFF",
-        "Belge" => "#3DD68C",
-        "Arşiv" => "#F5B83D",
-        "Program" => "#4F8CFF",
-        "Kod" => "#2DD4BF",
-        "Oyun / Veri" => "#FF8A4C",
-        "Sanal disk" => "#E879F9",
-        "Sistem" => "#8B93A7",
-        _ => "#5C6273"
+        [Tr("Video")] = "#FF6B8B", [Tr("Resim")] = "#4FC3F7", [Tr("Müzik")] = "#BA8CFF", [Tr("Belge")] = "#3DD68C",
+        [Tr("Arşiv")] = "#F5B83D", [Tr("Program")] = "#4F8CFF", [Tr("Kod")] = "#2DD4BF", [Tr("Oyun / Veri")] = "#FF8A4C",
+        [Tr("Sanal disk")] = "#E879F9", [Tr("Sistem")] = "#8B93A7",
     };
+
+    public static string Color(string cat) => Colors.TryGetValue(cat, out var c) ? c : "#5C6273";
 }

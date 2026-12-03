@@ -37,7 +37,7 @@ public partial class StoragePage : UserControl
         SummaryCard.Visibility = Visibility.Visible;
         Body.Visibility = Visibility.Visible;
 
-        SumText.Text = $"{Fmt.Bytes(r.TotalSize)} · {r.FileCount:N0} dosya · {r.FolderCount:N0} klasör";
+        SumText.Text = Trf("{0} · {1:N0} dosya · {2:N0} klasör", Fmt.Bytes(r.TotalSize), r.FileCount, r.FolderCount);
         CatList.ItemsSource = r.Categories;
         ExtGrid.ItemsSource = r.Extensions;
 
@@ -75,7 +75,7 @@ public partial class StoragePage : UserControl
         if (node.OwnFilesSize > 0)
             rows.Add(new FolderRow
             {
-                Node = node, Name = "(bu klasördeki dosyalar)", Size = node.OwnFilesSize,
+                Node = node, Name = Tr("(bu klasördeki dosyalar)"), Size = node.OwnFilesSize,
                 Percent = node.Size == 0 ? 0 : node.OwnFilesSize * 100.0 / node.Size
             });
         FolderList.ItemsSource = rows.OrderByDescending(r => r.Size).ToList();
@@ -88,7 +88,7 @@ public partial class StoragePage : UserControl
         bool map = MapMode.IsChecked == true;
         Map.Visibility = map ? Visibility.Visible : Visibility.Collapsed;
         FolderList.Visibility = map ? Visibility.Collapsed : Visibility.Visible;
-        ViewHint.Text = map ? "Kutunun büyüklüğü kapladığı alanla orantılı · içine girmek için tıkla" : "Klasöre girmek için çift tıkla";
+        ViewHint.Text = map ? Tr("Kutunun büyüklüğü kapladığı alanla orantılı · içine girmek için tıkla") : Tr("Klasöre girmek için çift tıkla");
     }
 
     private void ApplyFilter()
@@ -98,7 +98,7 @@ public partial class StoragePage : UserControl
         IEnumerable<FileEntry> files = r.BigFiles;
         if (_catFilter != null) files = files.Where(f => f.Category == _catFilter);
         FileGrid.ItemsSource = files.Take(500).ToList();
-        FilterText.Text = _catFilter == null ? "En büyük 500 dosya" : $"Filtre: {_catFilter} (kaldırmak için tekrar tıkla)";
+        FilterText.Text = _catFilter == null ? Tr("En büyük 500 dosya") : Trf("Filtre: {0} (kaldırmak için tekrar tıkla)", _catFilter);
     }
 
     private void Cat_Click(object sender, RoutedEventArgs e)
@@ -133,13 +133,13 @@ public partial class StoragePage : UserControl
     private void Delete_Click(object sender, RoutedEventArgs e)
     {
         var sel = FileGrid.SelectedItems.Cast<FileEntry>().ToList();
-        if (sel.Count == 0) { Sys.Info("Önce listeden silinecek dosyaları seç."); return; }
-        if (!Sys.Confirm($"{sel.Count} dosya ({Fmt.Bytes(sel.Sum(f => f.Size))}) Geri Dönüşüm Kutusu'na taşınsın mı?\n\nGerekirse oradan geri alabilirsin.")) return;
+        if (sel.Count == 0) { Sys.Info(Tr("Önce listeden silinecek dosyaları seç.")); return; }
+        if (!Sys.Confirm(Trf("{0} dosya ({1}) Geri Dönüşüm Kutusu'na taşınsın mı?\n\nGerekirse oradan geri alabilirsin.", sel.Count, Fmt.Bytes(sel.Sum(f => f.Size))))) return;
         RecycleBin.Send(sel.Select(f => f.Path));
         var deleted = sel.Where(f => !System.IO.File.Exists(f.Path)).ToHashSet();
-        ActionLog.Recycled(deleted.Select(f => f.Path), deleted.Sum(f => f.Size), "Depolama Analizi");
+        ActionLog.Recycled(deleted.Select(f => f.Path), deleted.Sum(f => f.Size), Tr("Depolama Analizi"));
         ScanStore.Last?.BigFiles.RemoveAll(deleted.Contains);
         ApplyFilter();
-        Sys.Info($"{deleted.Count} dosya Geri Dönüşüm Kutusu'na taşındı.");
+        Sys.Info(Trf("{0} dosya Geri Dönüşüm Kutusu'na taşındı.", deleted.Count));
     }
 }

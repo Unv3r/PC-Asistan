@@ -19,8 +19,8 @@ public static class NotifyService
     public static async Task<string?> SendAsync(string title, string message, int priority = 3, string tag = "computer", bool force = false)
     {
         var s = AppSettings.Current;
-        if (!force && !Configured) return "Telefon bildirimleri kapalı.";
-        if (string.IsNullOrWhiteSpace(s.NtfyTopic)) return "Konu adı boş.";
+        if (!force && !Configured) return Tr("Telefon bildirimleri kapalı.");
+        if (string.IsNullOrWhiteSpace(s.NtfyTopic)) return Tr("Konu adı boş.");
         try
         {
             var server = s.NtfyServer.TrimEnd('/');
@@ -28,7 +28,7 @@ public static class NotifyService
                 server = "https://" + server;
             var body = new { topic = s.NtfyTopic.Trim(), title, message, priority, tags = new[] { tag } };
             var r = await Http.PostAsJsonAsync(server, body);
-            return r.IsSuccessStatusCode ? null : $"Sunucu yanıtı: {(int)r.StatusCode} {r.ReasonPhrase}";
+            return r.IsSuccessStatusCode ? null : Trf("Sunucu yanıtı: {0} {1}", (int)r.StatusCode, r.ReasonPhrase);
         }
         catch (Exception ex) { return ex.Message; }
     }

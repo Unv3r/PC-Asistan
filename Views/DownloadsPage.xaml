@@ -1,4 +1,4 @@
-<UserControl x:Class="PCAsistan.Views.DownloadsPage"
+﻿<UserControl x:Class="PCAsistan.Views.DownloadsPage"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <Grid Margin="28,24,16,16">
@@ -32,7 +32,7 @@
                     <DataGridCheckBoxColumn Binding="{Binding Selected, UpdateSourceTrigger=PropertyChanged}" Width="36"/>
                     <DataGridTextColumn Header="Dosya" Binding="{Binding Name}" Width="2.2*" IsReadOnly="True"/>
                     <DataGridTextColumn Header="Boyut" Binding="{Binding SizeText}" Width="85" SortMemberPath="Size" IsReadOnly="True"/>
-                    <DataGridTextColumn Header="Tür" Binding="{Binding Type}" Width="100" IsReadOnly="True"/>
+                    <DataGridTextColumn Header="Tür" Binding="{Binding TypeText}" Width="100" IsReadOnly="True"/>
                     <DataGridTextColumn Header="İndirilme" Binding="{Binding DateText}" Width="100" SortMemberPath="Date" IsReadOnly="True"/>
                     <DataGridTextColumn Header="Öneri" Binding="{Binding Suggestion}" Width="2*" IsReadOnly="True"/>
                 </DataGrid.Columns>

@@ -1,10 +1,23 @@
-<UserControl x:Class="PCAsistan.Views.AutomationPage"
+﻿<UserControl x:Class="PCAsistan.Views.AutomationPage"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="28,24,16,16">
             <TextBlock Text="Otomasyon ve Ayarlar" Style="{StaticResource PageTitle}"/>
             <TextBlock Style="{StaticResource PageSubtitle}" Text="PC Asistan'ın arka planda senin için neleri yapacağını seç."/>
+
+            <!-- Dil / Language -->
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="DİL · LANGUAGE" Style="{StaticResource CardTitle}"/>
+                    <StackPanel Orientation="Horizontal">
+                        <ComboBox x:Name="LangBox" MinWidth="260" SelectionChanged="Lang_Changed"/>
+                        <Button x:Name="LangRestart" Content="Yeniden başlat" Margin="10,0,0,0" Click="LangRestart_Click" Visibility="Collapsed" Style="{StaticResource AccentBtn}"/>
+                    </StackPanel>
+                    <TextBlock x:Name="LangNote" Style="{StaticResource Muted}" Margin="0,8,0,0" TextWrapping="Wrap"
+                               Text="Dil değişikliği PC Asistan yeniden başlatılınca uygulanır."/>
+                </StackPanel>
+            </Border>
 
             <!-- Sistem tepsisi -->
             <Border Style="{StaticResource Card}">

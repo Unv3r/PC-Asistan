@@ -21,9 +21,9 @@ public class RelocCandidate : Observable
     public bool IsMoved => _target != "";
     public string StateText => Kind switch
     {
-        RelocKind.Docker => "Docker ayarlarından taşınır",
-        RelocKind.Games => "Mağaza uygulamasından taşınır",
-        _ => IsMoved ? "→ " + _target : Path.GetPathRoot(Source)?.TrimEnd('\\') + " üzerinde"
+        RelocKind.Docker => Tr("Docker ayarlarından taşınır"),
+        RelocKind.Games => Tr("Mağaza uygulamasından taşınır"),
+        _ => IsMoved ? "→ " + _target : Path.GetPathRoot(Source)?.TrimEnd('\\') + Tr(" üzerinde")
     };
 }
 
@@ -42,13 +42,13 @@ public static class RelocateService
         {
             if (Directory.Exists(path)) list.Add(new RelocCandidate { Name = name, Description = desc, Source = path, Processes = procs });
         }
-        F("İndirilenler", "İndirdiğin dosyalar", Path.Combine(Home, "Downloads"));
-        F("Ollama modelleri", "Yerel yapay zekâ modelleri", AiModelService.OllamaDir, "ollama", "ollama app");
-        F("Hugging Face önbelleği", "Python/yapay zekâ uygulamalarının indirdiği modeller", Path.Combine(Home, @".cache\huggingface"), "python");
-        F("Android emülatörleri", "Android Studio sanal cihazları (AVD)", Path.Combine(Home, @".android\avd"), "qemu-system-x86_64", "emulator", "studio64");
-        F("Android SDK", "Android Studio araçları ve sistem kalıpları", Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), @"Android\Sdk"), "studio64", "adb", "emulator");
-        F("Gradle önbelleği", "Android/Java derleme önbelleği", Path.Combine(Home, ".gradle"), "java", "studio64");
-        F("Videolar", "Videolar klasörün", Environment.GetFolderPath(Environment.SpecialFolder.MyVideos));
+        F(Tr("İndirilenler"), Tr("İndirdiğin dosyalar"), Path.Combine(Home, "Downloads"));
+        F(Tr("Ollama modelleri"), Tr("Yerel yapay zekâ modelleri"), AiModelService.OllamaDir, "ollama", "ollama app");
+        F(Tr("Hugging Face önbelleği"), Tr("Python/yapay zekâ uygulamalarının indirdiği modeller"), Path.Combine(Home, @".cache\huggingface"), "python");
+        F(Tr("Android emülatörleri"), Tr("Android Studio sanal cihazları (AVD)"), Path.Combine(Home, @".android\avd"), "qemu-system-x86_64", "emulator", "studio64");
+        F("Android SDK", Tr("Android Studio araçları ve sistem kalıpları"), Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), @"Android\Sdk"), "studio64", "adb", "emulator");
+        F(Tr("Gradle önbelleği"), Tr("Android/Java derleme önbelleği"), Path.Combine(Home, ".gradle"), "java", "studio64");
+        F(Tr("Videolar"), Tr("Videolar klasörün"), Environment.GetFolderPath(Environment.SpecialFolder.MyVideos));
 
         // WSL dağıtımları
         try
@@ -62,14 +62,14 @@ public static class RelocateService
                 if (name == null || bp == null) continue;
                 if (bp.StartsWith(@"\\?\")) bp = bp[4..];
                 if (name.StartsWith("docker-desktop", StringComparison.OrdinalIgnoreCase)) continue;
-                list.Add(new RelocCandidate { Name = "WSL: " + name, Description = "Linux dağıtımının sanal diski", Source = bp, Kind = RelocKind.Wsl, Distro = name });
+                list.Add(new RelocCandidate { Name = "WSL: " + name, Description = Tr("Linux dağıtımının sanal diski"), Source = bp, Kind = RelocKind.Wsl, Distro = name });
             }
         }
         catch { }
 
         var docker = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), @"Docker\wsl");
         if (Directory.Exists(docker))
-            list.Add(new RelocCandidate { Name = "Docker", Description = "Docker Desktop'ın imaj ve kapsayıcı diski", Source = docker, Kind = RelocKind.Docker });
+            list.Add(new RelocCandidate { Name = "Docker", Description = Tr("Docker Desktop'ın imaj ve kapsayıcı diski"), Source = docker, Kind = RelocKind.Docker });
 
         foreach (var c in list) c.Target = LinkTarget(c.Source) ?? "";
         return list;
@@ -95,7 +95,7 @@ public static class RelocateService
     public static string DefaultTarget(DriveInfo drive, RelocCandidate c)
     {
         var safe = string.Concat(c.Name.Split(Path.GetInvalidFileNameChars())).Replace(":", "").Trim();
-        return Path.Combine(drive.RootDirectory.FullName, "PC Asistan", "Taşınanlar", safe);
+        return Path.Combine(drive.RootDirectory.FullName, "PC Asistan", Tr("Taşınanlar"), safe);
     }
 
     public static List<string> RunningBlockers(RelocCandidate c) =>
@@ -107,31 +107,31 @@ public static class RelocateService
     {
         source = Path.TrimEndingDirectorySeparator(source);
         target = Path.TrimEndingDirectorySeparator(target);
-        if (!Directory.Exists(source)) return "Kaynak klasör bulunamadı.";
-        if (LinkTarget(source) != null) return "Bu klasör zaten taşınmış.";
-        if (Directory.Exists(target) && Directory.EnumerateFileSystemEntries(target).Any()) return $"Hedef klasör boş değil: {target}";
+        if (!Directory.Exists(source)) return Tr("Kaynak klasör bulunamadı.");
+        if (LinkTarget(source) != null) return Tr("Bu klasör zaten taşınmış.");
+        if (Directory.Exists(target) && Directory.EnumerateFileSystemEntries(target).Any()) return Trf("Hedef klasör boş değil: {0}", target);
 
-        progress("Boyut hesaplanıyor…");
+        progress(Tr("Boyut hesaplanıyor…"));
         long size = Shell.FolderSize(source);
         var drive = new DriveInfo(Path.GetPathRoot(target)!);
-        if (drive.AvailableFreeSpace < size + (1L << 30)) return $"Hedef sürücüde yeterli yer yok ({Fmt.Bytes(size)} gerekiyor).";
+        if (drive.AvailableFreeSpace < size + (1L << 30)) return Trf("Hedef sürücüde yeterli yer yok ({0} gerekiyor).", Fmt.Bytes(size));
 
         Directory.CreateDirectory(target);
-        progress($"Kopyalanıyor ({Fmt.Bytes(size)})…");
+        progress(Trf("Kopyalanıyor ({0})…", Fmt.Bytes(size)));
         var r = Shell.Run("robocopy.exe", $"\"{source}\" \"{target}\" /E /COPY:DAT /DCOPY:DAT /R:1 /W:1 /XJ /MT:8 /NP /NFL /NDL /NJH",
                           null, 6 * 3600_000);
         if (r.ExitCode >= 8)
         {
             Shell.DeleteFolder(target);
-            return "Kopyalama başarısız oldu (bazı dosyalar kullanımda olabilir). Hiçbir şey değiştirilmedi.\n\n" + Tail(r.Output);
+            return Tr("Kopyalama başarısız oldu (bazı dosyalar kullanımda olabilir). Hiçbir şey değiştirilmedi.\n\n") + Tail(r.Output);
         }
 
-        progress("Doğrulanıyor…");
+        progress(Tr("Doğrulanıyor…"));
         long copied = Shell.FolderSize(target);
         if (copied < size)
         {
             Shell.DeleteFolder(target);
-            return $"Kopyalanan boyut eksik ({Fmt.Bytes(copied)} / {Fmt.Bytes(size)}). Hiçbir şey değiştirilmedi.";
+            return Trf("Kopyalanan boyut eksik ({0} / {1}). Hiçbir şey değiştirilmedi.", Fmt.Bytes(copied), Fmt.Bytes(size));
         }
 
         // Eski klasörü kenara al, bağlantıyı oluştur, sonra eskisini sil
@@ -140,7 +140,7 @@ public static class RelocateService
         catch (Exception ex)
         {
             Shell.DeleteFolder(target);
-            return "Klasör şu an kullanımda, taşınamadı. İlgili programı kapatıp tekrar dene.\n" + ex.Message;
+            return Tr("Klasör şu an kullanımda, taşınamadı. İlgili programı kapatıp tekrar dene.\n") + ex.Message;
         }
         // Junction yönetici izni gerektirmez ve tüm programlar tarafından normal klasör gibi görülür
         var mk = Shell.Run("cmd.exe", $"/c mklink /J \"{source}\" \"{target}\"", null, 30_000);
@@ -149,37 +149,37 @@ public static class RelocateService
             try { if (Directory.Exists(source)) Directory.Delete(source); } catch { }
             Directory.Move(old, source);
             Shell.DeleteFolder(target);
-            return "Bağlantı oluşturulamadı. Hiçbir şey değiştirilmedi.\n" + mk.Output;
+            return Tr("Bağlantı oluşturulamadı. Hiçbir şey değiştirilmedi.\n") + mk.Output;
         }
-        progress("Eski kopya siliniyor…");
+        progress(Tr("Eski kopya siliniyor…"));
         Shell.DeleteFolder(old);
         if (log)
-            ActionLog.Add(ActionKind.Relocated, $"{Path.GetFileName(source)} → {target} taşındı ({Fmt.Bytes(size)})",
-                          $"{source} artık {target} klasörüne bağlantı.", new[] { source, target });
+            ActionLog.Add(ActionKind.Relocated, Trf("{0} → {1} taşındı ({2})", Path.GetFileName(source), target, Fmt.Bytes(size)),
+                          Trf("{0} artık {1} klasörüne bağlantı.", source, target), new[] { source, target });
         return null;
     }
 
     /// <summary>Taşınan klasörü eski yerine geri getirir.</summary>
     public static string? MoveBack(string source, string target, bool log = true)
     {
-        if (LinkTarget(source) == null) return "Eski konumda bağlantı yok; klasör zaten geri taşınmış olabilir.";
-        if (!Directory.Exists(target)) return "Taşınan klasör bulunamadı: " + target;
+        if (LinkTarget(source) == null) return Tr("Eski konumda bağlantı yok; klasör zaten geri taşınmış olabilir.");
+        if (!Directory.Exists(target)) return Tr("Taşınan klasör bulunamadı: ") + target;
         long size = Shell.FolderSize(target);
         var drive = new DriveInfo(Path.GetPathRoot(source)!);
-        if (drive.AvailableFreeSpace < size + (1L << 30)) return $"{drive.Name} üzerinde yeterli yer yok ({Fmt.Bytes(size)} gerekiyor).";
+        if (drive.AvailableFreeSpace < size + (1L << 30)) return Trf("{0} üzerinde yeterli yer yok ({1} gerekiyor).", drive.Name, Fmt.Bytes(size));
 
         var tmp = source + ".pcasistan-geri";
         Directory.CreateDirectory(tmp);
         var r = Shell.Run("robocopy.exe", $"\"{target}\" \"{tmp}\" /E /COPY:DAT /DCOPY:DAT /R:1 /W:1 /XJ /MT:8 /NP /NFL /NDL /NJH", null, 6 * 3600_000);
-        if (r.ExitCode >= 8) { Shell.DeleteFolder(tmp); return "Geri kopyalama başarısız oldu.\n" + Tail(r.Output); }
+        if (r.ExitCode >= 8) { Shell.DeleteFolder(tmp); return Tr("Geri kopyalama başarısız oldu.\n") + Tail(r.Output); }
         try
         {
             Directory.Delete(source);          // yalnızca bağlantıyı siler
             Directory.Move(tmp, source);
         }
-        catch (Exception ex) { return "Geri taşıma tamamlanamadı: " + ex.Message + $"\nKopya şurada duruyor: {tmp}"; }
+        catch (Exception ex) { return Tr("Geri taşıma tamamlanamadı: ") + ex.Message + Trf("\nKopya şurada duruyor: {0}", tmp); }
         Shell.DeleteFolder(target);
-        if (log) ActionLog.Add(ActionKind.Other, $"{Path.GetFileName(source)} eski yerine geri taşındı", $"{target} → {source}");
+        if (log) ActionLog.Add(ActionKind.Other, Trf("{0} eski yerine geri taşındı", Path.GetFileName(source)), $"{target} → {source}");
         return null;
     }
 
@@ -187,8 +187,8 @@ public static class RelocateService
     public static void MoveWslInConsole(RelocCandidate c, string target)
     {
         Directory.CreateDirectory(target);
-        Shell.OpenConsole($"\"title PC Asistan - WSL tasima & wsl --shutdown & wsl --manage \"{c.Distro}\" --move \"{target}\" & echo. & echo Bitti. Pencereyi kapatabilirsin.\"");
-        ActionLog.Add(ActionKind.Other, $"WSL dağıtımı taşıma başlatıldı: {c.Distro} → {target}");
+        Shell.OpenConsole(Trf("\"title PC Asistan - WSL tasima & wsl --shutdown & wsl --manage \"{0}\" --move \"{1}\" & echo. & echo Bitti. Pencereyi kapatabilirsin.\"", c.Distro, target));
+        ActionLog.Add(ActionKind.Other, Trf("WSL dağıtımı taşıma başlatıldı: {0} → {1}", c.Distro, target));
     }
 
     private static string Tail(string s)

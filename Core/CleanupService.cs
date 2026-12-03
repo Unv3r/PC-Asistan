@@ -20,9 +20,9 @@ public class CleanItem : Observable
     private long _count; public long Count { get => _count; set { Set(ref _count, value); Raise(nameof(CountText)); } }
     private bool _selected; public bool Selected { get => _selected; set => Set(ref _selected, value); }
     public string SizeText => Fmt.Bytes(Size);
-    public string CountText => Count > 0 ? $"{Count:N0} dosya" : "";
+    public string CountText => Count > 0 ? Trf("{0:N0} dosya", Count) : "";
     public bool Available => !NeedsAdmin || Sys.IsAdmin;
-    public string AdminNote => Available ? "" : "Yönetici modu gerekir";
+    public string AdminNote => Available ? "" : Tr("Yönetici modu gerekir");
 }
 
 public static class CleanupService
@@ -78,48 +78,48 @@ public static class CleanupService
 
         return new List<CleanItem>
         {
-            new() { Group = "Sistem", Name = "Geri Dönüşüm Kutusu", IsRecycleBin = true,
-                    Description = "Sildiğin dosyalar burada yer kaplamaya devam eder. Boşaltınca geri alınamaz." },
-            new() { Group = "Sistem", Name = "Kullanıcı geçici dosyaları", MinAgeHours = 24,
-                    Description = "Programların bıraktığı geçici dosyalar (%TEMP%). Son 24 saattekiler korunur.",
+            new() { Group = Tr("Sistem"), Name = Tr("Geri Dönüşüm Kutusu"), IsRecycleBin = true,
+                    Description = Tr("Sildiğin dosyalar burada yer kaplamaya devam eder. Boşaltınca geri alınamaz.") },
+            new() { Group = Tr("Sistem"), Name = Tr("Kullanıcı geçici dosyaları"), MinAgeHours = 24,
+                    Description = Tr("Programların bıraktığı geçici dosyalar (%TEMP%). Son 24 saattekiler korunur."),
                     Dirs = { Path.GetTempPath() } },
-            new() { Group = "Sistem", Name = "Windows geçici dosyaları", MinAgeHours = 24, NeedsAdmin = true,
-                    Description = "Windows'un geçici klasörü. Son 24 saattekiler korunur.",
+            new() { Group = Tr("Sistem"), Name = Tr("Windows geçici dosyaları"), MinAgeHours = 24, NeedsAdmin = true,
+                    Description = Tr("Windows'un geçici klasörü. Son 24 saattekiler korunur."),
                     Dirs = { Path.Combine(win, "Temp") } },
-            new() { Group = "Sistem", Name = "Windows Update indirmeleri", NeedsAdmin = true, MinAgeHours = 72,
-                    Description = "Kurulmuş güncellemelerin indirilen dosyaları. Gerekirse Windows yeniden indirir.",
+            new() { Group = Tr("Sistem"), Name = Tr("Windows Update indirmeleri"), NeedsAdmin = true, MinAgeHours = 72,
+                    Description = Tr("Kurulmuş güncellemelerin indirilen dosyaları. Gerekirse Windows yeniden indirir."),
                     Dirs = { Path.Combine(win, @"SoftwareDistribution\Download") } },
-            new() { Group = "Sistem", Name = "Teslim İyileştirme önbelleği", NeedsAdmin = true,
-                    Description = "Güncellemeleri diğer bilgisayarlarla paylaşmak için tutulan kopyalar.",
+            new() { Group = Tr("Sistem"), Name = Tr("Teslim İyileştirme önbelleği"), NeedsAdmin = true,
+                    Description = Tr("Güncellemeleri diğer bilgisayarlarla paylaşmak için tutulan kopyalar."),
                     Dirs = { Path.Combine(win, @"ServiceProfiles\NetworkService\AppData\Local\Microsoft\Windows\DeliveryOptimization\Cache") } },
-            new() { Group = "Sistem", Name = "Hata raporları ve çökme dökümleri",
-                    Description = "Program çökmelerinden kalan rapor ve döküm dosyaları.",
+            new() { Group = Tr("Sistem"), Name = Tr("Hata raporları ve çökme dökümleri"),
+                    Description = Tr("Program çökmelerinden kalan rapor ve döküm dosyaları."),
                     Dirs = { Path.Combine(local, "CrashDumps"), Path.Combine(progData, @"Microsoft\Windows\WER\ReportArchive"),
                              Path.Combine(progData, @"Microsoft\Windows\WER\ReportQueue"), Path.Combine(local, @"Microsoft\Windows\WER") } },
-            new() { Group = "Sistem", Name = "Küçük resim önbelleği",
-                    Description = "Gezginin resim önizlemeleri. Gerektikçe yeniden oluşturulur. Kullanımdakiler atlanır.",
+            new() { Group = Tr("Sistem"), Name = Tr("Küçük resim önbelleği"),
+                    Description = Tr("Gezginin resim önizlemeleri. Gerektikçe yeniden oluşturulur. Kullanımdakiler atlanır."),
                     FilePatterns = { (Path.Combine(local, @"Microsoft\Windows\Explorer"), "thumbcache_*.db"),
                                      (Path.Combine(local, @"Microsoft\Windows\Explorer"), "iconcache_*.db") } },
-            new() { Group = "Sistem", Name = "Ekran kartı gölgelendirici önbelleği", Safe = false,
-                    Description = "DirectX / NVIDIA / AMD shader önbellekleri. Silinirse oyunlar ilk açılışta bir süre takılabilir; yeniden oluşturulur.",
+            new() { Group = Tr("Sistem"), Name = Tr("Ekran kartı gölgelendirici önbelleği"), Safe = false,
+                    Description = Tr("DirectX / NVIDIA / AMD shader önbellekleri. Silinirse oyunlar ilk açılışta bir süre takılabilir; yeniden oluşturulur."),
                     Dirs = { Path.Combine(local, "D3DSCache"), Path.Combine(local, @"NVIDIA\DXCache"), Path.Combine(local, @"NVIDIA\GLCache"),
                              Path.Combine(local, @"AMD\DxCache"), Path.Combine(local, @"AMD\GLCache"), Path.Combine(local, @"AMD\VkCache") } },
 
-            new() { Group = "Tarayıcılar", Name = "Tarayıcı önbellekleri",
-                    Description = "Chrome, Edge, Brave, Opera, Firefox önbellekleri. Şifreler, geçmiş ve çerezler SİLİNMEZ. Açık tarayıcının dosyaları atlanır.",
+            new() { Group = Tr("Tarayıcılar"), Name = Tr("Tarayıcı önbellekleri"),
+                    Description = Tr("Chrome, Edge, Brave, Opera, Firefox önbellekleri. Şifreler, geçmiş ve çerezler SİLİNMEZ. Açık tarayıcının dosyaları atlanır."),
                     Dirs = BrowserCaches() },
-            new() { Group = "Uygulamalar", Name = "Discord / Teams önbelleği",
-                    Description = "Sohbet uygulamalarının önbellek dosyaları. Mesajlar silinmez.",
+            new() { Group = Tr("Uygulamalar"), Name = Tr("Discord / Teams önbelleği"),
+                    Description = Tr("Sohbet uygulamalarının önbellek dosyaları. Mesajlar silinmez."),
                     Dirs = { Path.Combine(roaming, @"discord\Cache"), Path.Combine(roaming, @"discord\Code Cache"),
                              Path.Combine(roaming, @"discord\GPUCache"),
                              Path.Combine(local, @"Packages\MSTeams_8wekyb3d8bbwe\LocalCache\Microsoft\MSTeams\EBWebView\Default\Cache") } },
 
-            new() { Group = "Geliştirici", Name = "npm / pip / NuGet önbellekleri", Safe = false,
-                    Description = "Paket yöneticilerinin indirme önbellekleri. Silinirse paketler tekrar indirilir.",
+            new() { Group = Tr("Geliştirici"), Name = Tr("npm / pip / NuGet önbellekleri"), Safe = false,
+                    Description = Tr("Paket yöneticilerinin indirme önbellekleri. Silinirse paketler tekrar indirilir."),
                     Dirs = { Path.Combine(local, "npm-cache"), Path.Combine(roaming, "npm-cache"), Path.Combine(local, @"pip\Cache"),
                              Path.Combine(local, @"NuGet\v3-cache"), Path.Combine(local, @"Yarn\Cache") } },
-            new() { Group = "Geliştirici", Name = "Eski günlük (log) dosyaları", Safe = false, MinAgeHours = 24 * 30,
-                    Description = "Uygulamaların 30 günden eski .log dosyaları (AppData içinde).",
+            new() { Group = Tr("Geliştirici"), Name = Tr("Eski günlük (log) dosyaları"), Safe = false, MinAgeHours = 24 * 30,
+                    Description = Tr("Uygulamaların 30 günden eski .log dosyaları (AppData içinde)."),
                     FilePatterns = { (local, "*.log"), (roaming, "*.log") } },
         };
     }

@@ -42,7 +42,7 @@ public static class NetworkMonitor
     public static bool Start()
     {
         if (_session != null) return true;
-        if (!Sys.IsAdmin) { Error = "Yönetici izni gerekiyor."; return false; }
+        if (!Sys.IsAdmin) { Error = Tr("Yönetici izni gerekiyor."); return false; }
         try
         {
             var s = new TraceEventSession(SessionName) { StopOnDispose = true };
@@ -154,7 +154,7 @@ public static class NetworkMonitor
                 try { path = pr.MainModule?.FileName ?? ""; } catch { }
                 return (pr.ProcessName, path);
             }
-            catch { return ($"(kapanmış işlem {p})", ""); }
+            catch { return (Trf("(kapanmış işlem {0})", p), ""); }
         });
     }
 }

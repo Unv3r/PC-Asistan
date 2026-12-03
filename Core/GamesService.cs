@@ -21,7 +21,7 @@ public class Game : Observable
     private DateTime? _last;
     public DateTime? LastPlayed { get => _last; set { Set(ref _last, value); Raise(nameof(LastPlayedText)); Raise(nameof(LastSort)); Raise(nameof(UsageColor)); } }
     public DateTime LastSort => LastPlayed ?? DateTime.MinValue;
-    public string LastPlayedText => LastPlayed == null ? "Bilinmiyor" : Fmt.Ago(LastPlayed);
+    public string LastPlayedText => LastPlayed == null ? Tr("Bilinmiyor") : Fmt.Ago(LastPlayed);
     public string UsageColor => LastPlayed is null ? "#9AA0AE"
         : (DateTime.Now - LastPlayed.Value).TotalDays > 180 ? "#FF8A4C"
         : (DateTime.Now - LastPlayed.Value).TotalDays > 60 ? "#F5B83D" : "#3DD68C";
@@ -169,7 +169,7 @@ public static class GamesService
             if (!looksGame || p.Name.Contains("Launcher", StringComparison.OrdinalIgnoreCase)) continue;
             yield return new Game
             {
-                Name = p.Name, Store = string.IsNullOrEmpty(p.Publisher) ? "Diğer" : p.Publisher, InstallDir = p.InstallLocation,
+                Name = p.Name, Store = string.IsNullOrEmpty(p.Publisher) ? Tr("Diğer") : p.Publisher, InstallDir = p.InstallLocation,
                 Exe = p.DisplayIcon, UninstallString = p.UninstallString, Size = p.Size
             };
         }
@@ -214,12 +214,12 @@ public static class GamesService
                     return null;
                 case "Epic Games":
                     Process.Start(new ProcessStartInfo("com.epicgames.launcher://store/library") { UseShellExecute = true });
-                    return "Epic Games Launcher açıldı. Kütüphane'de oyunun üzerindeki “…” menüsünden Kaldır'ı seç.";
+                    return Tr("Epic Games Launcher açıldı. Kütüphane'de oyunun üzerindeki “…” menüsünden Kaldır'ı seç.");
                 default:
                     var p = ProgramsService.Load().FirstOrDefault(x => string.Equals(x.InstallLocation.TrimEnd('\\'), g.InstallDir.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase)
                                                                      || x.Name == g.Name);
                     if (p != null && ProgramsService.Uninstall(p)) return null;
-                    return "Bu oyun için kaldırma programı bulunamadı. Windows Ayarlar > Uygulamalar'dan kaldırabilirsin.";
+                    return Tr("Bu oyun için kaldırma programı bulunamadı. Windows Ayarlar > Uygulamalar'dan kaldırabilirsin.");
             }
         }
         catch (Exception ex) { return ex.Message; }
@@ -227,9 +227,9 @@ public static class GamesService
 
     public static string MoveHelp(Game g) => g.Store switch
     {
-        "Steam" => "Steam'de: Ayarlar > Depolama'yı aç, üstten bu oyunun bulunduğu sürücüyü seç, oyunu işaretle ve “Taşı” ile D: sürücüsüne taşı. (D: sürücüsünde henüz Steam kütüphanesi yoksa aynı ekrandaki “+ Sürücü Ekle” ile oluştur.)",
-        "Epic Games" => "Epic Games Launcher'da doğrudan taşıma yok. En güvenli yol: oyun klasörünü D: sürücüsüne kopyala, Launcher'da oyunu kaldır, sonra Yükle'ye basıp konum olarak D:'deki klasörü seç. Launcher dosyaları doğrular ve yeniden indirmeden devam eder.",
-        "GOG" => "GOG Galaxy'de: oyunun sayfasında Ayarlar (dişli) > Yönet > “Kurulumu taşı” seçeneğini kullan.",
-        _ => "Bu oyun için güvenli otomatik taşıma yok. En temiz yol: oyunu kaldırıp kurulumu D: sürücüsüne yeniden yapmak."
+        "Steam" => Tr("Steam'de: Ayarlar > Depolama'yı aç, üstten bu oyunun bulunduğu sürücüyü seç, oyunu işaretle ve “Taşı” ile D: sürücüsüne taşı. (D: sürücüsünde henüz Steam kütüphanesi yoksa aynı ekrandaki “+ Sürücü Ekle” ile oluştur.)"),
+        "Epic Games" => Tr("Epic Games Launcher'da doğrudan taşıma yok. En güvenli yol: oyun klasörünü D: sürücüsüne kopyala, Launcher'da oyunu kaldır, sonra Yükle'ye basıp konum olarak D:'deki klasörü seç. Launcher dosyaları doğrular ve yeniden indirmeden devam eder."),
+        "GOG" => Tr("GOG Galaxy'de: oyunun sayfasında Ayarlar (dişli) > Yönet > “Kurulumu taşı” seçeneğini kullan."),
+        _ => Tr("Bu oyun için güvenli otomatik taşıma yok. En temiz yol: oyunu kaldırıp kurulumu D: sürücüsüne yeniden yapmak.")
     };
 }

@@ -13,7 +13,7 @@ public class PhysicalDiskInfo
     public string Name { get; set; } = "";
     public string Type { get; set; } = "";
     public string Size { get; set; } = "";
-    public string Health { get; set; } = "Bilinmiyor";
+    public string Health { get; set; } = Tr("Bilinmiyor");
     public string HealthColor { get; set; } = "#9AA0AE";
     public string Details { get; set; } = "";
 }
@@ -26,7 +26,7 @@ public class VolumeInfo
     public long Free { get; set; }
     public long Used => Total - Free;
     public double Percent => Total == 0 ? 0 : Used * 100.0 / Total;
-    public string Summary => $"{Fmt.Bytes(Free)} boş / {Fmt.Bytes(Total)}";
+    public string Summary => Trf("{0} boş / {1}", Fmt.Bytes(Free), Fmt.Bytes(Total));
     public string Title => string.IsNullOrWhiteSpace(Label) ? Name : $"{Label} ({Name.TrimEnd('\\')})";
     public string BarColor => Percent >= 90 ? "#FF5D6C" : Percent >= 75 ? "#F5B83D" : "#4F8CFF";
     public string Trend { get; set; } = "";
@@ -122,16 +122,16 @@ public static class SystemInfo
         foreach (var o in Wmi("SELECT Caption, Version, BuildNumber, LastBootUpTime, InstallDate, OSArchitecture FROM Win32_OperatingSystem"))
         {
             h.Os = $"{S(o, "Caption").Replace("Microsoft ", "")} ({S(o, "OSArchitecture")})";
-            h.Rows.Add(new("İşletim sistemi", h.Os));
-            h.Rows.Add(new("Sürüm", $"{S(o, "Version")} (Derleme {S(o, "BuildNumber")})"));
+            h.Rows.Add(new(Tr("İşletim sistemi"), h.Os));
+            h.Rows.Add(new(Tr("Sürüm"), Trf("{0} (Derleme {1})", S(o, "Version"), S(o, "BuildNumber"))));
             try { h.BootTime = ManagementDateTimeConverter.ToDateTime(S(o, "LastBootUpTime")); } catch { }
-            try { h.Rows.Add(new("Windows kurulum tarihi", ManagementDateTimeConverter.ToDateTime(S(o, "InstallDate")).ToString("d MMMM yyyy"))); } catch { }
+            try { h.Rows.Add(new(Tr("Windows kurulum tarihi"), ManagementDateTimeConverter.ToDateTime(S(o, "InstallDate")).ToString("d MMMM yyyy", Loc.Culture))); } catch { }
         }
 
         foreach (var o in Wmi("SELECT Manufacturer, Model FROM Win32_ComputerSystem"))
-            h.Rows.Add(new("Bilgisayar", $"{S(o, "Manufacturer")} {S(o, "Model")}"));
+            h.Rows.Add(new(Tr("Bilgisayar"), $"{S(o, "Manufacturer")} {S(o, "Model")}"));
         foreach (var o in Wmi("SELECT Manufacturer, Product FROM Win32_BaseBoard"))
-            h.Rows.Add(new("Anakart", $"{S(o, "Manufacturer")} {S(o, "Product")}"));
+            h.Rows.Add(new(Tr("Anakart"), $"{S(o, "Manufacturer")} {S(o, "Product")}"));
         foreach (var o in Wmi("SELECT SMBIOSBIOSVersion, ReleaseDate FROM Win32_BIOS"))
         {
             string date = "";
@@ -144,8 +144,8 @@ public static class SystemInfo
             h.CpuName = S(o, "Name");
             h.Cores += (int)L(o, "NumberOfCores");
             h.Threads += (int)L(o, "NumberOfLogicalProcessors");
-            h.Rows.Add(new("İşlemci", h.CpuName));
-            h.Rows.Add(new("Çekirdek / İş parçacığı", $"{L(o, "NumberOfCores")} / {L(o, "NumberOfLogicalProcessors")}  ·  {L(o, "MaxClockSpeed") / 1000.0:0.0#} GHz"));
+            h.Rows.Add(new(Tr("İşlemci"), h.CpuName));
+            h.Rows.Add(new(Tr("Çekirdek / İş parçacığı"), $"{L(o, "NumberOfCores")} / {L(o, "NumberOfLogicalProcessors")}  ·  {L(o, "MaxClockSpeed") / 1000.0:0.0#} GHz"));
         }
 
         var sticks = Wmi("SELECT Capacity, ConfiguredClockSpeed, Speed, Manufacturer, SMBIOSMemoryType FROM Win32_PhysicalMemory").ToList();
@@ -153,22 +153,22 @@ public static class SystemInfo
         {
             long speed = sticks.Max(s => Math.Max(L(s, "ConfiguredClockSpeed"), L(s, "Speed")));
             string type = L(sticks[0], "SMBIOSMemoryType") switch { 26 => "DDR4", 34 => "DDR5", 24 => "DDR3", 30 => "LPDDR4", 35 => "LPDDR5", _ => "" };
-            h.Rows.Add(new("Bellek (RAM)", $"{Fmt.Bytes(sticks.Sum(s => L(s, "Capacity")))} {type} · {speed} MT/s · {sticks.Count} modül"));
+            h.Rows.Add(new(Tr("Bellek (RAM)"), Trf("{0} {1} · {2} MT/s · {3} modül", Fmt.Bytes(sticks.Sum(s => L(s, "Capacity"))), type, speed, sticks.Count)));
         }
-        else h.Rows.Add(new("Bellek (RAM)", Fmt.Bytes(h.TotalRam)));
+        else h.Rows.Add(new(Tr("Bellek (RAM)"), Fmt.Bytes(h.TotalRam)));
 
         foreach (var o in Wmi("SELECT Name, DriverVersion, CurrentHorizontalResolution, CurrentVerticalResolution, CurrentRefreshRate FROM Win32_VideoController"))
         {
             var res = L(o, "CurrentHorizontalResolution") > 0
                 ? $" · {L(o, "CurrentHorizontalResolution")}×{L(o, "CurrentVerticalResolution")} @ {L(o, "CurrentRefreshRate")} Hz" : "";
-            h.Rows.Add(new("Ekran kartı", S(o, "Name") + res));
+            h.Rows.Add(new(Tr("Ekran kartı"), S(o, "Name") + res));
         }
 
         foreach (var o in Wmi("SELECT Name, NetConnectionID, Speed FROM Win32_NetworkAdapter WHERE NetEnabled = TRUE AND PhysicalAdapter = TRUE"))
         {
             long sp = L(o, "Speed");
             var spd = sp > 0 ? (sp >= 1_000_000_000 ? $" · {sp / 1e9:0.#} Gbps" : $" · {sp / 1e6:0} Mbps") : "";
-            h.Rows.Add(new("Ağ bağdaştırıcısı", $"{S(o, "NetConnectionID")}: {S(o, "Name")}{spd}"));
+            h.Rows.Add(new(Tr("Ağ bağdaştırıcısı"), $"{S(o, "NetConnectionID")}: {S(o, "Name")}{spd}"));
         }
 
         // Fiziksel diskler + sağlık durumu
@@ -182,10 +182,10 @@ public static class SystemInfo
             };
             (d.Health, d.HealthColor) = L(o, "HealthStatus") switch
             {
-                0 => ("Sağlıklı", "#3DD68C"),
-                1 => ("Uyarı", "#F5B83D"),
-                2 => ("Sağlıksız", "#FF5D6C"),
-                _ => ("Bilinmiyor", "#9AA0AE")
+                0 => (Tr("Sağlıklı"), "#3DD68C"),
+                1 => (Tr("Uyarı"), "#F5B83D"),
+                2 => (Tr("Sağlıksız"), "#FF5D6C"),
+                _ => (Tr("Bilinmiyor"), "#9AA0AE")
             };
             try
             {
@@ -193,13 +193,13 @@ public static class SystemInfo
                 {
                     var parts = new List<string>();
                     if (L(rc, "Temperature") > 0) parts.Add($"{L(rc, "Temperature")} °C");
-                    if (rc["Wear"] != null) parts.Add($"Aşınma %{L(rc, "Wear")}");
-                    if (L(rc, "PowerOnHours") > 0) parts.Add($"{L(rc, "PowerOnHours"):N0} saat çalışma");
+                    if (rc["Wear"] != null) parts.Add(Trf("Aşınma %{0}", L(rc, "Wear")));
+                    if (L(rc, "PowerOnHours") > 0) parts.Add(Trf("{0:N0} saat çalışma", L(rc, "PowerOnHours")));
                     d.Details = string.Join(" · ", parts);
                 }
             }
             catch { }
-            if (d.Details == "" && !Sys.IsAdmin) d.Details = "Sıcaklık/aşınma için yönetici modu gerekir";
+            if (d.Details == "" && !Sys.IsAdmin) d.Details = Tr("Sıcaklık/aşınma için yönetici modu gerekir");
             h.Disks.Add(d);
         }
 
@@ -211,7 +211,7 @@ public static class SystemInfo
             if (design > 0 && full > 0)
             {
                 h.BatteryHealthPercent = (int)Math.Min(100, full * 100 / design);
-                h.Rows.Add(new("Pil sağlığı", $"%{h.BatteryHealthPercent} (orijinal kapasitenin)"));
+                h.Rows.Add(new(Tr("Pil sağlığı"), Trf("%{0} (orijinal kapasitenin)", h.BatteryHealthPercent)));
             }
         }
         catch { }
@@ -248,11 +248,11 @@ public static class History
     {
         var list = Load();
         var past = list.Where(e => e.Date < DateTime.Today && e.Used.ContainsKey(drive)).OrderBy(e => e.Date).ToList();
-        if (past.Count == 0) return "Değişim takibi bugün başladı";
+        if (past.Count == 0) return Tr("Değişim takibi bugün başladı");
         var reference = past.LastOrDefault(e => e.Date <= DateTime.Today.AddDays(-7)) ?? past.First();
         long diff = usedNow - reference.Used[drive];
         int days = (int)(DateTime.Today - reference.Date).TotalDays;
         string sign = diff >= 0 ? "+" : "−";
-        return $"Son {days} günde {sign}{Fmt.Bytes(Math.Abs(diff))}";
+        return Trf("Son {0} günde {1}{2}", days, sign, Fmt.Bytes(Math.Abs(diff)));
     }
 }

@@ -23,7 +23,7 @@ public class InstalledProgram : Observable
     private DateTime? _lastUsed;
     public DateTime? LastUsed { get => _lastUsed; set { Set(ref _lastUsed, value); Raise(nameof(LastUsedText)); Raise(nameof(LastUsedSort)); Raise(nameof(UsageColor)); } }
     public DateTime LastUsedSort => LastUsed ?? DateTime.MinValue;
-    public string LastUsedText => LastUsed is null ? "Bilinmiyor" : Fmt.Ago(LastUsed);
+    public string LastUsedText => LastUsed is null ? Tr("Bilinmiyor") : Fmt.Ago(LastUsed);
     public string UsageSource { get; set; } = "";
     public string UsageColor => LastUsed is null ? "#9AA0AE"
         : (DateTime.Now - LastUsed.Value).TotalDays > 180 ? "#FF8A4C"
@@ -118,13 +118,13 @@ public static class ProgramsService
         DateTime? best = null; string src = "";
         foreach (var exe in list)
         {
-            if (UserAssist.Value.TryGetValue(exe, out var t) && (best == null || t > best)) { best = t; src = "Windows kullanım kaydı"; }
+            if (UserAssist.Value.TryGetValue(exe, out var t) && (best == null || t > best)) { best = t; src = Tr("Windows kullanım kaydı"); }
             var pf = Path.GetFileName(exe).ToUpperInvariant();
             if (Prefetch.Value.TryGetValue(pf, out var t2) && (best == null || t2 > best)) { best = t2; src = "Windows Prefetch"; }
         }
         // Kısayol adıyla eşleşme (UserAssist .lnk kayıtları)
         if (shortcutName != null && UserAssist.Value.TryGetValue("lnk:" + shortcutName, out var t3) && (best == null || t3 > best))
-        { best = t3; src = "Başlat menüsü"; }
+        { best = t3; src = Tr("Başlat menüsü"); }
 
         // Son çare: dosya erişim zamanı. Antivirüs taramaları bu tarihi yeniler, bu yüzden
         // yalnızca eski tarihlere güveniyoruz (uzun süredir dokunulmadığının kanıtı).
@@ -140,7 +140,7 @@ public static class ProgramsService
                 catch { }
             }
             if (best != null && best > DateTime.Now.AddDays(-14)) best = null;
-            else if (best != null) src = "Dosya erişim zamanı (tahmini)";
+            else if (best != null) src = Tr("Dosya erişim zamanı (tahmini)");
         }
         return (best, src);
     }

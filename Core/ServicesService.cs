@@ -17,7 +17,7 @@ public class ServiceItem : Observable
     public string State { get => _state; set { Set(ref _state, value); Raise(nameof(StateText)); Raise(nameof(StateColor)); } }
     /// <summary>auto, delayed-auto, demand, disabled</summary>
     public string Mode { get => _mode; set { Set(ref _mode, value); Raise(nameof(ModeText)); } }
-    public string StateText => State switch { "Running" => "Çalışıyor", "Stopped" => "Durdu", "Paused" => "Duraklatıldı", "Start Pending" => "Başlıyor", "Stop Pending" => "Duruyor", var s => s };
+    public string StateText => State switch { "Running" => Tr("Çalışıyor"), "Stopped" => Tr("Durdu"), "Paused" => Tr("Duraklatıldı"), "Start Pending" => Tr("Başlıyor"), "Stop Pending" => Tr("Duruyor"), var s => s };
     public string StateColor => State == "Running" ? "#3DD68C" : "#9AA0AE";
     public string ModeText => ServicesService.ModeName(Mode);
 }
@@ -29,12 +29,12 @@ public static class ServicesService
 
     public static string ModeName(string mode) => mode switch
     {
-        "auto" => "Otomatik",
-        "delayed-auto" => "Otomatik (gecikmeli)",
-        "demand" => "El ile",
-        "disabled" => "Devre dışı",
-        "boot" or "system" => "Sürücü (sistem)",
-        _ => "Bilinmiyor"
+        "auto" => Tr("Otomatik"),
+        "delayed-auto" => Tr("Otomatik (gecikmeli)"),
+        "demand" => Tr("El ile"),
+        "disabled" => Tr("Devre dışı"),
+        "boot" or "system" => Tr("Sürücü (sistem)"),
+        _ => Tr("Bilinmiyor")
     };
 
     private static readonly ConcurrentDictionary<string, string> _company = new(StringComparer.OrdinalIgnoreCase);
@@ -89,17 +89,17 @@ public static class ServicesService
         var r = Shell.Run("sc.exe", args, null, 30_000);
         if (r.ExitCode == 0) return null;
         var msg = r.Output.Split('\n').Select(l => l.Trim()).LastOrDefault(l => l.Length > 0 && !l.StartsWith("[SC]")) ?? r.Output.Trim();
-        if (r.ExitCode == 5) msg = "Erişim engellendi — yönetici olarak başlatman gerekiyor.";
+        if (r.ExitCode == 5) msg = Tr("Erişim engellendi — yönetici olarak başlatman gerekiyor.");
         return msg;
     }
 
     /// <summary>Başlangıç türünü değiştirir. Hata varsa açıklamasını döndürür.</summary>
     public static string? SetStartMode(string name, string mode, string? previous = null, bool log = false)
     {
-        if (log) SecurityService.AutoRestorePoint($"{name} hizmeti değiştirilmeden önce");
+        if (log) SecurityService.AutoRestorePoint(Trf("{0} hizmeti değiştirilmeden önce", name));
         var err = Sc($"config \"{name}\" start= {mode}");
         if (err == null && log && previous != null)
-            ActionLog.Add(ActionKind.ServiceStartMode, $"“{name}” hizmeti: {ModeName(previous)} → {ModeName(mode)}", "", new[] { name, previous });
+            ActionLog.Add(ActionKind.ServiceStartMode, Trf("“{0}” hizmeti: {1} → {2}", name, ModeName(previous), ModeName(mode)), "", new[] { name, previous });
         return err;
     }
 
@@ -108,7 +108,7 @@ public static class ServicesService
     public static string? Stop(string name, string display)
     {
         var err = Sc($"stop \"{name}\"");
-        if (err == null) ActionLog.Add(ActionKind.ServiceState, $"“{display}” hizmeti durduruldu", name);
+        if (err == null) ActionLog.Add(ActionKind.ServiceState, Trf("“{0}” hizmeti durduruldu", display), name);
         return err;
     }
 

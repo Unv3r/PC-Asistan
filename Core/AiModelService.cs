@@ -102,7 +102,7 @@ public static class AiModelService
                     : "";
                 yield return new AiModel
                 {
-                    Name = string.Join("/", parts.Skip(1)) + (parts[0] == "datasets" ? " (veri seti)" : ""),
+                    Name = string.Join("/", parts.Skip(1)) + (parts[0] == "datasets" ? Tr(" (veri seti)") : ""),
                     Source = app == "" ? "Hugging Face" : $"Hugging Face · {app}",
                     Location = m,
                     Size = Shell.FolderSize(m, ct),
@@ -158,7 +158,7 @@ public static class AiModelService
             if (knownRoots.Any(r => f.Path.StartsWith(r, StringComparison.OrdinalIgnoreCase))) continue;
             yield return new AiModel
             {
-                Name = f.Name, Source = "Model dosyası", Location = f.Path,
+                Name = f.Name, Source = Tr("Model dosyası"), Location = f.Path,
                 Size = f.Size, Downloaded = f.Created, Targets = new() { f.Path }
             };
         }
@@ -202,7 +202,7 @@ public static class AiModelService
             if (File.Exists(t)) { try { File.Delete(t); } catch { fail++; } }
             else fail += Shell.DeleteFolder(t);
         }
-        return fail == 0 ? null : "Bazı dosyalar kullanımda olduğu için silinemedi (modeli kullanan program açık olabilir).";
+        return fail == 0 ? null : Tr("Bazı dosyalar kullanımda olduğu için silinemedi (modeli kullanan program açık olabilir).");
     }
 
     /// <summary>Ollama yüklü değilse: manifesti ve başka model tarafından kullanılmayan katmanları sil.</summary>

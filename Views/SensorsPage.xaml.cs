@@ -51,15 +51,15 @@ public partial class SensorsPage : UserControl
 
     private void Apply(SensorSample s, DateTime now)
     {
-        CpuLoad.Text = $"%{s.CpuLoad:0}";
-        CpuClock.Text = s.CpuMhz > 0 ? $"Ortalama saat hızı: {s.CpuMhz / 1000:0.00} GHz" : "";
+        CpuLoad.Text = Trf("%{0:0}", s.CpuLoad);
+        CpuClock.Text = s.CpuMhz > 0 ? Trf("Ortalama saat hızı: {0:0.00} GHz", s.CpuMhz / 1000) : "";
 
         if (s.LenovoCpu is int lc)
         {
-            CpuTempTitle.Text = "İŞLEMCİ SICAKLIĞI";
+            CpuTempTitle.Text = Tr("İŞLEMCİ SICAKLIĞI");
             CpuTemp.Text = $"{lc} °C";
             CpuTemp.Foreground = TempBrush(lc);
-            CpuTempNote.Text = "Lenovo sensörü" + (s.Fan1 is int f1 ? $" · Fanlar {f1} / {s.Fan2 ?? 0} dev/dk" : "");
+            CpuTempNote.Text = Tr("Lenovo sensörü") + (s.Fan1 is int f1 ? $" · Fanlar {f1} / {s.Fan2 ?? 0} dev/dk" : "");
             Push(_temp, now, lc);
         }
         else if (s.CpuTemp is double ct)
@@ -71,7 +71,7 @@ public partial class SensorsPage : UserControl
         else
         {
             CpuTemp.Text = "–";
-            CpuTempNote.Text = "Bu bilgisayar ACPI sıcaklık sensörü bildirmiyor.";
+            CpuTempNote.Text = Tr("Bu bilgisayar ACPI sıcaklık sensörü bildirmiyor.");
         }
 
         var g = s.Gpus.FirstOrDefault();
@@ -81,7 +81,7 @@ public partial class SensorsPage : UserControl
             if (g.Temp is double gt2) { GpuTemp.Foreground = TempBrush(gt2); Push(_gpuTemp, now, gt2); }
             Push(_gpuLoad, now, g.Load ?? 0);
             var parts = new List<string> { g.Name.Replace("NVIDIA ", "") };
-            if (g.Load is double gl) parts.Add($"Yük %{gl:0}");
+            if (g.Load is double gl) parts.Add(Trf("Yük %{0:0}", gl));
             if (g.VramUsed is long vu && g.VramTotal is long vt) parts.Add($"Bellek {Fmt.Bytes(vu)} / {Fmt.Bytes(vt)}");
             if (g.Power is double pw) parts.Add($"{pw:0.#} W");
             if (g.Clock is double clk) parts.Add($"{clk:0} MHz");
@@ -90,12 +90,12 @@ public partial class SensorsPage : UserControl
         else
         {
             GpuTemp.Text = "–";
-            GpuNote.Text = "NVIDIA ekran kartı bulunamadı ya da şu an uykuda.";
+            GpuNote.Text = Tr("NVIDIA ekran kartı bulunamadı ya da şu an uykuda.");
         }
 
-        Ram.Text = $"%{s.RamPercent:0}";
+        Ram.Text = Trf("%{0:0}", s.RamPercent);
         var (total, avail) = SystemInfo.Memory();
-        RamNote.Text = $"{Fmt.Bytes(total - avail)} kullanımda / {Fmt.Bytes(total)}";
+        RamNote.Text = Trf("{0} kullanımda / {1}", Fmt.Bytes(total - avail), Fmt.Bytes(total));
 
         Push(_load, now, s.CpuLoad);
 
@@ -117,10 +117,10 @@ public partial class SensorsPage : UserControl
         for (int i = 0; i < s.Cores.Count; i++) { _cores[i].Load = s.Cores[i].load; _cores[i].Mhz = s.Cores[i].mhz; }
 
         DiskTemps.Text = s.Disks.Count == 0
-            ? "Disk bilgisi okunamadı."
+            ? Tr("Disk bilgisi okunamadı.")
             : string.Join("\n", s.Disks.Select(d =>
-                $"{d.Name}:  " + (d.Temp is double t ? $"{t:0} °C" : Sys.IsAdmin ? "sıcaklık bildirilmiyor" : "sıcaklık için yönetici olarak başlat")
-                + (d.Wear is double w ? $"   ·   Yıpranma: %{w:0}" : "")));
+                $"{d.Name}:  " + (d.Temp is double t ? $"{t:0} °C" : Sys.IsAdmin ? Tr("sıcaklık bildirilmiyor") : Tr("sıcaklık için yönetici olarak başlat"))
+                + (d.Wear is double w ? Trf("   ·   Yıpranma: %{0:0}", w) : "")));
     }
 
     private static void Push(List<(DateTime, double)> list, DateTime t, double v)

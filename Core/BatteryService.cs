@@ -47,7 +47,7 @@ public static class BatteryService
         r.HasBattery = true;
         r.Name = V(bat, "Id");
         r.Manufacturer = V(bat, "Manufacturer");
-        r.Chemistry = V(bat, "Chemistry") switch { "Li-I" => "Lityum iyon", "LiP" => "Lityum polimer", var c => c };
+        r.Chemistry = V(bat, "Chemistry") switch { "Li-I" => Tr("Lityum iyon"), "LiP" => Tr("Lityum polimer"), var c => c };
         long.TryParse(V(bat, "DesignCapacity"), out var design); r.Design = design;
         long.TryParse(V(bat, "FullChargeCapacity"), out var full); r.Full = full;
         int.TryParse(V(bat, "CycleCount"), out var cyc); r.Cycles = cyc;

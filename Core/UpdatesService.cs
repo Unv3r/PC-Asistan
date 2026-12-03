@@ -22,7 +22,7 @@ public static class UpdatesService
     {
         error = null;
         var exe = Winget;
-        if (exe == null) { error = "Windows Paket Yöneticisi (winget) bulunamadı. Microsoft Store'dan “Uygulama Yükleyicisi”ni güncelleyerek kurabilirsin."; return new(); }
+        if (exe == null) { error = Tr("Windows Paket Yöneticisi (winget) bulunamadı. Microsoft Store'dan “Uygulama Yükleyicisi”ni güncelleyerek kurabilirsin."); return new(); }
         var r = Shell.Run(exe, "upgrade --include-unknown --accept-source-agreements --disable-interactivity", Encoding.UTF8, 180_000);
         return Parse(r.Output);
     }
@@ -79,13 +79,13 @@ public static class UpdatesService
         var exe = Winget ?? "winget";
         var cmds = items.Select(i => $"\"{exe}\" upgrade --id {i.Id} --exact").ToList();
         if (cmds.Count == 0) return;
-        var title = "title PC Asistan - Guncellemeler";
-        Shell.OpenConsole($"\"{title} & {string.Join(" & ", cmds)} & echo. & echo Bitti. Pencereyi kapatabilirsin.\"");
+        var title = Tr("title PC Asistan - Guncellemeler");
+        Shell.OpenConsole(Trf("\"{0} & {1} & echo. & echo Bitti. Pencereyi kapatabilirsin.\"", title, string.Join(" & ", cmds)));
     }
 
     public static void UpgradeAllInConsole()
     {
         var exe = Winget ?? "winget";
-        Shell.OpenConsole($"\"title PC Asistan - Tum guncellemeler & \"{exe}\" upgrade --all --include-unknown & echo. & echo Bitti. Pencereyi kapatabilirsin.\"");
+        Shell.OpenConsole(Trf("\"title PC Asistan - Tum guncellemeler & \"{0}\" upgrade --all --include-unknown & echo. & echo Bitti. Pencereyi kapatabilirsin.\"", exe));
     }
 }

@@ -25,9 +25,9 @@ public partial class ScanBar : UserControl
         if (SharedTargets.Count == 0)
         {
             foreach (var v in SystemInfo.Volumes())
-                SharedTargets.Add(new(v.Name, $"{v.Title}  —  {Fmt.Bytes(v.Used)} dolu"));
+                SharedTargets.Add(new(v.Name, Trf("{0}  —  {1} dolu", v.Title, Fmt.Bytes(v.Used))));
             var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-            SharedTargets.Add(new(home, $"Kullanıcı klasörüm ({home})"));
+            SharedTargets.Add(new(home, Trf("Kullanıcı klasörüm ({0})", home)));
         }
         Target.ItemsSource = SharedTargets;
         Target.SelectedIndex = 0;
@@ -42,7 +42,7 @@ public partial class ScanBar : UserControl
         Dispatcher.Invoke(() =>
         {
             bool running = _cts != null;
-            ScanBtn.Content = running ? "Durdur" : "Taramayı başlat";
+            ScanBtn.Content = running ? Tr("Durdur") : Tr("Taramayı başlat");
             Busy.Visibility = running ? Visibility.Visible : Visibility.Collapsed;
             Target.IsEnabled = !running;
             if (running) _timer.Start();
@@ -51,8 +51,8 @@ public partial class ScanBar : UserControl
                 _timer.Stop();
                 var r = ScanStore.Last;
                 if (r != null)
-                    Status.Text = $"Son tarama: {r.Root} · {Fmt.Bytes(r.TotalSize)} · {r.FileCount:N0} dosya · {r.Duration.TotalSeconds:0.0} sn"
-                                  + (r.Inaccessible > 0 ? $" · {r.Inaccessible:N0} klasöre erişilemedi" : "");
+                    Status.Text = Trf("Son tarama: {0} · {1} · {2:N0} dosya · {3:0.0} sn", r.Root, Fmt.Bytes(r.TotalSize), r.FileCount, r.Duration.TotalSeconds)
+                                  + (r.Inaccessible > 0 ? Trf(" · {0:N0} klasöre erişilemedi", r.Inaccessible) : "");
             }
         });
     }
@@ -60,12 +60,12 @@ public partial class ScanBar : UserControl
     private void UpdateProgress()
     {
         if (_active == null) return;
-        Status.Text = $"{_active.FilesSeen:N0} dosya · {Fmt.Bytes(_active.BytesSeen)} · {_active.Current}";
+        Status.Text = Trf("{0:N0} dosya · {1} · {2}", _active.FilesSeen, Fmt.Bytes(_active.BytesSeen), _active.Current);
     }
 
     private void Pick_Click(object sender, RoutedEventArgs e)
     {
-        var dlg = new OpenFolderDialog { Title = "Taranacak klasörü seç" };
+        var dlg = new OpenFolderDialog { Title = Tr("Taranacak klasörü seç") };
         if (dlg.ShowDialog() != true) return;
         var t = new ScanTarget(dlg.FolderName, dlg.FolderName);
         SharedTargets.Insert(0, t);
@@ -91,7 +91,7 @@ public partial class ScanBar : UserControl
         catch (OperationCanceledException)
         {
             _cts = null; _active = null;
-            Status.Text = "Tarama durduruldu.";
+            Status.Text = Tr("Tarama durduruldu.");
         }
         finally
         {

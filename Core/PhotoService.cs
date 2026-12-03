@@ -21,7 +21,7 @@ public class Photo : Observable
     public string DateText => Date.ToString("dd.MM.yyyy");
     private bool _selected; public bool Selected { get => _selected; set => Set(ref _selected, value); }
     private bool _best; public bool IsBest { get => _best; set { Set(ref _best, value); Raise(nameof(BestText)); } }
-    public string BestText => _best ? "En iyi kopya" : "";
+    public string BestText => _best ? Tr("En iyi kopya") : "";
     private ImageSource? _thumb; public ImageSource? Thumb { get => _thumb; set => Set(ref _thumb, value); }
 }
 
@@ -30,7 +30,7 @@ public class PhotoGroup
     public string Title { get; init; } = "";
     public List<Photo> Photos { get; init; } = new();
     public long Wasted => Photos.Where(p => !p.IsBest).Sum(p => p.Size);
-    public string Summary => $"{Photos.Count} benzer fotoğraf · {Fmt.Bytes(Wasted)} kazanılabilir";
+    public string Summary => Trf("{0} benzer fotoğraf · {1} kazanılabilir", Photos.Count, Fmt.Bytes(Wasted));
 }
 
 /// <summary>
@@ -173,7 +173,7 @@ public static class PhotoService
         {
             var best = g.OrderByDescending(p => (long)p.Width * p.Height).ThenByDescending(p => p.Size).ThenBy(p => p.Date).First();
             foreach (var p in g) { p.IsBest = p == best; p.Selected = p != best; }
-            result.Add(new PhotoGroup { Title = $"Grup {++gi}", Photos = g.OrderByDescending(p => p.IsBest).ThenByDescending(p => (long)p.Width * p.Height).ToList() });
+            result.Add(new PhotoGroup { Title = Trf("Grup {0}", ++gi), Photos = g.OrderByDescending(p => p.IsBest).ThenByDescending(p => (long)p.Width * p.Height).ToList() });
         }
         return result;
     }

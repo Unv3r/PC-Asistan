@@ -13,7 +13,7 @@ public partial class OldFilesPage : UserControl
     public OldFilesPage()
     {
         InitializeComponent();
-        CatBox.ItemsSource = new[] { "Tümü" }.Concat(FileCategories.Order).ToList();
+        CatBox.ItemsSource = new[] { Tr("Tümü") }.Concat(FileCategories.Order).ToList();
         CatBox.SelectedIndex = 0;
         _ready = true;
         Loaded += (_, _) => { ScanStore.Changed += OnScan; Apply(); };
@@ -35,14 +35,14 @@ public partial class OldFilesPage : UserControl
 
         var list = r.BigFiles
             .Where(f => f.Size >= min && f.LastUsed < cutoff)
-            .Where(f => cat == "Tümü" || f.Category == cat)
+            .Where(f => cat == Tr("Tümü") || f.Category == cat)
             .Where(f => !excl || !PathFilters.IsSystem(f.Path))
             .OrderByDescending(f => f.Size)
             .ToList();
         Grid.ItemsSource = list;
         Summary.Text = list.Count == 0
-            ? "Bu ölçütlere uyan dosya bulunamadı."
-            : $"{list.Count:N0} dosya · toplam {Fmt.Bytes(list.Sum(f => f.Size))} uzun süredir kullanılmıyor";
+            ? Tr("Bu ölçütlere uyan dosya bulunamadı.")
+            : Trf("{0:N0} dosya · toplam {1} uzun süredir kullanılmıyor", list.Count, Fmt.Bytes(list.Sum(f => f.Size)));
     }
 
     private List<FileEntry> Selected() => Grid.SelectedItems.Cast<FileEntry>().ToList();
@@ -55,24 +55,24 @@ public partial class OldFilesPage : UserControl
     private void Delete_Click(object sender, RoutedEventArgs e)
     {
         var sel = Selected();
-        if (sel.Count == 0) { Sys.Info("Önce listeden dosya seç (Ctrl / Shift ile birden fazla)."); return; }
-        if (!Sys.Confirm($"{sel.Count} dosya ({Fmt.Bytes(sel.Sum(f => f.Size))}) Geri Dönüşüm Kutusu'na taşınsın mı?\n\nGeri Dönüşüm Kutusu'nu boşaltınca alan açılır.")) return;
+        if (sel.Count == 0) { Sys.Info(Tr("Önce listeden dosya seç (Ctrl / Shift ile birden fazla).")); return; }
+        if (!Sys.Confirm(Trf("{0} dosya ({1}) Geri Dönüşüm Kutusu'na taşınsın mı?\n\nGeri Dönüşüm Kutusu'nu boşaltınca alan açılır.", sel.Count, Fmt.Bytes(sel.Sum(f => f.Size))))) return;
         RecycleBin.Send(sel.Select(f => f.Path));
         var gone = sel.Where(f => !File.Exists(f.Path)).ToList();
-        ActionLog.Recycled(gone.Select(f => f.Path), gone.Sum(f => f.Size), "Kullanılmayan Dosyalar");
+        ActionLog.Recycled(gone.Select(f => f.Path), gone.Sum(f => f.Size), Tr("Kullanılmayan Dosyalar"));
         Remove(gone);
     }
 
     private async void Move_Click(object sender, RoutedEventArgs e)
     {
         var sel = Selected();
-        if (sel.Count == 0) { Sys.Info("Önce listeden dosya seç."); return; }
-        var dlg = new OpenFolderDialog { Title = "Dosyalar nereye taşınsın? (örn. harici disk)" };
+        if (sel.Count == 0) { Sys.Info(Tr("Önce listeden dosya seç.")); return; }
+        var dlg = new OpenFolderDialog { Title = Tr("Dosyalar nereye taşınsın? (örn. harici disk)") };
         if (dlg.ShowDialog() != true) return;
         var dest = dlg.FolderName;
-        if (!Sys.Confirm($"{sel.Count} dosya ({Fmt.Bytes(sel.Sum(f => f.Size))}) şuraya taşınacak:\n{dest}\n\nDevam edilsin mi?")) return;
+        if (!Sys.Confirm(Trf("{0} dosya ({1}) şuraya taşınacak:\n{2}\n\nDevam edilsin mi?", sel.Count, Fmt.Bytes(sel.Sum(f => f.Size)), dest))) return;
 
-        Summary.Text = "Taşınıyor…";
+        Summary.Text = Tr("Taşınıyor…");
         var pairs = new List<string>();
         var moved = await Task.Run(() =>
         {
@@ -94,9 +94,9 @@ public partial class OldFilesPage : UserControl
             return ok;
         });
         if (moved.Count > 0)
-            ActionLog.Add(ActionKind.Moved, $"{moved.Count} dosya taşındı ({Fmt.Bytes(moved.Sum(f => f.Size))})", "Hedef: " + dest, pairs);
+            ActionLog.Add(ActionKind.Moved, Trf("{0} dosya taşındı ({1})", moved.Count, Fmt.Bytes(moved.Sum(f => f.Size))), Tr("Hedef: ") + dest, pairs);
         Remove(moved);
-        Sys.Info($"{moved.Count} / {sel.Count} dosya taşındı.");
+        Sys.Info(Trf("{0} / {1} dosya taşındı.", moved.Count, sel.Count));
     }
 
     private void Remove(IEnumerable<FileEntry> gone)

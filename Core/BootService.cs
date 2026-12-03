@@ -14,10 +14,10 @@ public class BootRecord
     /// <summary>Çekirdeğin başlamasından oturum açılmasına kadar (parola yazma süresi dahil).</summary>
     public double? ToLogonSec { get; set; }
     public string TimeText => Time.ToString("dd.MM.yyyy HH:mm");
-    public string BootText => BootSec is double b ? $"{b:0.0} sn" : "–";
-    public string MainText => MainPathSec is double m ? $"{m:0.0} sn" : "–";
-    public string PostText => PostBootSec is double p ? $"{p:0.0} sn" : "–";
-    public string LogonText => ToLogonSec is double l ? $"{l:0} sn" : "–";
+    public string BootText => BootSec is double b ? Trf("{0:0.0} sn", b) : "–";
+    public string MainText => MainPathSec is double m ? Trf("{0:0.0} sn", m) : "–";
+    public string PostText => PostBootSec is double p ? Trf("{0:0.0} sn", p) : "–";
+    public string LogonText => ToLogonSec is double l ? Trf("{0:0} sn", l) : "–";
 }
 
 public class SlowItem
@@ -27,8 +27,8 @@ public class SlowItem
     public double TotalDelaySec { get; set; }
     public int Count { get; set; }
     public DateTime Last { get; set; }
-    public string DelayText => $"{TotalDelaySec / Math.Max(1, Count):0.0} sn";
-    public string CountText => $"{Count} kez";
+    public string DelayText => Trf("{0:0.0} sn", TotalDelaySec / Math.Max(1, Count));
+    public string CountText => Trf("{0} kez", Count);
     public string LastText => Fmt.Ago(Last);
 }
 
@@ -92,7 +92,7 @@ public static class BootService
                     list.Add(new BootRecord
                     {
                         Time = e.TimeCreated ?? DateTime.MinValue,
-                        Type = "Tam açılış",
+                        Type = Tr("Tam açılış"),
                         BootSec = Ms(d, "BootTime"),
                         MainPathSec = Ms(d, "MainPathBootTime"),
                         PostBootSec = Ms(d, "BootPostBootTime")
@@ -131,7 +131,7 @@ public static class BootService
                 {
                     if (e.TimeCreated is not DateTime t) continue;
                     var bt = types.Where(kv => Math.Abs((kv.Key - t).TotalMinutes) < 3).Select(kv => kv.Value).FirstOrDefault() ?? "";
-                    starts.Add((t, bt switch { "1" or "0x1" => "Hızlı başlatma", "2" or "0x2" => "Hazırda bekletmeden", _ => "Tam açılış" }));
+                    starts.Add((t, bt switch { "1" or "0x1" => Tr("Hızlı başlatma"), "2" or "0x2" => Tr("Hazırda bekletmeden"), _ => Tr("Tam açılış") }));
                 }
         }
         catch { }
@@ -165,9 +165,9 @@ public static class BootService
                     var d = Data(e);
                     string kind = e.Id switch
                     {
-                        101 => "Program", 102 => "Sürücü", 103 => "Hizmet", 104 => "Önbellek", 105 => "Ön plan iyileştirmesi",
-                        106 => "Arka plan iyileştirmesi", 107 => "Uygulama", 108 => "Ağ / grup ilkesi", 109 => "Aygıt", 110 => "Oturum açma",
-                        _ => "Diğer"
+                        101 => "Program", 102 => Tr("Sürücü"), 103 => Tr("Hizmet"), 104 => Tr("Önbellek"), 105 => Tr("Ön plan iyileştirmesi"),
+                        106 => Tr("Arka plan iyileştirmesi"), 107 => Tr("Uygulama"), 108 => Tr("Ağ / grup ilkesi"), 109 => Tr("Aygıt"), 110 => Tr("Oturum açma"),
+                        _ => Tr("Diğer")
                     };
                     var name = d.GetValueOrDefault("FriendlyName") is { Length: > 0 } fn ? fn : d.GetValueOrDefault("Name") ?? "";
                     if (name == "") continue;

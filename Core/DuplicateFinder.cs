@@ -62,7 +62,7 @@ public class DuplicateFinder
                 var dupes = hashed.Values.Where(l => l.Count > 1).ToList();
                 if (dupes.Count > 0) lock (candidates) candidates.AddRange(dupes);
                 int d = Interlocked.Increment(ref done);
-                if (d % 25 == 0) Status = $"Ön eleme: {d:N0} / {bySize.Count:N0} boyut grubu…";
+                if (d % 25 == 0) Status = Trf("Ön eleme: {0:N0} / {1:N0} boyut grubu…", d, bySize.Count);
                 return buf;
             },
             _ => { });
@@ -125,7 +125,7 @@ public class DuplicateFinder
                 if (sinceStatus >= 32L << 20)
                 {
                     sinceStatus = 0;
-                    Status = $"Karşılaştırılıyor: %{(_bytesTotal == 0 ? 100 : _bytesDone * 100 / _bytesTotal)}  ·  {f.Name}";
+                    Status = Trf("Karşılaştırılıyor: %{0}  ·  {1}", (_bytesTotal == 0 ? 100 : _bytesDone * 100 / _bytesTotal), f.Name);
                 }
             }
             return Convert.ToHexString(sha.GetHashAndReset());

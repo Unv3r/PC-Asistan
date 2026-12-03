@@ -20,8 +20,8 @@ public class FolderDelta
     public long After { get; init; }
     public long Delta => After - Before;
     public int Depth { get; init; }
-    public string BeforeText => Before == 0 ? "yok" : Fmt.Bytes(Before);
-    public string AfterText => After == 0 ? "silinmiş" : Fmt.Bytes(After);
+    public string BeforeText => Before == 0 ? Tr("yok") : Fmt.Bytes(Before);
+    public string AfterText => After == 0 ? Tr("silinmiş") : Fmt.Bytes(After);
     public string DeltaText => (Delta >= 0 ? "+" : "−") + Fmt.Bytes(Math.Abs(Delta));
     public string DeltaColor => Delta >= 0 ? "#FF8A4C" : "#3DD68C";
 }

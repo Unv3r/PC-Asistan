@@ -26,6 +26,14 @@ public partial class App : Application
         }
         catch { }
         var args = e.Args.Select(a => a.ToLowerInvariant()).ToHashSet();
+        var langArg = args.FirstOrDefault(a => a.StartsWith("--lang="));
+        if (langArg != null) Loc.Override(langArg[7..]);
+        Loc.Install();
+
+        // Dil değişikliğinden sonra yeniden başlatma: önceki kopyanın kapanmasını bekle
+        var wait = args.FirstOrDefault(a => a.StartsWith("--wait="));
+        if (wait != null && int.TryParse(wait[7..], out var oldPid))
+            try { using var old = System.Diagnostics.Process.GetProcessById(oldPid); old.WaitForExit(15000); } catch { }
 
         // Zamanlanmış görevden gelen sessiz temizlik
         if (args.Contains("--auto-clean"))
@@ -88,9 +96,9 @@ public partial class App : Application
 
     private async void QuickClean()
     {
-        Tray?.Notify("Hızlı temizlik", "Geçici dosyalar ve önbellekler temizleniyor…");
+        Tray?.Notify(Tr("Hızlı temizlik"), Tr("Geçici dosyalar ve önbellekler temizleniyor…"));
         long freed = await Task.Run(Autostart.RunSafeClean);
-        Tray?.Notify("Temizlik tamamlandı", $"{Fmt.Bytes(freed)} alan boşaltıldı.");
+        Tray?.Notify(Tr("Temizlik tamamlandı"), Trf("{0} alan boşaltıldı.", Fmt.Bytes(freed)));
     }
 
     public void ExitApp()
@@ -105,14 +113,27 @@ public partial class App : Application
         Shutdown();
     }
 
+    /// <summary>Dil değişikliği gibi durumlarda uygulamayı yeniden başlatır (yönetici modu korunur).</summary>
+    public void Restart()
+    {
+        try
+        {
+            var exe = Environment.ProcessPath!;
+            var args = $"--wait={Environment.ProcessId}" + (Sys.IsAdmin ? " --elevated" : "");
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(exe, args) { UseShellExecute = true });
+        }
+        catch { }
+        ExitApp();
+    }
+
     private async void RunAutoCleanAndExit()
     {
         long freed = 0;
         try { freed = await Task.Run(Autostart.RunSafeClean); } catch { }
         using var tray = new Tray(() => { }, () => { }, () => { });
-        tray.Notify("PC Asistan · Haftalık temizlik", $"{Fmt.Bytes(freed)} alan boşaltıldı.");
+        tray.Notify(Tr("PC Asistan · Haftalık temizlik"), Trf("{0} alan boşaltıldı.", Fmt.Bytes(freed)));
         if (AppSettings.Current.NtfyClean && NotifyService.Configured)
-            await NotifyService.SendAsync("Haftalık temizlik yapıldı", $"{Fmt.Bytes(freed)} alan boşaltıldı.", 2, "broom");
+            await NotifyService.SendAsync(Tr("Haftalık temizlik yapıldı"), Trf("{0} alan boşaltıldı.", Fmt.Bytes(freed)), 2, "broom");
         await Task.Delay(9000);
         Shutdown();
     }
@@ -130,7 +151,7 @@ public partial class App : Application
 
     private void OnUnhandled(object sender, DispatcherUnhandledExceptionEventArgs e)
     {
-        MessageBox.Show("Beklenmeyen bir hata oluştu:\n\n" + e.Exception.Message,
+        MessageBox.Show(Tr("Beklenmeyen bir hata oluştu:\n\n") + e.Exception.Message,
             "PC Asistan", MessageBoxButton.OK, MessageBoxImage.Warning);
         e.Handled = true;
     }

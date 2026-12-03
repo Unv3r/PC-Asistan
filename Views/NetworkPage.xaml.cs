@@ -44,10 +44,10 @@ public partial class NetworkPage : UserControl
             c.Visibility = _etw ? Visibility.Visible : Visibility.Collapsed;
         ResetBtn.Visibility = _etw ? Visibility.Visible : Visibility.Collapsed;
         Status.Text = _etw
-            ? "Veri miktarları bu sayfa ilk açıldığından beri ölçülür (Windows çekirdek olay izleme). Program kapanınca ölçüm durur."
+            ? Tr("Veri miktarları bu sayfa ilk açıldığından beri ölçülür (Windows çekirdek olay izleme). Program kapanınca ölçüm durur.")
             : Sys.IsAdmin
-                ? "Trafik ölçümü başlatılamadı: " + NetworkMonitor.Error + " — yalnızca bağlantılar gösteriliyor."
-                : "Şu an yalnızca hangi programın nereye bağlı olduğu görünüyor. Program başına indirme/gönderme hızını görmek için yönetici olarak başlat.";
+                ? Tr("Trafik ölçümü başlatılamadı: ") + NetworkMonitor.Error + Tr(" — yalnızca bağlantılar gösteriliyor.")
+                : Tr("Şu an yalnızca hangi programın nereye bağlı olduğu görünüyor. Program başına indirme/gönderme hızını görmek için yönetici olarak başlat.");
     }
 
     private async Task TickAsync()
@@ -99,11 +99,11 @@ public partial class NetworkPage : UserControl
             {
                 double d = _rows.Sum(r => r.Down), u = _rows.Sum(r => r.Up);
                 Summary.Text = $"↓ {Fmt.Bytes((long)d)}/sn   ↑ {Fmt.Bytes((long)u)}/sn   ·   {active} etkin program   ·   " +
-                               $"{Fmt.Duration(DateTime.Now - NetworkMonitor.Since)} içinde ↓ {Fmt.Bytes(_rows.Sum(r => r.TotalDown))}  ↑ {Fmt.Bytes(_rows.Sum(r => r.TotalUp))}";
+                               Trf("{0} içinde ↓ {1}  ↑ {2}", Fmt.Duration(DateTime.Now - NetworkMonitor.Since), Fmt.Bytes(_rows.Sum(r => r.TotalDown)), Fmt.Bytes(_rows.Sum(r => r.TotalUp)));
             }
             else
             {
-                Summary.Text = $"{active} program internete bağlı · {data.conns.Values.Sum(c => c.count)} bağlantı";
+                Summary.Text = Trf("{0} program internete bağlı · {1} bağlantı", active, data.conns.Values.Sum(c => c.count));
             }
         }
         catch { }

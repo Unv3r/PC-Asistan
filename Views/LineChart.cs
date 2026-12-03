@@ -34,7 +34,7 @@ public class LineChart : FrameworkElement
         if (Points.Count == 0)
         {
             if (!ShowAxes) return;
-            var t = new FormattedText("Veri yok", CultureInfo.CurrentCulture, FlowDirection.LeftToRight, Font, 12, Muted, dpi);
+            var t = new FormattedText(Tr("Veri yok"), CultureInfo.CurrentCulture, FlowDirection.LeftToRight, Font, 12, Muted, dpi);
             dc.DrawText(t, new Point(w / 2 - t.Width / 2, h / 2 - t.Height / 2));
             return;
         }
@@ -59,7 +59,7 @@ public class LineChart : FrameworkElement
         for (int i = 0; i <= 4 && ShowAxes; i++)
         {
             var d = new DateTime(minX + (maxX - minX) * i / 4);
-            var t = new FormattedText(d.ToString(DateFormat, new CultureInfo("tr-TR")), CultureInfo.CurrentCulture, FlowDirection.LeftToRight, Font, 11, Muted, dpi);
+            var t = new FormattedText(d.ToString(DateFormat, PCAsistan.Core.Loc.Culture), CultureInfo.CurrentCulture, FlowDirection.LeftToRight, Font, 11, Muted, dpi);
             double x = Math.Clamp(X(d) - t.Width / 2, left, w - right - t.Width);
             dc.DrawText(t, new Point(x, h - bottom + 5));
         }

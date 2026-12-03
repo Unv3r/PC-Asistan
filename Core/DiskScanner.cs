@@ -40,7 +40,7 @@ public class CatStat
     public double Percent { get; set; }
     public string Color => FileCategories.Color(Name);
     public string SizeText => Fmt.Bytes(Size);
-    public string CountText => $"{Count:N0} dosya";
+    public string CountText => Trf("{0:N0} dosya", Count);
 }
 
 public class ScanResult
@@ -188,7 +188,7 @@ public class DiskScanner
         string cat = FileCategories.Of(ext);
         if (!l.Cats.TryGetValue(cat, out var cs)) l.Cats[cat] = cs = new CatStat { Name = cat };
         cs.Size += size; cs.Count++;
-        string ek = ext == "" ? "(uzantısız)" : ext;
+        string ek = ext == "" ? Tr("(uzantısız)") : ext;
         if (!l.Exts.TryGetValue(ek, out var es)) l.Exts[ek] = es = new CatStat { Name = ek };
         es.Size += size; es.Count++;
 

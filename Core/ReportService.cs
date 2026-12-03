@@ -13,7 +13,7 @@ public class ReportOptions
 /// <summary>Bilgisayarın durumunu tek bir HTML dosyasında özetler.</summary>
 public static class ReportService
 {
-    public static string Folder => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "PC Asistan Raporları");
+    public static string Folder => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), Tr("PC Asistan Raporları"));
 
     private static string H(string? s) => WebUtility.HtmlEncode(s ?? "");
 
@@ -43,38 +43,38 @@ td.n,th.n{text-align:right;white-space:nowrap}
 @media print{body{background:#fff;color:#000}section,.tile{background:#fff;border-color:#ccc}.muted,th{color:#555}}
 </style></head><body><main>
 <h1>PC Asistan Raporu</h1>
-<div class="sub">{{{H(Environment.MachineName)}}} · {{{now:dd MMMM yyyy, HH:mm}}}</div>
+<div class="sub">{{{H(Environment.MachineName)}}} · {{{now.ToString("dd MMMM yyyy, HH:mm", Loc.Culture)}}}</div>
 """);
 
         var vols = SystemInfo.Volumes();
         var tiles = new List<(string, string, string)>();
         long free = vols.Sum(v => v.Free), total = vols.Sum(v => v.Total);
-        tiles.Add(("Boş alan", Fmt.Bytes(free), $"{vols.Count} sürücüde, toplam {Fmt.Bytes(total)}"));
+        tiles.Add((Tr("Boş alan"), Fmt.Bytes(free), Trf("{0} sürücüde, toplam {1}", vols.Count, Fmt.Bytes(total))));
 
         // ---- Sistem ----
         HardwareSnapshot? hw = null;
         if (o.System)
         {
-            progress("Sistem bilgileri okunuyor…");
+            progress(Tr("Sistem bilgileri okunuyor…"));
             hw = SystemInfo.Load();
             var (tr, av) = SystemInfo.Memory();
-            tiles.Add(("Bellek", $"%{(tr - av) * 100.0 / Math.Max(1, tr):0}", $"{Fmt.Bytes(tr - av)} / {Fmt.Bytes(tr)} kullanımda"));
+            tiles.Add((Tr("Bellek"), Trf("%{0:0}", (tr - av) * 100.0 / Math.Max(1, tr)), Trf("{0} / {1} kullanımda", Fmt.Bytes(tr - av), Fmt.Bytes(tr))));
         }
 
         BatteryReport? bat = null;
         if (o.Battery)
         {
-            progress("Pil raporu hazırlanıyor…");
+            progress(Tr("Pil raporu hazırlanıyor…"));
             try { bat = BatteryService.Load(); } catch { }
-            if (bat is { HasBattery: true }) tiles.Add(("Pil sağlığı", $"%{bat.HealthPercent:0}", $"{bat.Cycles} şarj döngüsü"));
+            if (bat is { HasBattery: true }) tiles.Add((Tr("Pil sağlığı"), Trf("%{0:0}", bat.HealthPercent), Trf("{0} şarj döngüsü", bat.Cycles)));
         }
 
         List<CleanItem>? clean = null;
         if (o.Cleanup)
         {
-            progress("Temizlenebilir alan hesaplanıyor…");
+            progress(Tr("Temizlenebilir alan hesaplanıyor…"));
             try { clean = CleanupService.Analyze(); } catch { }
-            if (clean != null) tiles.Add(("Temizlenebilir", Fmt.Bytes(clean.Where(c => c.Available).Sum(c => c.Size)), "geçici dosyalar ve önbellekler"));
+            if (clean != null) tiles.Add((Tr("Temizlenebilir"), Fmt.Bytes(clean.Where(c => c.Available).Sum(c => c.Size)), Tr("geçici dosyalar ve önbellekler")));
         }
 
         sb.Append("<div class=\"tiles\">");
@@ -88,7 +88,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
             sb.Append("</table>");
             if (hw.Disks.Count > 0)
             {
-                sb.Append("<h2 style=\"margin-top:18px\">Fiziksel diskler</h2><table><tr><th>Disk</th><th>Tür</th><th>Boyut</th><th>Sağlık</th></tr>");
+                sb.Append(Tr("<h2 style=\"margin-top:18px\">Fiziksel diskler</h2><table><tr><th>Disk</th><th>Tür</th><th>Boyut</th><th>Sağlık</th></tr>"));
                 foreach (var d in hw.Disks) sb.Append($"<tr><td>{H(d.Name)}</td><td>{H(d.Type)}</td><td>{H(d.Size)}</td><td style=\"color:{d.HealthColor}\">{H(d.Health)}</td></tr>");
                 sb.Append("</table>");
             }
@@ -96,7 +96,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
         }
 
         // ---- Sürücüler ----
-        sb.Append("<section><h2>Sürücüler</h2><table><tr><th>Sürücü</th><th>Doluluk</th><th class=\"n\">Kullanılan</th><th class=\"n\">Boş</th><th class=\"n\">Toplam</th></tr>");
+        sb.Append(Tr("<section><h2>Sürücüler</h2><table><tr><th>Sürücü</th><th>Doluluk</th><th class=\"n\">Kullanılan</th><th class=\"n\">Boş</th><th class=\"n\">Toplam</th></tr>"));
         foreach (var v in vols)
             sb.Append($"<tr><td>{H(v.Title)}</td><td><div class=\"bar\"><i style=\"width:{v.Percent:0}%;background:{v.BarColor}\"></i></div> <span class=\"muted\">%{v.Percent:0}</span></td>" +
                       $"<td class=\"n\">{Fmt.Bytes(v.Used)}</td><td class=\"n\">{Fmt.Bytes(v.Free)}</td><td class=\"n\">{Fmt.Bytes(v.Total)}</td></tr>");
@@ -105,15 +105,15 @@ td.n,th.n{text-align:right;white-space:nowrap}
         // ---- Depolama analizi ----
         if (o.Storage && ScanStore.Last is { } scan)
         {
-            sb.Append($"<section><h2>Depolama analizi · {H(scan.Root)}</h2><p class=\"muted\">{scan.ScannedAt:dd.MM.yyyy HH:mm} taraması · {Fmt.Bytes(scan.TotalSize)} · {scan.FileCount:N0} dosya</p>");
-            sb.Append("<table><tr><th>Dosya türü</th><th class=\"n\">Boyut</th><th>Oran</th><th class=\"n\">Dosya</th></tr>");
+            sb.Append(Trf("<section><h2>Depolama analizi · {0}</h2><p class=\"muted\">{1:dd.MM.yyyy HH:mm} taraması · {2} · {3:N0} dosya</p>", H(scan.Root), scan.ScannedAt, Fmt.Bytes(scan.TotalSize), scan.FileCount));
+            sb.Append(Tr("<table><tr><th>Dosya türü</th><th class=\"n\">Boyut</th><th>Oran</th><th class=\"n\">Dosya</th></tr>"));
             foreach (var c in scan.Categories)
                 sb.Append($"<tr><td><span class=\"dot\" style=\"background:{c.Color}\"></span>{H(c.Name)}</td><td class=\"n\">{c.SizeText}</td>" +
                           $"<td><div class=\"bar\"><i style=\"width:{c.Percent:0.#}%;background:{c.Color}\"></i></div></td><td class=\"n\">{c.Count:N0}</td></tr>");
-            sb.Append("</table><h2 style=\"margin-top:18px\">En büyük klasörler</h2><table><tr><th>Klasör</th><th class=\"n\">Boyut</th></tr>");
+            sb.Append(Tr("</table><h2 style=\"margin-top:18px\">En büyük klasörler</h2><table><tr><th>Klasör</th><th class=\"n\">Boyut</th></tr>"));
             foreach (var d in TopFolders(scan.Tree, 15))
                 sb.Append($"<tr><td>{H(d.FullPath)}</td><td class=\"n\">{Fmt.Bytes(d.Size)}</td></tr>");
-            sb.Append("</table><h2 style=\"margin-top:18px\">En büyük dosyalar</h2><table><tr><th>Dosya</th><th class=\"n\">Boyut</th><th>Son kullanım</th></tr>");
+            sb.Append(Tr("</table><h2 style=\"margin-top:18px\">En büyük dosyalar</h2><table><tr><th>Dosya</th><th class=\"n\">Boyut</th><th>Son kullanım</th></tr>"));
             foreach (var f in scan.BigFiles.OrderByDescending(f => f.Size).Take(20))
                 sb.Append($"<tr><td>{H(f.Path)}</td><td class=\"n\">{f.SizeText}</td><td>{H(f.LastUsedText)}</td></tr>");
             sb.Append("</table></section>");
@@ -122,25 +122,25 @@ td.n,th.n{text-align:right;white-space:nowrap}
         // ---- Temizlik ----
         if (clean != null)
         {
-            sb.Append("<section><h2>Temizlenebilir alan</h2><table><tr><th>Öğe</th><th>Grup</th><th class=\"n\">Boyut</th><th>Not</th></tr>");
+            sb.Append(Tr("<section><h2>Temizlenebilir alan</h2><table><tr><th>Öğe</th><th>Grup</th><th class=\"n\">Boyut</th><th>Not</th></tr>"));
             foreach (var c in clean.Where(c => c.Size > 0).OrderByDescending(c => c.Size))
-                sb.Append($"<tr><td>{H(c.Name)}</td><td class=\"muted\">{H(c.Group)}</td><td class=\"n\">{c.SizeText}</td><td class=\"muted\">{(c.Safe ? "" : "Dikkatli ol")} {H(c.AdminNote)}</td></tr>");
+                sb.Append($"<tr><td>{H(c.Name)}</td><td class=\"muted\">{H(c.Group)}</td><td class=\"n\">{c.SizeText}</td><td class=\"muted\">{(c.Safe ? "" : Tr("Dikkatli ol"))} {H(c.AdminNote)}</td></tr>");
             sb.Append("</table></section>");
         }
 
         // ---- Programlar ----
         if (o.Programs)
         {
-            progress("Programlar inceleniyor…");
+            progress(Tr("Programlar inceleniyor…"));
             try
             {
                 var progs = ProgramsService.Load();
                 ProgramsService.FillUsage(progs);
                 var unused = progs.Where(p => p.LastUsed is DateTime d && (now - d).TotalDays > 180).OrderBy(p => p.LastUsed).ToList();
-                sb.Append($"<section><h2>Uzun süredir kullanılmayan programlar</h2><p class=\"muted\">{progs.Count} kurulu programdan {unused.Count} tanesi 6 aydan uzun süredir açılmamış görünüyor.</p>");
+                sb.Append(Trf("<section><h2>Uzun süredir kullanılmayan programlar</h2><p class=\"muted\">{0} kurulu programdan {1} tanesi 6 aydan uzun süredir açılmamış görünüyor.</p>", progs.Count, unused.Count));
                 if (unused.Count > 0)
                 {
-                    sb.Append("<table><tr><th>Program</th><th>Yayıncı</th><th>Son kullanım</th><th class=\"n\">Boyut</th></tr>");
+                    sb.Append(Tr("<table><tr><th>Program</th><th>Yayıncı</th><th>Son kullanım</th><th class=\"n\">Boyut</th></tr>"));
                     foreach (var p in unused.Take(60))
                         sb.Append($"<tr><td>{H(p.Name)}</td><td class=\"muted\">{H(p.Publisher)}</td><td>{H(p.LastUsedText)}</td><td class=\"n\">{p.SizeText}</td></tr>");
                     sb.Append("</table>");
@@ -152,11 +152,11 @@ td.n,th.n{text-align:right;white-space:nowrap}
 
         if (o.Startup)
         {
-            progress("Başlangıç programları okunuyor…");
+            progress(Tr("Başlangıç programları okunuyor…"));
             try
             {
                 var st = StartupService.Load().Where(s => s.Enabled).ToList();
-                sb.Append($"<section><h2>Windows ile başlayan programlar ({st.Count})</h2><table><tr><th>Ad</th><th>Yayıncı</th><th>Komut</th></tr>");
+                sb.Append(Trf("<section><h2>Windows ile başlayan programlar ({0})</h2><table><tr><th>Ad</th><th>Yayıncı</th><th>Komut</th></tr>", st.Count));
                 foreach (var s in st) sb.Append($"<tr><td>{H(s.Name)}</td><td class=\"muted\">{H(s.Publisher)}</td><td class=\"muted\">{H(s.Command)}</td></tr>");
                 sb.Append("</table></section>");
             }
@@ -165,14 +165,14 @@ td.n,th.n{text-align:right;white-space:nowrap}
 
         if (o.Games)
         {
-            progress("Oyunlar aranıyor…");
+            progress(Tr("Oyunlar aranıyor…"));
             try
             {
                 var games = GamesService.Find();
                 GamesService.Fill(games, CancellationToken.None);
                 if (games.Count > 0)
                 {
-                    sb.Append($"<section><h2>Oyunlar ({games.Count} · {Fmt.Bytes(games.Sum(g => g.Size))})</h2><table><tr><th>Oyun</th><th>Mağaza</th><th>Son oynanma</th><th class=\"n\">Boyut</th></tr>");
+                    sb.Append(Trf("<section><h2>Oyunlar ({0} · {1})</h2><table><tr><th>Oyun</th><th>Mağaza</th><th>Son oynanma</th><th class=\"n\">Boyut</th></tr>", games.Count, Fmt.Bytes(games.Sum(g => g.Size))));
                     foreach (var g in games.OrderByDescending(g => g.Size))
                         sb.Append($"<tr><td>{H(g.Name)}</td><td class=\"muted\">{H(g.Store)}</td><td>{H(Fmt.Ago(g.LastPlayed))}</td><td class=\"n\">{Fmt.Bytes(g.Size)}</td></tr>");
                     sb.Append("</table></section>");
@@ -183,13 +183,13 @@ td.n,th.n{text-align:right;white-space:nowrap}
 
         if (o.Ai)
         {
-            progress("Yapay zekâ modelleri ve sanal diskler aranıyor…");
+            progress(Tr("Yapay zekâ modelleri ve sanal diskler aranıyor…"));
             try
             {
                 var models = AiModelService.Find(CancellationToken.None);
                 if (models.Count > 0)
                 {
-                    sb.Append($"<section><h2>Yapay zekâ modelleri ({models.Count} · {Fmt.Bytes(models.Sum(m => m.Size))})</h2><table><tr><th>Model</th><th>Kaynak</th><th class=\"n\">Boyut</th></tr>");
+                    sb.Append(Trf("<section><h2>Yapay zekâ modelleri ({0} · {1})</h2><table><tr><th>Model</th><th>Kaynak</th><th class=\"n\">Boyut</th></tr>", models.Count, Fmt.Bytes(models.Sum(m => m.Size))));
                     foreach (var m in models.OrderByDescending(m => m.Size))
                         sb.Append($"<tr><td>{H(m.Name)}</td><td class=\"muted\">{H(m.Source)}</td><td class=\"n\">{m.SizeText}</td></tr>");
                     sb.Append("</table></section>");
@@ -209,9 +209,9 @@ td.n,th.n{text-align:right;white-space:nowrap}
         {
             sb.Append($"<section><h2>Pil</h2><table class=\"kv\">" +
                       $"<tr><td>Pil</td><td>{H(bat.Manufacturer)} {H(bat.Name)} · {H(bat.Chemistry)}</td></tr>" +
-                      $"<tr><td>Sağlık</td><td class=\"{(bat.HealthPercent >= 80 ? "good" : bat.HealthPercent >= 60 ? "warn" : "bad")}\">%{bat.HealthPercent:0}</td></tr>" +
+                      Trf("<tr><td>Sağlık</td><td class=\"{0}\">%{1:0}</td></tr>", (bat.HealthPercent >= 80 ? "good" : bat.HealthPercent >= 60 ? "warn" : "bad"), bat.HealthPercent) +
                       $"<tr><td>Kapasite</td><td>{bat.Full / 1000.0:0.#} Wh (orijinal {bat.Design / 1000.0:0.#} Wh)</td></tr>" +
-                      $"<tr><td>Şarj döngüsü</td><td>{bat.Cycles}</td></tr></table></section>");
+                      Trf("<tr><td>Şarj döngüsü</td><td>{0}</td></tr></table></section>", bat.Cycles));
         }
 
         if (o.History)
@@ -219,16 +219,16 @@ td.n,th.n{text-align:right;white-space:nowrap}
             var log = ActionLog.Load().OrderByDescending(a => a.Time).Take(50).ToList();
             if (log.Count > 0)
             {
-                sb.Append("<section><h2>Son işlemler</h2><table><tr><th>Zaman</th><th>İşlem</th><th>Durum</th></tr>");
+                sb.Append(Tr("<section><h2>Son işlemler</h2><table><tr><th>Zaman</th><th>İşlem</th><th>Durum</th></tr>"));
                 foreach (var a in log) sb.Append($"<tr><td class=\"muted\" style=\"white-space:nowrap\">{a.TimeText}</td><td>{H(a.Title)}</td><td class=\"muted\">{H(a.StateText)}</td></tr>");
                 sb.Append("</table></section>");
             }
         }
 
-        sb.Append("<p class=\"muted\">PC Asistan tarafından oluşturuldu.</p></main></body></html>");
+        sb.Append(Tr("<p class=\"muted\">PC Asistan tarafından oluşturuldu.</p></main></body></html>"));
 
         Directory.CreateDirectory(Folder);
-        var path = Path.Combine(Folder, $"PC Raporu {now:yyyy-MM-dd HHmm}.html");
+        var path = Path.Combine(Folder, Trf("PC Raporu {0:yyyy-MM-dd HHmm}.html", now));
         File.WriteAllText(path, sb.ToString(), new UTF8Encoding(true));
         return path;
     }

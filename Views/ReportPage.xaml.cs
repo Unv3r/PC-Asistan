@@ -22,10 +22,10 @@ public partial class ReportPage : UserControl
         try
         {
             var path = await Task.Run(() => ReportService.Build(o, s => Dispatcher.Invoke(() => Status.Text = s)));
-            Status.Text = "✓ Rapor kaydedildi: " + path;
+            Status.Text = Tr("✓ Rapor kaydedildi: ") + path;
             Process.Start(new ProcessStartInfo(path) { UseShellExecute = true });
         }
-        catch (Exception ex) { Status.Text = "Rapor oluşturulamadı: " + ex.Message; }
+        catch (Exception ex) { Status.Text = Tr("Rapor oluşturulamadı: ") + ex.Message; }
         finally { BuildBtn.IsEnabled = true; }
     }
 

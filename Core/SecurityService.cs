@@ -52,18 +52,18 @@ public static class SecurityService
         bool rt = def != null && def["RealTimeProtectionEnabled"] is bool b && b;
         if (activeAv != null)
         {
-            string name = activeAv["displayName"]?.ToString() ?? "Virüs koruması";
+            string name = activeAv["displayName"]?.ToString() ?? Tr("Virüs koruması");
             bool upToDate = ((Convert.ToInt64(activeAv["productState"] ?? 0) >> 4) & 0xF) == 0;
             list.Add(new SecurityCheck
             {
-                Title = "Virüs koruması",
-                Detail = $"{name} açık" + (upToDate ? " ve güncel." : ", ancak tanımları eski görünüyor."),
-                Level = upToDate ? 0 : 1, Action = "windowsdefender:", ActionText = "Windows Güvenliği"
+                Title = Tr("Virüs koruması"),
+                Detail = Trf("{0} açık", name) + (upToDate ? Tr(" ve güncel.") : Tr(", ancak tanımları eski görünüyor.")),
+                Level = upToDate ? 0 : 1, Action = "windowsdefender:", ActionText = Tr("Windows Güvenliği")
             });
         }
         else
         {
-            list.Add(new SecurityCheck { Title = "Virüs koruması", Detail = avs.Count == 0 ? "Durum okunamadı." : "Gerçek zamanlı koruma kapalı!", Level = avs.Count == 0 ? -1 : 2, Action = "windowsdefender:", ActionText = "Aç" });
+            list.Add(new SecurityCheck { Title = Tr("Virüs koruması"), Detail = avs.Count == 0 ? Tr("Durum okunamadı.") : Tr("Gerçek zamanlı koruma kapalı!"), Level = avs.Count == 0 ? -1 : 2, Action = "windowsdefender:", ActionText = Tr("Aç") });
         }
 
         if (def != null)
@@ -73,13 +73,13 @@ public static class SecurityService
             var lastScan = new[] { qs, fs }.Where(d => d != null).Max();
             list.Add(new SecurityCheck
             {
-                Title = "Son virüs taraması",
-                Detail = lastScan is DateTime ls ? $"{Fmt.Ago(ls)} ({ls:dd.MM.yyyy HH:mm})" + (sig is DateTime sd ? $" · tanımlar {Fmt.Ago(sd)} güncellendi" : "") : "Hiç tarama yapılmamış.",
+                Title = Tr("Son virüs taraması"),
+                Detail = lastScan is DateTime ls ? $"{Fmt.Ago(ls)} ({ls:dd.MM.yyyy HH:mm})" + (sig is DateTime sd ? Trf(" · tanımlar {0} güncellendi", Fmt.Ago(sd)) : "") : Tr("Hiç tarama yapılmamış."),
                 Level = lastScan is DateTime l2 && (DateTime.Now - l2).TotalDays < 14 ? 0 : 1,
-                Action = "windowsdefender://threat", ActionText = "Tara"
+                Action = "windowsdefender://threat", ActionText = Tr("Tara")
             });
             if (!rt && activeAv?["displayName"]?.ToString()?.Contains("Defender") == true)
-                list.Add(new SecurityCheck { Title = "Gerçek zamanlı koruma", Detail = "Microsoft Defender gerçek zamanlı koruması kapalı.", Level = 2, Action = "windowsdefender://threatsettings", ActionText = "Aç" });
+                list.Add(new SecurityCheck { Title = Tr("Gerçek zamanlı koruma"), Detail = Tr("Microsoft Defender gerçek zamanlı koruması kapalı."), Level = 2, Action = "windowsdefender://threatsettings", ActionText = Tr("Aç") });
         }
 
         // Güvenlik duvarı
@@ -88,14 +88,14 @@ public static class SecurityService
         {
             var off = fw.Where(p => Convert.ToInt32(p["Enabled"] ?? 0) == 0).Select(p => p["Name"]?.ToString() switch
             {
-                "Domain" => "Etki alanı", "Private" => "Özel", "Public" => "Ortak", var n => n
+                "Domain" => Tr("Etki alanı"), "Private" => Tr("Özel"), "Public" => Tr("Ortak"), var n => n
             }).ToList();
             list.Add(new SecurityCheck
             {
-                Title = "Güvenlik duvarı",
-                Detail = off.Count == 0 ? "Tüm ağ profillerinde açık." : $"Şu ağlarda kapalı: {string.Join(", ", off)}",
-                Level = off.Count == 0 ? 0 : off.Contains("Ortak") ? 2 : 1,
-                Action = off.Count == 0 ? null : "windowsdefender://network", ActionText = "Aç"
+                Title = Tr("Güvenlik duvarı"),
+                Detail = off.Count == 0 ? Tr("Tüm ağ profillerinde açık.") : Trf("Şu ağlarda kapalı: {0}", string.Join(", ", off)),
+                Level = off.Count == 0 ? 0 : off.Contains(Tr("Ortak")) ? 2 : 1,
+                Action = off.Count == 0 ? null : "windowsdefender://network", ActionText = Tr("Aç")
             });
         }
 
@@ -125,10 +125,10 @@ public static class SecurityService
             list.Add(new SecurityCheck
             {
                 Title = "Windows Update",
-                Detail = (last is DateTime l ? $"Son güncelleme {Fmt.Ago(l)} yüklendi." : "Son güncelleme tarihi bulunamadı.") +
-                         (reboot ? " Güncellemeleri tamamlamak için yeniden başlatma bekleniyor." : ""),
+                Detail = (last is DateTime l ? Trf("Son güncelleme {0} yüklendi.", Fmt.Ago(l)) : Tr("Son güncelleme tarihi bulunamadı.")) +
+                         (reboot ? Tr(" Güncellemeleri tamamlamak için yeniden başlatma bekleniyor.") : ""),
                 Level = reboot ? 1 : last is DateTime l3 && (DateTime.Now - l3).TotalDays < 45 ? 0 : 1,
-                Action = "ms-settings:windowsupdate", ActionText = "Denetle"
+                Action = "ms-settings:windowsupdate", ActionText = Tr("Denetle")
             });
         }
         catch { }
@@ -138,15 +138,15 @@ public static class SecurityService
         if (bl != null)
             list.Add(new SecurityCheck
             {
-                Title = "Disk şifreleme (BitLocker)",
+                Title = Tr("Disk şifreleme (BitLocker)"),
                 Detail = bl switch
                 {
-                    1 => "C: sürücüsü şifreli. Laptop çalınsa bile dosyalarına erişilemez.",
-                    3 => "C: sürücüsü şifreleniyor…",
-                    _ => "C: şifreli değil. Laptop kaybolursa diskteki dosyalar okunabilir. (Kurtarma anahtarını kaydetmeden açma!)"
+                    1 => Tr("C: sürücüsü şifreli. Laptop çalınsa bile dosyalarına erişilemez."),
+                    3 => Tr("C: sürücüsü şifreleniyor…"),
+                    _ => Tr("C: şifreli değil. Laptop kaybolursa diskteki dosyalar okunabilir. (Kurtarma anahtarını kaydetmeden açma!)")
                 },
                 Level = bl is 1 or 3 ? 0 : 1,
-                Action = bl is 1 or 3 ? null : "ms-settings:deviceencryption", ActionText = "Ayarlar"
+                Action = bl is 1 or 3 ? null : "ms-settings:deviceencryption", ActionText = Tr("Ayarlar")
             });
 
         // Kullanıcı Hesabı Denetimi
@@ -156,10 +156,10 @@ public static class SecurityService
             int prompt = k?.GetValue("ConsentPromptBehaviorAdmin") is int p ? p : 5;
             list.Add(new SecurityCheck
             {
-                Title = "Kullanıcı Hesabı Denetimi (UAC)",
-                Detail = lua == 0 ? "Kapalı! Programlar izin sormadan yönetici yetkisi alabilir." : prompt == 0 ? "Açık ama hiç sormuyor (en düşük seviye)." : "Açık.",
+                Title = Tr("Kullanıcı Hesabı Denetimi (UAC)"),
+                Detail = lua == 0 ? Tr("Kapalı! Programlar izin sormadan yönetici yetkisi alabilir.") : prompt == 0 ? Tr("Açık ama hiç sormuyor (en düşük seviye).") : Tr("Açık."),
                 Level = lua == 0 ? 2 : prompt == 0 ? 1 : 0,
-                Action = lua == 0 || prompt == 0 ? "UserAccountControlSettings.exe" : null, ActionText = "Ayarla"
+                Action = lua == 0 || prompt == 0 ? "UserAccountControlSettings.exe" : null, ActionText = Tr("Ayarla")
             });
         }
 
@@ -169,8 +169,8 @@ public static class SecurityService
             if (k?.GetValue("UEFISecureBootEnabled") is int sb)
                 list.Add(new SecurityCheck
                 {
-                    Title = "Güvenli Önyükleme (Secure Boot)",
-                    Detail = sb == 1 ? "Açık; açılışta zararlı yazılım yüklenmesi engellenir." : "Kapalı. BIOS ayarlarından açılabilir.",
+                    Title = Tr("Güvenli Önyükleme (Secure Boot)"),
+                    Detail = sb == 1 ? Tr("Açık; açılışta zararlı yazılım yüklenmesi engellenir.") : Tr("Kapalı. BIOS ayarlarından açılabilir."),
                     Level = sb == 1 ? 0 : 1
                 });
         }
@@ -179,15 +179,15 @@ public static class SecurityService
         var sr = SystemRestoreEnabled();
         list.Add(new SecurityCheck
         {
-            Title = "Sistem Geri Yükleme",
+            Title = Tr("Sistem Geri Yükleme"),
             Detail = sr switch
             {
-                true => "C: için açık. Bir şey bozulursa bilgisayarı önceki bir ana döndürebilirsin.",
-                false => "C: için kapalı. Bir sürücü veya güncelleme sorun çıkarırsa geri dönüş noktası olmaz.",
-                _ => "Durumu görmek için yönetici olarak başlat."
+                true => Tr("C: için açık. Bir şey bozulursa bilgisayarı önceki bir ana döndürebilirsin."),
+                false => Tr("C: için kapalı. Bir sürücü veya güncelleme sorun çıkarırsa geri dönüş noktası olmaz."),
+                _ => Tr("Durumu görmek için yönetici olarak başlat.")
             },
             Level = sr switch { true => 0, false => 1, _ => -1 },
-            Action = sr == false ? "SystemPropertiesProtection.exe" : null, ActionText = "Aç"
+            Action = sr == false ? "SystemPropertiesProtection.exe" : null, ActionText = Tr("Aç")
         });
 
         return list;
@@ -260,7 +260,7 @@ public static class SecurityService
     /// <summary>Geri yükleme noktası oluşturur. Windows aynı gün içinde birden fazlasına izin vermeyebilir.</summary>
     public static string? CreateRestorePoint(string description)
     {
-        if (!Sys.IsAdmin) return "Yönetici izni gerekiyor.";
+        if (!Sys.IsAdmin) return Tr("Yönetici izni gerekiyor.");
         try
         {
             // Windows varsayılan olarak 24 saatte bir noktaya izin verir; bu sınırı yalnızca bu işlem için aşmak üzere 0 yapılır
@@ -273,8 +273,8 @@ public static class SecurityService
             inp["EventType"] = 100;         // BEGIN_SYSTEM_CHANGE
             var r = mc.InvokeMethod("CreateRestorePoint", inp, null);
             uint code = Convert.ToUInt32(r?["ReturnValue"] ?? 1u);
-            if (code == 0) { ActionLog.Add(ActionKind.Other, "Geri yükleme noktası oluşturuldu: " + description); return null; }
-            return code == 1058 ? "Sistem Geri Yükleme C: için kapalı. Önce Sistem Koruması'nı aç." : $"Oluşturulamadı (kod {code}).";
+            if (code == 0) { ActionLog.Add(ActionKind.Other, Tr("Geri yükleme noktası oluşturuldu: ") + description); return null; }
+            return code == 1058 ? Tr("Sistem Geri Yükleme C: için kapalı. Önce Sistem Koruması'nı aç.") : Trf("Oluşturulamadı (kod {0}).", code);
         }
         catch (Exception ex) { return ex.Message; }
     }

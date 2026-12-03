@@ -17,7 +17,7 @@ public class DockerContainer
     public string Ports { get; init; } = "";
     public string Created { get; init; } = "";
     public bool Running => State.Equals("running", StringComparison.OrdinalIgnoreCase);
-    public string StateText => State switch { "running" => "Çalışıyor", "exited" => "Durdu", "paused" => "Duraklatıldı", "created" => "Oluşturuldu", "restarting" => "Yeniden başlıyor", var s => s };
+    public string StateText => State switch { "running" => Tr("Çalışıyor"), "exited" => Tr("Durdu"), "paused" => Tr("Duraklatıldı"), "created" => Tr("Oluşturuldu"), "restarting" => Tr("Yeniden başlıyor"), var s => s };
     public string StateColor => Running ? "#3DD68C" : "#9AA0AE";
 }
 
@@ -30,8 +30,8 @@ public class DockerImage
     public long Size { get; init; }
     public string Created { get; init; } = "";
     public bool InUse { get; set; }
-    public string Name => Repository == "<none>" ? $"(adsız) {Id}" : $"{Repository}:{Tag}";
-    public string UseText => InUse ? "Kullanımda" : Repository == "<none>" ? "Sahipsiz (silinebilir)" : "Kullanılmıyor";
+    public string Name => Repository == "<none>" ? Trf("(adsız) {0}", Id) : $"{Repository}:{Tag}";
+    public string UseText => InUse ? Tr("Kullanımda") : Repository == "<none>" ? Tr("Sahipsiz (silinebilir)") : Tr("Kullanılmıyor");
     public string UseColor => InUse ? "#3DD68C" : Repository == "<none>" ? "#FF8A4C" : "#F5B83D";
 }
 
@@ -42,7 +42,7 @@ public class DockerUsage
     public string Active { get; init; } = "";
     public string Size { get; init; } = "";
     public string Reclaimable { get; init; } = "";
-    public string TypeText => Type switch { "Images" => "İmajlar", "Containers" => "Konteynerler", "Local Volumes" => "Birimler (volume)", "Build Cache" => "Derleme önbelleği", var t => t };
+    public string TypeText => Type switch { "Images" => Tr("İmajlar"), "Containers" => Tr("Konteynerler"), "Local Volumes" => Tr("Birimler (volume)"), "Build Cache" => Tr("Derleme önbelleği"), var t => t };
 }
 
 /// <summary>Docker CLI üzerinden konteyner, imaj ve disk kullanımı.</summary>
@@ -110,7 +110,7 @@ public static class DockerService
     {
         var r = Run($"{verb} {c.Id}", 120_000);
         if (r.ExitCode != 0) return r.Output.Trim();
-        if (verb == "rm") ActionLog.Add(ActionKind.Deleted, $"Docker konteyneri silindi: {c.Name}", c.Image);
+        if (verb == "rm") ActionLog.Add(ActionKind.Deleted, Trf("Docker konteyneri silindi: {0}", c.Name), c.Image);
         return null;
     }
 
@@ -118,7 +118,7 @@ public static class DockerService
     {
         var r = Run($"rmi {(i.Repository == "<none>" ? i.Id : i.Name)}", 120_000);
         if (r.ExitCode != 0) return r.Output.Trim();
-        ActionLog.Add(ActionKind.Deleted, $"Docker imajı silindi: {i.Name}", i.SizeText);
+        ActionLog.Add(ActionKind.Deleted, Trf("Docker imajı silindi: {0}", i.Name), i.SizeText);
         return null;
     }
 
@@ -129,16 +129,16 @@ public static class DockerService
         var m = Regex.Match(r.Output, @"Total reclaimed space:\s*(.+)");
         var rec = m.Success ? m.Groups[1].Value.Trim() : "";
         if (r.ExitCode != 0) return (r.Output.Trim(), rec);
-        ActionLog.Add(ActionKind.Deleted, "Docker temizliği" + (allImages ? " (kullanılmayan tüm imajlar dahil)" : ""), rec);
+        ActionLog.Add(ActionKind.Deleted, Tr("Docker temizliği") + (allImages ? Tr(" (kullanılmayan tüm imajlar dahil)") : ""), rec);
         return (null, rec);
     }
 
     private static string TrStatus(string s)
     {
         var m = Regex.Match(s, @"^Up (.+?)( \((\w+)\))?$");
-        if (m.Success) return $"{TrAgo(m.Groups[1].Value)} süredir çalışıyor" + (m.Groups[3].Value == "healthy" ? " (sağlıklı)" : m.Groups[3].Value == "unhealthy" ? " (sorunlu)" : "");
+        if (m.Success) return Trf("{0} süredir çalışıyor", TrAgo(m.Groups[1].Value)) + (m.Groups[3].Value == "healthy" ? Tr(" (sağlıklı)") : m.Groups[3].Value == "unhealthy" ? Tr(" (sorunlu)") : "");
         m = Regex.Match(s, @"^Exited \((\d+)\) (.+) ago$");
-        if (m.Success) return $"{TrAgo(m.Groups[2].Value)} önce durdu" + (m.Groups[1].Value != "0" ? $" (hata kodu {m.Groups[1].Value})" : "");
+        if (m.Success) return Trf("{0} önce durdu", TrAgo(m.Groups[2].Value)) + (m.Groups[1].Value != "0" ? Trf(" (hata kodu {0})", m.Groups[1].Value) : "");
         return s;
     }
 
@@ -146,7 +146,7 @@ public static class DockerService
     {
         var n = m.Groups[1].Value; var u = m.Groups[2].Value;
         var num = n.StartsWith("Less") ? "1" : char.IsDigit(n[0]) ? n : "1";
-        var tu = u switch { "second" => "saniye", "minute" => "dakika", "hour" => "saat", "day" => "gün", "week" => "hafta", "month" => "ay", _ => "yıl" };
+        var tu = u switch { "second" => "saniye", "minute" => "dakika", "hour" => "saat", "day" => Tr("gün"), "week" => "hafta", "month" => "ay", _ => Tr("yıl") };
         return $"{num} {tu}";
     });
 

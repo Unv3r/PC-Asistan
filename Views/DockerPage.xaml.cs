@@ -22,15 +22,15 @@ public partial class DockerPage : UserControl
         {
             if (DockerService.Exe == null)
             {
-                Show(false, "Docker kurulu değil.", false);
+                Show(false, Tr("Docker kurulu değil."), false);
                 return;
             }
             OffCard.Visibility = Visibility.Visible;
-            OffText.Text = "Docker'a bağlanılıyor…";
+            OffText.Text = Tr("Docker'a bağlanılıyor…");
             StartBtn.Visibility = Visibility.Collapsed;
             if (!await Task.Run(DockerService.IsRunning))
             {
-                Show(false, "Docker çalışmıyor. Konteynerleri ve imajları görmek için Docker Desktop'ı başlat (açılması 30–60 saniye sürebilir).", DockerService.DesktopInstalled);
+                Show(false, Tr("Docker çalışmıyor. Konteynerleri ve imajları görmek için Docker Desktop'ı başlat (açılması 30–60 saniye sürebilir)."), DockerService.DesktopInstalled);
                 return;
             }
             var (cont, imgs, use) = await Task.Run(() =>
@@ -41,11 +41,11 @@ public partial class DockerPage : UserControl
             ContGrid.ItemsSource = cont;
             ImgGrid.ItemsSource = imgs;
             UsageList.ItemsSource = use;
-            ContTitle.Text = $"KONTEYNERLER ({cont.Count(c => c.Running)} çalışıyor / {cont.Count})";
-            ImgTitle.Text = $"İMAJLAR ({imgs.Count})";
+            ContTitle.Text = Trf("KONTEYNERLER ({0} çalışıyor / {1})", cont.Count(c => c.Running), cont.Count);
+            ImgTitle.Text = Trf("İMAJLAR ({0})", imgs.Count);
             Show(true, "", false);
         }
-        catch (Exception ex) { Show(false, "Hata: " + ex.Message, false); }
+        catch (Exception ex) { Show(false, Tr("Hata: ") + ex.Message, false); }
         finally { _busy = false; }
     }
 
@@ -62,7 +62,7 @@ public partial class DockerPage : UserControl
     private async void Start_Click(object sender, RoutedEventArgs e)
     {
         DockerService.StartDesktop();
-        OffText.Text = "Docker Desktop açılıyor…";
+        OffText.Text = Tr("Docker Desktop açılıyor…");
         StartBtn.Visibility = Visibility.Collapsed;
         for (int i = 0; i < 24; i++)
         {
@@ -76,47 +76,47 @@ public partial class DockerPage : UserControl
     {
         Status.Text = busyText;
         var err = await Task.Run(f);
-        Status.Text = err == null ? "✓ Tamamlandı." : "Hata: " + err;
+        Status.Text = err == null ? Tr("✓ Tamamlandı.") : Tr("Hata: ") + err;
         await LoadAsync();
     }
 
     private async void CStart_Click(object sender, RoutedEventArgs e)
     {
-        if (ContGrid.SelectedItem is DockerContainer c) await Act(() => DockerService.Container("start", c), $"{c.Name} başlatılıyor…");
+        if (ContGrid.SelectedItem is DockerContainer c) await Act(() => DockerService.Container("start", c), Trf("{0} başlatılıyor…", c.Name));
     }
 
     private async void CStop_Click(object sender, RoutedEventArgs e)
     {
-        if (ContGrid.SelectedItem is DockerContainer c) await Act(() => DockerService.Container("stop", c), $"{c.Name} durduruluyor…");
+        if (ContGrid.SelectedItem is DockerContainer c) await Act(() => DockerService.Container("stop", c), Trf("{0} durduruluyor…", c.Name));
     }
 
     private async void CRemove_Click(object sender, RoutedEventArgs e)
     {
-        if (ContGrid.SelectedItem is not DockerContainer c) { Sys.Info("Önce bir konteyner seç."); return; }
-        if (c.Running) { Sys.Info("Çalışan bir konteyner silinemez; önce durdur."); return; }
-        if (!Sys.Confirm($"“{c.Name}” konteyneri kalıcı olarak silinecek. İçinde (birim dışında) tuttuğu veriler de gider.\n\nDevam edilsin mi?", "Konteyneri sil")) return;
-        await Act(() => DockerService.Container("rm", c), "Siliniyor…");
+        if (ContGrid.SelectedItem is not DockerContainer c) { Sys.Info(Tr("Önce bir konteyner seç.")); return; }
+        if (c.Running) { Sys.Info(Tr("Çalışan bir konteyner silinemez; önce durdur.")); return; }
+        if (!Sys.Confirm(Trf("“{0}” konteyneri kalıcı olarak silinecek. İçinde (birim dışında) tuttuğu veriler de gider.\n\nDevam edilsin mi?", c.Name), Tr("Konteyneri sil"))) return;
+        await Act(() => DockerService.Container("rm", c), Tr("Siliniyor…"));
     }
 
     private async void IRemove_Click(object sender, RoutedEventArgs e)
     {
-        if (ImgGrid.SelectedItem is not DockerImage i) { Sys.Info("Önce bir imaj seç."); return; }
-        if (i.InUse) { Sys.Info("Bu imajı kullanan bir konteyner var; önce konteyneri sil."); return; }
-        if (!Sys.Confirm($"“{i.Name}” ({i.SizeText}) silinecek. Gerekirse yeniden indirilebilir.\n\nDevam edilsin mi?", "İmajı sil")) return;
-        await Act(() => DockerService.RemoveImage(i), "Siliniyor…");
+        if (ImgGrid.SelectedItem is not DockerImage i) { Sys.Info(Tr("Önce bir imaj seç.")); return; }
+        if (i.InUse) { Sys.Info(Tr("Bu imajı kullanan bir konteyner var; önce konteyneri sil.")); return; }
+        if (!Sys.Confirm(Trf("“{0}” ({1}) silinecek. Gerekirse yeniden indirilebilir.\n\nDevam edilsin mi?", i.Name, i.SizeText), Tr("İmajı sil"))) return;
+        await Act(() => DockerService.RemoveImage(i), Tr("Siliniyor…"));
     }
 
     private async void Prune_Click(object sender, RoutedEventArgs e)
     {
         bool all = PruneAll.IsChecked == true;
-        var msg = "Şunlar kalıcı olarak silinecek:\n• Durmuş tüm konteynerler\n• Kullanılmayan ağlar\n• " +
-                  (all ? "Hiçbir konteynerin kullanmadığı TÜM imajlar (gerekince yeniden indirilir)" : "Adsız (sahipsiz) imajlar") +
-                  "\n• Derleme önbelleği\n\nBirimlere (veritabanı verileri) dokunulmaz. Devam edilsin mi?";
-        if (!Sys.Confirm(msg, "Docker temizliği")) return;
-        Status.Text = "Temizleniyor… (birkaç dakika sürebilir)";
+        var msg = Tr("Şunlar kalıcı olarak silinecek:\n• Durmuş tüm konteynerler\n• Kullanılmayan ağlar\n• ") +
+                  (all ? Tr("Hiçbir konteynerin kullanmadığı TÜM imajlar (gerekince yeniden indirilir)") : Tr("Adsız (sahipsiz) imajlar")) +
+                  Tr("\n• Derleme önbelleği\n\nBirimlere (veritabanı verileri) dokunulmaz. Devam edilsin mi?");
+        if (!Sys.Confirm(msg, Tr("Docker temizliği"))) return;
+        Status.Text = Tr("Temizleniyor… (birkaç dakika sürebilir)");
         var (err, rec) = await Task.Run(() => DockerService.Prune(all));
-        Status.Text = err != null ? "Hata: " + err
-            : $"✓ {(rec == "" ? "Temizlendi" : rec + " boşaltıldı")}. Alanın Windows'a geri dönmesi için Sanal Diskler sayfasından Docker diskini küçült.";
+        Status.Text = err != null ? Tr("Hata: ") + err
+            : Trf("✓ {0}. Alanın Windows'a geri dönmesi için Sanal Diskler sayfasından Docker diskini küçült.", (rec == "" ? Tr("Temizlendi") : rec + Tr(" boşaltıldı")));
         await LoadAsync();
     }
 }

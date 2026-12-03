@@ -69,7 +69,7 @@ public static class VirtualDiskService
 
         // Son taramada görülen diğer sanal diskler
         foreach (var f in ScanStore.Last?.BigFiles.Where(f => f.Ext is ".vhdx" or ".vhd") ?? Enumerable.Empty<FileEntry>())
-            Add(f.Path, "Diğer sanal disk");
+            Add(f.Path, Tr("Diğer sanal disk"));
 
         return list.OrderByDescending(v => v.Size).ToList();
     }
@@ -84,19 +84,19 @@ public static class VirtualDiskService
 
         if (d.Distro != "")
         {
-            log($"[{d.Owner}] Kullanılmayan bloklar işaretleniyor (fstrim)…");
+            log(Trf("[{0}] Kullanılmayan bloklar işaretleniyor (fstrim)…", d.Owner));
             var r = Shell.Run("wsl.exe", $"-d \"{d.Distro}\" -u root fstrim -av", Encoding.Unicode, 300_000);
-            log(r.ExitCode == 0 ? "  fstrim tamam." : "  fstrim atlandı (dağıtım desteklemiyor olabilir).");
+            log(r.ExitCode == 0 ? Tr("  fstrim tamam.") : Tr("  fstrim atlandı (dağıtım desteklemiyor olabilir)."));
         }
 
-        log("WSL kapatılıyor (wsl --shutdown)…");
+        log(Tr("WSL kapatılıyor (wsl --shutdown)…"));
         Shell.Run("wsl.exe", "--shutdown", Encoding.Unicode, 120_000);
         Thread.Sleep(3000);
 
         var script = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pcasistan_compact.txt");
         File.WriteAllText(script,
             $"select vdisk file=\"{d.Path}\"\r\nattach vdisk readonly\r\ncompact vdisk\r\ndetach vdisk\r\nexit\r\n", Shell.Oem);
-        log($"Sıkıştırılıyor: {d.Path} (diskin boyutuna göre birkaç dakika sürebilir)…");
+        log(Trf("Sıkıştırılıyor: {0} (diskin boyutuna göre birkaç dakika sürebilir)…", d.Path));
         var res = Shell.Run("diskpart.exe", $"/s \"{script}\"", null, 3_600_000, line =>
         {
             if (line.Contains('%') || line.Contains("başar", StringComparison.OrdinalIgnoreCase) || line.Contains("success", StringComparison.OrdinalIgnoreCase))
@@ -109,14 +109,14 @@ public static class VirtualDiskService
             File.WriteAllText(script, $"select vdisk file=\"{d.Path}\"\r\ndetach vdisk\r\nexit\r\n", Shell.Oem);
             Shell.Run("diskpart.exe", $"/s \"{script}\"", null, 60_000);
             try { File.Delete(script); } catch { }
-            throw new InvalidOperationException("diskpart hata verdi:\n" + res.Output.Trim());
+            throw new InvalidOperationException(Tr("diskpart hata verdi:\n") + res.Output.Trim());
         }
 
         long after = SizeOnDisk(d.Path);
         d.Size = after;
         long gained = Math.Max(0, before - after);
-        log($"✓ {d.Owner}: {Fmt.Bytes(before)} → {Fmt.Bytes(after)}  ({Fmt.Bytes(gained)} kazanıldı)");
-        ActionLog.Add(ActionKind.VhdCompact, $"Sanal disk küçültüldü: {Fmt.Bytes(gained)} kazanıldı", $"{d.Owner} · {d.Path}");
+        log(Trf("✓ {0}: {1} → {2}  ({3} kazanıldı)", d.Owner, Fmt.Bytes(before), Fmt.Bytes(after), Fmt.Bytes(gained)));
+        ActionLog.Add(ActionKind.VhdCompact, Trf("Sanal disk küçültüldü: {0} kazanıldı", Fmt.Bytes(gained)), $"{d.Owner} · {d.Path}");
         return gained;
     }
 }

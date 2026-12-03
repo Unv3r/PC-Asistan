@@ -158,24 +158,24 @@ public static class DevCleanupService
         {
             var existing = paths.Where(Directory.Exists).ToList();
             if (existing.Count == 0) return;
-            list.Add(new DevItem { Name = name, Kind = "Önbellek", Location = existing[0], Targets = existing, Note = note, IsCache = true, Selected = selected });
+            list.Add(new DevItem { Name = name, Kind = Tr("Önbellek"), Location = existing[0], Targets = existing, Note = note, IsCache = true, Selected = selected });
         }
 
-        C("Gradle önbelleği", "İndirilen bağımlılıklar ve derleme dönüşümleri. Sonraki derlemede yeniden indirilir.", true,
+        C(Tr("Gradle önbelleği"), Tr("İndirilen bağımlılıklar ve derleme dönüşümleri. Sonraki derlemede yeniden indirilir."), true,
           Path.Combine(home, @".gradle\caches"));
-        C("Gradle sürümleri (wrapper)", "Projelerin indirdiği Gradle dağıtımları. Gerekince yeniden indirilir.", false,
+        C(Tr("Gradle sürümleri (wrapper)"), Tr("Projelerin indirdiği Gradle dağıtımları. Gerekince yeniden indirilir."), false,
           Path.Combine(home, @".gradle\wrapper\dists"));
-        C("npm önbelleği", "Paket indirme önbelleği.", true, Path.Combine(local, "npm-cache"), Path.Combine(roaming, "npm-cache"));
-        C("pnpm deposu", "pnpm paket deposu. Silinirse projeler paketleri yeniden indirir.", false, Path.Combine(local, @"pnpm\store"), Path.Combine(local, "pnpm-store"));
-        C("Yarn önbelleği", "Paket indirme önbelleği.", true, Path.Combine(local, @"Yarn\Cache"));
-        C("pip önbelleği", "Python paket indirme önbelleği.", true, Path.Combine(local, @"pip\Cache"));
-        C("NuGet paketleri", ".NET paketleri. Sonraki derlemede yeniden indirilir.", false, Path.Combine(home, @".nuget\packages"));
-        C("NuGet HTTP önbelleği", "İndirme önbelleği.", true, Path.Combine(local, @"NuGet\v3-cache"), Path.Combine(local, @"NuGet\plugins-cache"));
-        C("Maven deposu", "Java bağımlılıkları. Yeniden indirilir.", false, Path.Combine(home, @".m2\repository"));
-        C("Cargo kayıt önbelleği", "Rust paket önbelleği.", false, Path.Combine(home, @".cargo\registry\cache"));
-        C("Unity önbellekleri", "Unity paket ve asset önbellekleri.", true, Path.Combine(local, @"Unity\cache"), Path.Combine(roaming, @"Unity\Asset Store-5.x"));
-        C("Expo / React Native önbelleği", "İndirilen Expo Go ve şablonlar.", true, Path.Combine(home, ".expo"));
-        C("VS Code eski eklenti önbelleği", "Eklenti indirme önbelleği.", true, Path.Combine(roaming, @"Code\CachedExtensionVSIXs"), Path.Combine(roaming, @"Code\Cache"), Path.Combine(roaming, @"Code\CachedData"));
+        C(Tr("npm önbelleği"), Tr("Paket indirme önbelleği."), true, Path.Combine(local, "npm-cache"), Path.Combine(roaming, "npm-cache"));
+        C(Tr("pnpm deposu"), Tr("pnpm paket deposu. Silinirse projeler paketleri yeniden indirir."), false, Path.Combine(local, @"pnpm\store"), Path.Combine(local, "pnpm-store"));
+        C(Tr("Yarn önbelleği"), Tr("Paket indirme önbelleği."), true, Path.Combine(local, @"Yarn\Cache"));
+        C(Tr("pip önbelleği"), Tr("Python paket indirme önbelleği."), true, Path.Combine(local, @"pip\Cache"));
+        C(Tr("NuGet paketleri"), Tr(".NET paketleri. Sonraki derlemede yeniden indirilir."), false, Path.Combine(home, @".nuget\packages"));
+        C(Tr("NuGet HTTP önbelleği"), Tr("İndirme önbelleği."), true, Path.Combine(local, @"NuGet\v3-cache"), Path.Combine(local, @"NuGet\plugins-cache"));
+        C(Tr("Maven deposu"), Tr("Java bağımlılıkları. Yeniden indirilir."), false, Path.Combine(home, @".m2\repository"));
+        C(Tr("Cargo kayıt önbelleği"), Tr("Rust paket önbelleği."), false, Path.Combine(home, @".cargo\registry\cache"));
+        C(Tr("Unity önbellekleri"), Tr("Unity paket ve asset önbellekleri."), true, Path.Combine(local, @"Unity\cache"), Path.Combine(roaming, @"Unity\Asset Store-5.x"));
+        C(Tr("Expo / React Native önbelleği"), Tr("İndirilen Expo Go ve şablonlar."), true, Path.Combine(home, ".expo"));
+        C(Tr("VS Code eski eklenti önbelleği"), Tr("Eklenti indirme önbelleği."), true, Path.Combine(roaming, @"Code\CachedExtensionVSIXs"), Path.Combine(roaming, @"Code\Cache"), Path.Combine(roaming, @"Code\CachedData"));
 
         // Android emülatörleri: her biri ayrı
         var avdDir = Path.Combine(home, @".android\avd");
@@ -186,14 +186,14 @@ public static class DevCleanupService
                 var ini = Path.Combine(avdDir, name + ".ini");
                 list.Add(new DevItem
                 {
-                    Name = $"Android emülatörü: {name.Replace('_', ' ')}", Kind = "Emülatör", Location = avd,
+                    Name = Trf("Android emülatörü: {0}", name.Replace('_', ' ')), Kind = Tr("Emülatör"), Location = avd,
                     Targets = File.Exists(ini) ? new() { avd, ini } : new() { avd },
-                    Note = "Emülatör ve içindeki veriler silinir. Android Studio'dan yeniden oluşturabilirsin.",
+                    Note = Tr("Emülatör ve içindeki veriler silinir. Android Studio'dan yeniden oluşturabilirsin."),
                     IsCache = true, LastActivity = new DirectoryInfo(avd).LastWriteTime
                 });
             }
         var sdkImages = Path.Combine(local, @"Android\Sdk\system-images");
-        C("Android sistem görüntüleri", "Emülatörlerin kullandığı Android imajları. Silinirse emülatörler açılmaz.", false, sdkImages);
+        C(Tr("Android sistem görüntüleri"), Tr("Emülatörlerin kullandığı Android imajları. Silinirse emülatörler açılmaz."), false, sdkImages);
         return list;
     }
 

@@ -19,15 +19,15 @@ public partial class GamesPage : UserControl
 
     private async Task LoadAsync()
     {
-        Summary.Text = "Oyunlar aranıyor…";
+        Summary.Text = Tr("Oyunlar aranıyor…");
         _games = await Task.Run(GamesService.Find);
         Apply();
-        Status.Text = "Boyutlar ve son oynanma tarihleri hesaplanıyor…";
+        Status.Text = Tr("Boyutlar ve son oynanma tarihleri hesaplanıyor…");
         await Task.Run(() => GamesService.Fill(_games, CancellationToken.None));
         Apply();
         var dFree = DriveInfo.GetDrives().Where(d => d.IsReady && d.DriveType == DriveType.Fixed && !d.Name.StartsWith("C"))
-                             .Select(d => $"{d.Name.TrimEnd('\\')} sürücüsünde {Fmt.Bytes(d.AvailableFreeSpace)} boş").FirstOrDefault();
-        Status.Text = "Nokta renkleri: yeşil yakın zamanda, sarı 2 aydan, turuncu 6 aydan uzun süredir oynanmadı."
+                             .Select(d => Trf("{0} sürücüsünde {1} boş", d.Name.TrimEnd('\\'), Fmt.Bytes(d.AvailableFreeSpace))).FirstOrDefault();
+        Status.Text = Tr("Nokta renkleri: yeşil yakın zamanda, sarı 2 aydan, turuncu 6 aydan uzun süredir oynanmadı.")
                       + (dFree != null ? $"  ·  {dFree}." : "");
     }
 
@@ -43,13 +43,13 @@ public partial class GamesPage : UserControl
         var list = q.OrderByDescending(g => g.Size).ToList();
         Grid.ItemsSource = list;
         long onC = _games.Where(g => g.Drive == "C:").Sum(g => g.Size);
-        Summary.Text = $"{list.Count} oyun · {Fmt.Bytes(list.Sum(g => g.Size))}" + (onC > 0 ? $"   (C: sürücüsünde {Fmt.Bytes(onC)})" : "");
+        Summary.Text = Trf("{0} oyun · {1}", list.Count, Fmt.Bytes(list.Sum(g => g.Size))) + (onC > 0 ? Trf("   (C: sürücüsünde {0})", Fmt.Bytes(onC)) : "");
     }
 
     private Game? Sel()
     {
         if (Grid.SelectedItem is Game g) return g;
-        Sys.Info("Önce listeden bir oyun seç.");
+        Sys.Info(Tr("Önce listeden bir oyun seç."));
         return null;
     }
 
@@ -59,16 +59,16 @@ public partial class GamesPage : UserControl
     private void Move_Click(object sender, RoutedEventArgs e)
     {
         if (Sel() is not { } g) return;
-        MessageBox.Show(GamesService.MoveHelp(g), $"“{g.Name}” nasıl taşınır?", MessageBoxButton.OK, MessageBoxImage.Information);
+        MessageBox.Show(GamesService.MoveHelp(g), Trf("“{0}” nasıl taşınır?", g.Name), MessageBoxButton.OK, MessageBoxImage.Information);
         if (g.Store == "Steam") try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("steam://open/settings") { UseShellExecute = true }); } catch { }
     }
 
     private void Uninstall_Click(object sender, RoutedEventArgs e)
     {
         if (Sel() is not { } g) return;
-        if (!Sys.Confirm($"“{g.Name}” ({g.SizeText}) kaldırılsın mı?\n\n{g.Store} kendi kaldırma penceresini açacak; işlemi oradan onayla.", "Oyunu kaldır")) return;
+        if (!Sys.Confirm(Trf("“{0}” ({1}) kaldırılsın mı?\n\n{2} kendi kaldırma penceresini açacak; işlemi oradan onayla.", g.Name, g.SizeText, g.Store), Tr("Oyunu kaldır"))) return;
         var msg = GamesService.Uninstall(g);
-        ActionLog.Add(ActionKind.Uninstall, $"“{g.Name}” için kaldırma başlatıldı", $"{g.Store} · {g.SizeText}");
+        ActionLog.Add(ActionKind.Uninstall, Trf("“{0}” için kaldırma başlatıldı", g.Name), $"{g.Store} · {g.SizeText}");
         if (msg != null) Sys.Info(msg);
     }
 }

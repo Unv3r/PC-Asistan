@@ -29,17 +29,17 @@ public sealed class Tray : IDisposable
             Visible = true,
             ContextMenuStrip = new Forms.ContextMenuStrip()
         };
-        _icon.ContextMenuStrip.Items.Add("PC Asistan'ı aç", null, (_, _) => _show());
-        _icon.ContextMenuStrip.Items.Add("Hızlı temizlik (güvenli öğeler)", null, (_, _) => _quickClean());
+        _icon.ContextMenuStrip.Items.Add(Tr("PC Asistan'ı aç"), null, (_, _) => _show());
+        _icon.ContextMenuStrip.Items.Add(Tr("Hızlı temizlik (güvenli öğeler)"), null, (_, _) => _quickClean());
 
-        var power = new Forms.ToolStripMenuItem("Güç modu");
+        var power = new Forms.ToolStripMenuItem(Tr("Güç modu"));
         foreach (var m in new[] { PowerMode.Quiet, PowerMode.Balanced, PowerMode.Performance })
         {
             var item = new Forms.ToolStripMenuItem(PowerService.ModeName(m)) { Tag = m };
             item.Click += (_, _) =>
             {
                 var err = PowerService.SetMode(m);
-                Notify("Güç modu: " + PowerService.ModeName(m), err ?? "Değiştirildi.");
+                Notify(Tr("Güç modu: ") + PowerService.ModeName(m), err ?? Tr("Değiştirildi."));
             };
             power.DropDownItems.Add(item);
         }
@@ -50,24 +50,24 @@ public sealed class Tray : IDisposable
         };
         _icon.ContextMenuStrip.Items.Add(power);
 
-        var overlay = new Forms.ToolStripMenuItem("Mini izleme penceresi");
+        var overlay = new Forms.ToolStripMenuItem(Tr("Mini izleme penceresi"));
         overlay.Click += (_, _) => OverlayToggle?.Invoke();
         _icon.ContextMenuStrip.Opening += (_, _) => overlay.Checked = OverlayVisible?.Invoke() == true;
         _icon.ContextMenuStrip.Items.Add(overlay);
-        var focus = new Forms.ToolStripMenuItem("Odak modu");
+        var focus = new Forms.ToolStripMenuItem(Tr("Odak modu"));
         focus.Click += (_, _) =>
         {
             if (FocusService.Active) FocusService.StopFocus();
-            else { var w = FocusService.StartFocus(AppSettings.Current.FocusMinutes); if (w != null) Notify("Odak modu", w); }
+            else { var w = FocusService.StartFocus(AppSettings.Current.FocusMinutes); if (w != null) Notify(Tr("Odak modu"), w); }
         };
         _icon.ContextMenuStrip.Opening += (_, _) =>
         {
-            focus.Text = FocusService.Active ? $"Odak modunu bitir ({(int)FocusService.Remaining.TotalMinutes} dk kaldı)" : $"Odak modu başlat ({AppSettings.Current.FocusMinutes} dk)";
+            focus.Text = FocusService.Active ? Trf("Odak modunu bitir ({0} dk kaldı)", (int)FocusService.Remaining.TotalMinutes) : Trf("Odak modu başlat ({0} dk)", AppSettings.Current.FocusMinutes);
             focus.Enabled = FocusService.Active || AppSettings.Current.FocusApps.Count + AppSettings.Current.FocusSites.Count > 0;
         };
         _icon.ContextMenuStrip.Items.Add(focus);
         _icon.ContextMenuStrip.Items.Add(new Forms.ToolStripSeparator());
-        _icon.ContextMenuStrip.Items.Add("Çıkış", null, (_, _) => _exit());
+        _icon.ContextMenuStrip.Items.Add(Tr("Çıkış"), null, (_, _) => _exit());
         _icon.DoubleClick += (_, _) => _show();
         _icon.BalloonTipClicked += (_, _) => _show();
 
@@ -93,8 +93,8 @@ public sealed class Tray : IDisposable
         var (total, avail) = SystemInfo.Memory();
         double ram = total == 0 ? 0 : (total - avail) * 100.0 / total;
         var c = SystemInfo.Volumes().FirstOrDefault(v => v.Name.StartsWith("C", StringComparison.OrdinalIgnoreCase));
-        var text = $"PC Asistan\nİşlemci %{cpu:0} · RAM %{ram:0}" + (c != null ? $"\nC: %{c.Percent:0} dolu ({Fmt.Bytes(c.Free)} boş)" : "");
-        if (FocusService.Active) text += $"\nOdak modu: {(int)FocusService.Remaining.TotalMinutes} dk kaldı";
+        var text = Trf("PC Asistan\nİşlemci %{0:0} · RAM %{1:0}", cpu, ram) + (c != null ? Trf("\nC: %{0:0} dolu ({1} boş)", c.Percent, Fmt.Bytes(c.Free)) : "");
+        if (FocusService.Active) text += Trf("\nOdak modu: {0} dk kaldı", (int)FocusService.Remaining.TotalMinutes);
         _icon.Text = text.Length > 127 ? text[..127] : text;
 
         if ((DateTime.Now - _lastDiskCheck).TotalMinutes >= 10)
@@ -116,7 +116,7 @@ public sealed class Tray : IDisposable
         {
             _lastMinute = DateTime.Now;
             if (PowerService.TravelChargeActive && PowerService.CheckTravelCharge())
-                Notify("Pil koruma modu yeniden açıldı", "Yolculuk şarjı bitti; pil yeniden sınırlı şarj edilecek.");
+                Notify(Tr("Pil koruma modu yeniden açıldı"), Tr("Yolculuk şarjı bitti; pil yeniden sınırlı şarj edilecek."));
         }
         if ((DateTime.Now - _lastSurge).TotalMinutes >= 5)
         {
@@ -143,10 +143,10 @@ public sealed class Tray : IDisposable
         {
             if (_warned.TryGetValue(v.Name, out var t) && (DateTime.Now - t).TotalHours < 6) continue;
             _warned[v.Name] = DateTime.Now;
-            Notify($"{v.Title} %{v.Percent:0} dolu",
-                   $"Sadece {Fmt.Bytes(v.Free)} boş alan kaldı. Temizlik için tıkla.", Forms.ToolTipIcon.Warning);
-            if (s.NtfyDisk) NotifyService.Fire($"{v.Name.TrimEnd('\\')} sürücüsü %{v.Percent:0} dolu",
-                                               $"Sadece {Fmt.Bytes(v.Free)} boş alan kaldı.", 4, "floppy_disk");
+            Notify(Trf("{0} %{1:0} dolu", v.Title, v.Percent),
+                   Trf("Sadece {0} boş alan kaldı. Temizlik için tıkla.", Fmt.Bytes(v.Free)), Forms.ToolTipIcon.Warning);
+            if (s.NtfyDisk) NotifyService.Fire(Trf("{0} sürücüsü %{1:0} dolu", v.Name.TrimEnd('\\'), v.Percent),
+                                               Trf("Sadece {0} boş alan kaldı.", Fmt.Bytes(v.Free)), 4, "floppy_disk");
         }
     }
 
@@ -164,9 +164,9 @@ public sealed class Tray : IDisposable
             System.Windows.Application.Current?.Dispatcher.BeginInvoke(() =>
             {
                 bool first = AppSettings.Current.LastBackup is DateTime t && (DateTime.Now - t).TotalMinutes < 5 && r.Copied > 0 && r.Updated == 0 && r.Removed == 0 && quiet;
-                if (r.Error != null) Notify("Yedekleme yapılamadı", r.Error, Forms.ToolTipIcon.Warning);
-                else if (!quiet || first) Notify("Yedekleme tamamlandı", $"{r.Copied + r.Updated:N0} dosya kopyalandı ({Fmt.Bytes(r.Bytes)})." + (r.Errors > 0 ? $" {r.Errors} dosya kullanımda olduğu için atlandı." : ""));
-                if (!quiet) NotifyService.Fire("Yedekleme " + (r.Error == null ? "tamamlandı" : "yapılamadı"), r.Error ?? $"{r.Copied + r.Updated:N0} dosya kopyalandı ({Fmt.Bytes(r.Bytes)}).", 3, "floppy_disk");
+                if (r.Error != null) Notify(Tr("Yedekleme yapılamadı"), r.Error, Forms.ToolTipIcon.Warning);
+                else if (!quiet || first) Notify(Tr("Yedekleme tamamlandı"), Trf("{0:N0} dosya kopyalandı ({1}).", r.Copied + r.Updated, Fmt.Bytes(r.Bytes)) + (r.Errors > 0 ? Trf(" {0} dosya kullanımda olduğu için atlandı.", r.Errors) : ""));
+                if (!quiet) NotifyService.Fire(Tr("Yedekleme ") + (r.Error == null ? Tr("tamamlandı") : Tr("yapılamadı")), r.Error ?? Trf("{0:N0} dosya kopyalandı ({1}).", r.Copied + r.Updated, Fmt.Bytes(r.Bytes)), 3, "floppy_disk");
             });
         }, TaskCreationOptions.LongRunning);
     }
@@ -192,9 +192,9 @@ public sealed class Tray : IDisposable
             if (_hotCount >= 3 && (DateTime.Now - _lastTempWarn).TotalMinutes >= 30)
             {
                 _lastTempWarn = DateTime.Now;
-                var what = string.Join(", ", new[] { cpu >= cpuLimit ? $"işlemci {cpu:0} °C" : null, gpu >= 88 ? $"ekran kartı {gpu:0} °C" : null }.Where(x => x != null));
-                Notify("Bilgisayar çok ısındı", $"{what}. Havalandırma deliklerinin açık olduğundan emin ol.", Forms.ToolTipIcon.Warning);
-                if (AppSettings.Current.NtfyTemp) NotifyService.Fire("Bilgisayar çok ısındı", what, 4, "fire");
+                var what = string.Join(", ", new[] { cpu >= cpuLimit ? Trf("işlemci {0:0} °C", cpu) : null, gpu >= 88 ? Trf("ekran kartı {0:0} °C", gpu) : null }.Where(x => x != null));
+                Notify(Tr("Bilgisayar çok ısındı"), Trf("{0}. Havalandırma deliklerinin açık olduğundan emin ol.", what), Forms.ToolTipIcon.Warning);
+                if (AppSettings.Current.NtfyTemp) NotifyService.Fire(Tr("Bilgisayar çok ısındı"), what, 4, "fire");
             }
         }
         catch { }
@@ -307,7 +307,7 @@ public static class Autostart
         long freed = items.Sum(CleanupService.Clean);
         var s = AppSettings.Current;
         s.LastAutoClean = DateTime.Now; s.LastAutoCleanFreed = freed; s.Save();
-        ActionLog.Add(ActionKind.Cleanup, $"Otomatik temizlik: {Fmt.Bytes(freed)} boşaltıldı", string.Join(", ", items.Select(i => i.Name)));
+        ActionLog.Add(ActionKind.Cleanup, Trf("Otomatik temizlik: {0} boşaltıldı", Fmt.Bytes(freed)), string.Join(", ", items.Select(i => i.Name)));
         return freed;
     }
 }

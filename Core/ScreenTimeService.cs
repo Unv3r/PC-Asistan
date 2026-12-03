@@ -115,7 +115,7 @@ public static class ScreenTimeService
                 }
                 catch { }
             }
-            if (pname.Equals("explorer", StringComparison.OrdinalIgnoreCase)) name = "Dosya Gezgini / Masaüstü";
+            if (pname.Equals("explorer", StringComparison.OrdinalIgnoreCase)) name = Tr("Dosya Gezgini / Masaüstü");
             return (name, path);
         }
         catch { return ("", ""); }

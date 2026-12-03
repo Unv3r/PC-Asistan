@@ -93,7 +93,7 @@ public static class DiskWatchService
                      .Select(kv => new FolderWrite { Folder = kv.Key, Size = kv.Value.size, Files = kv.Value.files }).ToList();
     }
 
-    /// <summary>Yolun ilk n bileşeni (ör. C:\Users\x\AppData\Local). Kullanıcı klasörü altında bir seviye daha derine iner.</summary>
+    /// <summary>Yolun ilk n bileşeni (ör. C:\Users\<ad>\AppData\Local). Kullanıcı klasörü altında bir seviye daha derine iner.</summary>
     public static string FolderKey(string path, int depth)
     {
         var dir = Path.GetDirectoryName(path) ?? path;
@@ -125,8 +125,8 @@ public static class DiskWatchService
         if (drop < (long)s.SurgeGb << 30 || (now - _lastSurgeWarn).TotalHours < 2) return null;
         _lastSurgeWarn = now;
         var top = TopWrites(now.AddMinutes(-70), sysRoot, 4, 3);
-        var who = top.Count == 0 ? "" : " En çok büyüyen: " + string.Join(", ", top.Select(t => $"{Shorten(t.Folder)} ({t.SizeText})"));
-        return ($"{sysRoot.TrimEnd('\\')} son bir saatte {Fmt.Bytes(drop)} doldu", $"Boş alan {Fmt.Bytes(free)} kaldı.{who}");
+        var who = top.Count == 0 ? "" : Tr(" En çok büyüyen: ") + string.Join(", ", top.Select(t => $"{Shorten(t.Folder)} ({t.SizeText})"));
+        return (Trf("{0} son bir saatte {1} doldu", sysRoot.TrimEnd('\\'), Fmt.Bytes(drop)), Trf("Boş alan {0} kaldı.{1}", Fmt.Bytes(free), who));
     }
 
     public static string Shorten(string folder)

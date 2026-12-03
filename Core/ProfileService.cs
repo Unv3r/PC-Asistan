@@ -17,7 +17,7 @@ public static class ProfileService
 
     public static readonly (string key, string text)[] Conditions =
     {
-        ("app", "Şu program açıksa"), ("battery", "Pille çalışırken"), ("ac", "Prize takılıyken"), ("time", "Şu saatler arasında")
+        ("app", Tr("Şu program açıksa")), ("battery", Tr("Pille çalışırken")), ("ac", Tr("Prize takılıyken")), ("time", Tr("Şu saatler arasında"))
     };
 
     public static void Start()
@@ -30,10 +30,10 @@ public static class ProfileService
 
     public static string Describe(ProfileRule r) => r.Condition switch
     {
-        "app" => $"{r.Value} açıksa",
-        "battery" => "pille çalışırken",
+        "app" => Trf("{0} açıksa", r.Value),
+        "battery" => Tr("pille çalışırken"),
         "ac" => "prizdeyken",
-        "time" => $"{r.Value} arası",
+        "time" => Trf("{0} arası", r.Value),
         _ => r.Condition
     } + " → " + PowerService.ModeName((PowerMode)r.Mode);
 
@@ -65,7 +65,7 @@ public static class ProfileService
             {
                 _applied = want;
                 ActiveRule = Describe(match);
-                Notify?.Invoke("Güç modu: " + PowerService.ModeName(want), "Otomatik profil: " + ActiveRule);
+                Notify?.Invoke(Tr("Güç modu: ") + PowerService.ModeName(want), Tr("Otomatik profil: ") + ActiveRule);
             }
         }
         catch { }

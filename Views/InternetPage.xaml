@@ -1,4 +1,4 @@
-<UserControl x:Class="PCAsistan.Views.InternetPage"
+﻿<UserControl x:Class="PCAsistan.Views.InternetPage"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:v="clr-namespace:PCAsistan.Views">
@@ -95,7 +95,7 @@
                         <TextBlock Text="HIZ TESTİ" Style="{StaticResource CardTitle}" VerticalAlignment="Center"/>
                     </DockPanel>
                     <TextBlock x:Name="SpeedNote" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,6,0,0"
-                               Text="Cloudflare'in hız testi sunucusuna yaklaşık 10 saniye indirme ve 16 MB yükleme yapar (100–300 MB veri kullanır)."/>
+                               Text="Cloudflare'in hız testi sunucusuyla 8 saniye indirme ve 8 saniye yükleme hızı ölçülür (bağlantı hızına göre 10–300 MB veri kullanır)."/>
                     <TextBlock x:Name="SpeedResult" Foreground="{StaticResource TextPrimary}" FontSize="18" FontWeight="SemiBold" Margin="0,8,0,0"/>
                 </StackPanel>
             </Border>

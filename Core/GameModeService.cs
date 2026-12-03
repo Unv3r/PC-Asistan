@@ -82,7 +82,7 @@ public static class GameModeService
             if (_prevMode != PowerMode.Performance)
             {
                 await Task.Run(() => PowerService.SetMode(PowerMode.Performance));
-                done.Add("güç modu Performans");
+                done.Add(Tr("güç modu Performans"));
             }
             else _prevMode = null;
         }
@@ -103,14 +103,14 @@ public static class GameModeService
                 catch { }
             }
         }
-        if (_closed.Count > 0) done.Add($"{_closed.Count} program kapatıldı");
+        if (_closed.Count > 0) done.Add(Trf("{0} program kapatıldı", _closed.Count));
         if (s.GameModeShowOverlay && ShowOverlay != null)
         {
             _overlayByUs = true;
             ShowOverlay();
-            done.Add("izleme penceresi açıldı");
+            done.Add(Tr("izleme penceresi açıldı"));
         }
-        Notify?.Invoke($"Oyun modu: {_gameName}", done.Count == 0 ? "Oyun algılandı." : string.Join(", ", done) + ".");
+        Notify?.Invoke(Trf("Oyun modu: {0}", _gameName), done.Count == 0 ? Tr("Oyun algılandı.") : string.Join(", ", done) + ".");
     }
 
     private static async Task EndAsync()
@@ -127,6 +127,6 @@ public static class GameModeService
         int reopened = _closed.Count;
         _closed.Clear();
         if (_overlayByUs) { HideOverlay?.Invoke(); _overlayByUs = false; }
-        Notify?.Invoke("Oyun modu kapandı", $"{name} kapandı; ayarlar eski haline getirildi" + (reopened > 0 ? $", {reopened} program yeniden açıldı." : "."));
+        Notify?.Invoke(Tr("Oyun modu kapandı"), Trf("{0} kapandı; ayarlar eski haline getirildi", name) + (reopened > 0 ? Trf(", {0} program yeniden açıldı.", reopened) : "."));
     }
 }

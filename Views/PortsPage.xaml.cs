@@ -41,13 +41,13 @@ public partial class PortsPage : UserControl
         if (searching && q.Length >= 2)
         {
             var hit = _all.Where(e => e.Port == port).ToList();
-            Summary.Text = hit.Count == 0 ? $"{port} portu boş, kullanabilirsin."
-                : $"{port} portunu {string.Join(", ", hit.Select(h => $"{h.Process} (PID {h.Pid})").Distinct())} kullanıyor.";
+            Summary.Text = hit.Count == 0 ? Trf("{0} portu boş, kullanabilirsin.", port)
+                : Trf("{0} portunu {1} kullanıyor.", port, string.Join(", ", hit.Select(h => $"{h.Process} (PID {h.Pid})").Distinct()));
         }
         else
         {
             int tcp = _all.Count(e => e.IsTcp && !e.IsSystem), open = _all.Count(e => e.IsTcp && !e.IsSystem && !e.Loopback);
-            Summary.Text = $"{tcp} program portu dinleniyor (TCP) · {open} tanesi ağa açık";
+            Summary.Text = Trf("{0} program portu dinleniyor (TCP) · {1} tanesi ağa açık", tcp, open);
         }
     }
 
@@ -63,17 +63,17 @@ public partial class PortsPage : UserControl
 
     private async void Kill_Click(object sender, RoutedEventArgs e)
     {
-        if (Grid.SelectedItem is not PortEntry p) { Sys.Info("Önce listeden bir port seç."); return; }
-        if (p.IsSystem) { Sys.Info($"“{p.Process}” bir Windows bileşeni; kapatmak sistemi bozabilir."); return; }
-        if (!Sys.Confirm($"{p.Port} portunu kullanan “{p.Process}” (PID {p.Pid}) kapatılsın mı?\nKaydedilmemiş işler kaybolabilir.", "Programı kapat")) return;
+        if (Grid.SelectedItem is not PortEntry p) { Sys.Info(Tr("Önce listeden bir port seç.")); return; }
+        if (p.IsSystem) { Sys.Info(Trf("“{0}” bir Windows bileşeni; kapatmak sistemi bozabilir.", p.Process)); return; }
+        if (!Sys.Confirm(Trf("{0} portunu kullanan “{1}” (PID {2}) kapatılsın mı?\nKaydedilmemiş işler kaybolabilir.", p.Port, p.Process, p.Pid), Tr("Programı kapat"))) return;
         try
         {
             using var pr = Process.GetProcessById(p.Pid);
             pr.Kill(true);
             pr.WaitForExit(3000);
-            ActionLog.Add(ActionKind.ProcessKill, $"“{p.Process}” kapatıldı", $"{p.Port} portunu kullanıyordu");
+            ActionLog.Add(ActionKind.ProcessKill, Trf("“{0}” kapatıldı", p.Process), Trf("{0} portunu kullanıyordu", p.Port));
         }
-        catch (Exception ex) { Sys.Info("Kapatılamadı: " + ex.Message + (Sys.IsAdmin ? "" : "\n\nBaşka bir kullanıcının ya da sistemin işlemiyse yönetici olarak başlatman gerekir.")); }
+        catch (Exception ex) { Sys.Info(Tr("Kapatılamadı: ") + ex.Message + (Sys.IsAdmin ? "" : Tr("\n\nBaşka bir kullanıcının ya da sistemin işlemiyse yönetici olarak başlatman gerekir."))); }
         await LoadAsync();
     }
 }

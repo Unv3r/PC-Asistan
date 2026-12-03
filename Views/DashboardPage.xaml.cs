@@ -1,4 +1,4 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using System.Text;
 using System.Windows;
 using System.Windows.Controls;
@@ -38,10 +38,10 @@ public partial class DashboardPage : UserControl
 
         _hw = await Task.Run(SystemInfo.Load);
         Subtitle.Text = $"{_hw.ComputerName}  ·  {_hw.Os}";
-        CpuName.Text = $"{_hw.CpuName} · {_hw.Cores} çekirdek";
+        CpuName.Text = Trf("{0} · {1} çekirdek", _hw.CpuName, _hw.Cores);
         HwList.ItemsSource = _hw.Rows;
         DiskList.ItemsSource = _hw.Disks;
-        if (_hw.BootTime is DateTime bt) BootTime.Text = "Son açılış: " + bt.ToString("d MMM yyyy HH:mm");
+        if (_hw.BootTime is DateTime bt) BootTime.Text = Tr("Son açılış: ") + bt.ToString("d MMM yyyy HH:mm", Loc.Culture);
 
         var tips = await Task.Run(() => BuildTips(vols, _hw));
         TipsLoading.Visibility = Visibility.Collapsed;
@@ -54,20 +54,20 @@ public partial class DashboardPage : UserControl
         var tips = new List<Tip>();
 
         foreach (var v in vols.Where(v => v.Percent >= 85))
-            tips.Add(new($"{v.Title} neredeyse dolu (%{v.Percent:0})", "Depolama Analizi ile neyin yer kapladığına bak, Temizlik ile alan aç.", v.Percent >= 92 ? red : yellow));
+            tips.Add(new(Trf("{0} neredeyse dolu (%{1:0})", v.Title, v.Percent), Tr("Depolama Analizi ile neyin yer kapladığına bak, Temizlik ile alan aç."), v.Percent >= 92 ? red : yellow));
 
-        foreach (var d in hw.Disks.Where(d => d.Health is "Uyarı" or "Sağlıksız"))
-            tips.Add(new($"{d.Name} diskinde sağlık sorunu", "Önemli dosyalarını hemen yedekle; disk arızalanıyor olabilir.", red));
+        foreach (var d in hw.Disks.Where(d => d.Health == Tr("Uyarı") || d.Health == Tr("Sağlıksız")))
+            tips.Add(new(Trf("{0} diskinde sağlık sorunu", d.Name), Tr("Önemli dosyalarını hemen yedekle; disk arızalanıyor olabilir."), red));
 
         var (rbSize, rbCount) = RecycleBin.Query();
         if (rbSize > 1L << 30)
-            tips.Add(new($"Geri Dönüşüm Kutusu {Fmt.Bytes(rbSize)} yer kaplıyor", $"{rbCount:N0} öğe var. Temizlik sayfasından boşaltabilirsin.", yellow));
+            tips.Add(new(Trf("Geri Dönüşüm Kutusu {0} yer kaplıyor", Fmt.Bytes(rbSize)), Trf("{0:N0} öğe var. Temizlik sayfasından boşaltabilirsin.", rbCount), yellow));
 
         try
         {
             long junk = CleanupService.Analyze().Where(c => c.Safe).Sum(c => c.Size);
             if (junk > 500L << 20)
-                tips.Add(new($"{Fmt.Bytes(junk)} gereksiz dosya bulundu", "Geçici dosyalar ve önbellekler güvenle silinebilir.", yellow));
+                tips.Add(new(Trf("{0} gereksiz dosya bulundu", Fmt.Bytes(junk)), Tr("Geçici dosyalar ve önbellekler güvenle silinebilir."), yellow));
         }
         catch { }
 
@@ -75,24 +75,24 @@ public partial class DashboardPage : UserControl
         {
             int enabled = StartupService.Load().Count(s => s.Enabled);
             if (enabled > 10)
-                tips.Add(new($"Açılışta {enabled} program başlıyor", "Gereksiz olanları Başlangıç sayfasından kapatırsan bilgisayar daha hızlı açılır.", yellow));
+                tips.Add(new(Trf("Açılışta {0} program başlıyor", enabled), Tr("Gereksiz olanları Başlangıç sayfasından kapatırsan bilgisayar daha hızlı açılır."), yellow));
         }
         catch { }
 
         if (hw.BootTime is DateTime bt && (DateTime.Now - bt).TotalDays > 7)
-            tips.Add(new($"Bilgisayar {(int)(DateTime.Now - bt).TotalDays} gündür yeniden başlatılmadı", "Yeniden başlatmak belleği temizler ve bekleyen güncellemeleri tamamlar.", blue));
+            tips.Add(new(Trf("Bilgisayar {0} gündür yeniden başlatılmadı", (int)(DateTime.Now - bt).TotalDays), Tr("Yeniden başlatmak belleği temizler ve bekleyen güncellemeleri tamamlar."), blue));
 
         var (total, avail) = SystemInfo.Memory();
         if (total > 0 && (total - avail) * 100.0 / total > 85)
-            tips.Add(new("Bellek kullanımı yüksek", "Çalışan İşlemler sayfasından en çok bellek kullanan programları görebilirsin.", yellow));
+            tips.Add(new(Tr("Bellek kullanımı yüksek"), Tr("Çalışan İşlemler sayfasından en çok bellek kullanan programları görebilirsin."), yellow));
         if (total > 0 && total < 7.5 * (1L << 30))
-            tips.Add(new($"RAM miktarı düşük ({Fmt.Bytes(total)})", "Günümüz programları için 16 GB önerilir; yükseltme belirgin hız kazandırır.", blue));
+            tips.Add(new(Trf("RAM miktarı düşük ({0})", Fmt.Bytes(total)), Tr("Günümüz programları için 16 GB önerilir; yükseltme belirgin hız kazandırır."), blue));
 
         if (hw.BatteryHealthPercent is int bh && bh < 70)
-            tips.Add(new($"Pil sağlığı %{bh}", "Pil orijinal kapasitesinin önemli kısmını kaybetmiş; değişim düşünülebilir.", yellow));
+            tips.Add(new(Trf("Pil sağlığı %{0}", bh), Tr("Pil orijinal kapasitesinin önemli kısmını kaybetmiş; değişim düşünülebilir."), yellow));
 
         if (tips.Count == 0)
-            tips.Add(new("Her şey yolunda görünüyor", "Belirgin bir sorun bulunamadı.", green));
+            tips.Add(new(Tr("Her şey yolunda görünüyor"), Tr("Belirgin bir sorun bulunamadı."), green));
         return tips;
     }
 
@@ -103,16 +103,16 @@ public partial class DashboardPage : UserControl
         double ramPct = total == 0 ? 0 : (total - avail) * 100.0 / total;
         var (down, up) = SystemInfo.Network();
 
-        CpuValue.Text = $"%{cpu:0}";
-        RamValue.Text = $"%{ramPct:0}";
-        RamDetail.Text = $"{Fmt.Bytes(total - avail)} / {Fmt.Bytes(total)} kullanımda";
+        CpuValue.Text = Trf("%{0:0}", cpu);
+        RamValue.Text = Trf("%{0:0}", ramPct);
+        RamDetail.Text = Trf("{0} / {1} kullanımda", Fmt.Bytes(total - avail), Fmt.Bytes(total));
         NetDown.Text = $"↓ {Fmt.Bytes((long)down)}/s";
-        NetUp.Text = $"↑ {Fmt.Bytes((long)up)}/s yükleme";
+        NetUp.Text = Trf("↑ {0}/s yükleme", Fmt.Bytes((long)up));
 
         var upt = TimeSpan.FromMilliseconds(Environment.TickCount64);
         Uptime.Text = Fmt.Duration(upt);
         if (DateTime.Now.Second % 5 == 0 || ProcCount.Text == " ")
-            ProcCount.Text = $"{Process.GetProcesses().Length} işlem çalışıyor";
+            ProcCount.Text = Trf("{0} işlem çalışıyor", Process.GetProcesses().Length);
 
         Push(_cpu, cpu, CpuLine, 100);
         Push(_ram, ramPct, RamLine, 100);

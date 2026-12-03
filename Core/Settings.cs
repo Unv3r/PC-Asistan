@@ -18,6 +18,8 @@ public class ProfileRule
 /// <summary>Kullanıcı tercihleri (%LocalAppData%\PCAsistan\settings.json).</summary>
 public class AppSettings
 {
+    /// <summary>"auto" (Windows dili), "tr" ya da "en".</summary>
+    public string Language { get; set; } = "auto";
     public bool TrayOnClose { get; set; } = true;
     public bool StartWithWindows { get; set; }
     public bool DiskWarnEnabled { get; set; } = true;

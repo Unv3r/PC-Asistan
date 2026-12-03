@@ -9,7 +9,9 @@ public class DlFile : Observable
     public string Name => System.IO.Path.GetFileName(Path);
     public long Size { get; init; }
     public DateTime Date { get; init; }
+    /// <summary>İç tür adı (Türkçe anahtar); ekranda <see cref="TypeText"/> gösterilir.</summary>
     public string Type { get; init; } = "";
+    public string TypeText => Tr(Type);
     public string Suggestion { get; set; } = "";
     public int Priority { get; set; }   // 0 = öneri yok, yüksek = silinmesi daha güvenli
     public string SizeText => Fmt.Bytes(Size);
@@ -41,13 +43,13 @@ public static class DownloadsService
     /// <summary>Türlere göre klasörlemede kullanılan alt klasör adları.</summary>
     public static string FolderFor(string type) => type switch
     {
-        "Kurulum" or "Android" => "Kurulum dosyaları",
-        "Arşiv" or "Disk kalıbı" => "Arşivler",
-        "Belge" => "Belgeler",
-        "Resim" => "Resimler",
-        "Video" => "Videolar",
-        "Müzik" => "Müzik",
-        "Torrent" => "Torrentler",
+        "Kurulum" or "Android" => Tr("Kurulum dosyaları"),
+        "Arşiv" or "Disk kalıbı" => Tr("Arşivler"),
+        "Belge" => Tr("Belgeler"),
+        "Resim" => Tr("Resimler"),
+        "Video" => Tr("Videolar"),
+        "Müzik" => Tr("Müzik"),
+        "Torrent" => Tr("Torrentler"),
         _ => ""
     };
 
@@ -73,7 +75,7 @@ public static class DownloadsService
             files.Add(new DlFile { Path = fi.FullName, Size = fi.Length, Date = fi.LastWriteTime > fi.CreationTime ? fi.LastWriteTime : fi.CreationTime, Type = TypeOf(fi.Extension) });
         }
 
-        progress?.Invoke("Kurulu programlar ve oyunlarla karşılaştırılıyor…");
+        progress?.Invoke(Tr("Kurulu programlar ve oyunlarla karşılaştırılıyor…"));
         var installed = new List<(string name, List<string> tokens)>();
         try { installed.AddRange(ProgramsService.Load().Select(p => (p.Name, Tokens(p.Name)))); } catch { }
         try { installed.AddRange(GamesService.Find().Select(g => (g.Name, Tokens(g.Name)))); } catch { }
@@ -86,20 +88,20 @@ public static class DownloadsService
             switch (f.Type)
             {
                 case "Yarım indirme":
-                    if (age > 1) { f.Suggestion = "Yarım kalmış indirme"; f.Priority = 3; }
+                    if (age > 1) { f.Suggestion = Tr("Yarım kalmış indirme"); f.Priority = 3; }
                     break;
                 case "Kurulum" or "Arşiv" or "Disk kalıbı" or "Android":
                 {
                     // Arşivlerde ad benzerliği zayıf kanıttır (ör. bir projenin simge paketi): yalnızca büyük arşivleri (oyun/program kurulumları) eşleştir
                     bool canMatch = f.Type is "Kurulum" or "Android" || f.Size > 200L << 20;
                     var match = canMatch ? Match(System.IO.Path.GetFileNameWithoutExtension(f.Name), installed) : null;
-                    if (match != null && age > 3) { f.Suggestion = $"Kurulu görünüyor: {match}"; f.Priority = f.Type == "Kurulum" ? 3 : 2; }
-                    else if (f.Type == "Kurulum" && age > 30) { f.Suggestion = $"Eski kurulum dosyası ({Fmt.Ago(f.Date)})"; f.Priority = 2; }
-                    else if (age > 180 && f.Size > 100L << 20) { f.Suggestion = "6 aydan eski büyük dosya"; f.Priority = 1; }
+                    if (match != null && age > 3) { f.Suggestion = Trf("Kurulu görünüyor: {0}", match); f.Priority = f.Type == "Kurulum" ? 3 : 2; }
+                    else if (f.Type == "Kurulum" && age > 30) { f.Suggestion = Trf("Eski kurulum dosyası ({0})", Fmt.Ago(f.Date)); f.Priority = 2; }
+                    else if (age > 180 && f.Size > 100L << 20) { f.Suggestion = Tr("6 aydan eski büyük dosya"); f.Priority = 1; }
                     break;
                 }
                 case "Torrent":
-                    if (age > 7) { f.Suggestion = "Torrent dosyası (indirme bittiyse gereksiz)"; f.Priority = 2; }
+                    if (age > 7) { f.Suggestion = Tr("Torrent dosyası (indirme bittiyse gereksiz)"); f.Priority = 2; }
                     break;
             }
         }
@@ -110,7 +112,7 @@ public static class DownloadsService
                          .Where(g => g.Count() > 1 && g.Any(f => Regex.IsMatch(f.Name, @" \(\d+\)(?=\.[^.]+$)")));
         foreach (var g in byKey)
             foreach (var dup in g.OrderBy(f => Regex.IsMatch(f.Name, @" \(\d+\)(?=\.[^.]+$)")).ThenBy(f => f.Date).Skip(1))
-                if (dup.Priority < 3) { dup.Suggestion = "Aynı dosya birden fazla indirilmiş"; dup.Priority = 3; }
+                if (dup.Priority < 3) { dup.Suggestion = Tr("Aynı dosya birden fazla indirilmiş"); dup.Priority = 3; }
 
         foreach (var f in files) f.Selected = f.Priority >= 2;
         return files.OrderByDescending(f => f.Priority).ThenByDescending(f => f.Size).ToList();

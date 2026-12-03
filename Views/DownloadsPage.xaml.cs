@@ -18,17 +18,17 @@ public partial class DownloadsPage : UserControl
     private async Task LoadAsync()
     {
         _busy = true;
-        Summary.Text = "İndirilenler inceleniyor…";
+        Summary.Text = Tr("İndirilenler inceleniyor…");
         try
         {
             _files = await Task.Run(() => DownloadsService.Analyze(CancellationToken.None, s => Dispatcher.Invoke(() => Status.Text = s)));
             Apply();
             var sug = _files.Where(f => f.Priority > 0).ToList();
-            Summary.Text = $"İndirilenler: {Fmt.Bytes(_files.Sum(f => f.Size))} ({_files.Count} dosya) · " +
-                           (sug.Count == 0 ? "gereksiz görünen dosya yok" : $"{sug.Count} dosyada {Fmt.Bytes(sug.Sum(f => f.Size))} silinebilir");
-            Status.Text = "Önerilen dosyalar işaretlendi; listeden işaretleri değiştirebilirsin. Çift tıklayınca dosyanın yeri açılır.";
+            Summary.Text = Trf("İndirilenler: {0} ({1} dosya) · ", Fmt.Bytes(_files.Sum(f => f.Size)), _files.Count) +
+                           (sug.Count == 0 ? Tr("gereksiz görünen dosya yok") : Trf("{0} dosyada {1} silinebilir", sug.Count, Fmt.Bytes(sug.Sum(f => f.Size))));
+            Status.Text = Tr("Önerilen dosyalar işaretlendi; listeden işaretleri değiştirebilirsin. Çift tıklayınca dosyanın yeri açılır.");
         }
-        catch (Exception ex) { Summary.Text = "İncelenemedi: " + ex.Message; }
+        catch (Exception ex) { Summary.Text = Tr("İncelenemedi: ") + ex.Message; }
         finally { _busy = false; }
     }
 
@@ -47,15 +47,15 @@ public partial class DownloadsPage : UserControl
     {
         if (_busy) return;
         var sel = _files.Where(f => f.Selected).ToList();
-        if (sel.Count == 0) { Sys.Info("İşaretli dosya yok."); return; }
+        if (sel.Count == 0) { Sys.Info(Tr("İşaretli dosya yok.")); return; }
         long bytes = sel.Sum(f => f.Size);
-        if (!Sys.Confirm($"{sel.Count} dosya ({Fmt.Bytes(bytes)}) Geri Dönüşüm Kutusu'na gönderilecek.\n\nDevam edilsin mi?", "İndirilenleri temizle")) return;
+        if (!Sys.Confirm(Trf("{0} dosya ({1}) Geri Dönüşüm Kutusu'na gönderilecek.\n\nDevam edilsin mi?", sel.Count, Fmt.Bytes(bytes)), Tr("İndirilenleri temizle"))) return;
         _busy = true;
         var paths = sel.Select(f => f.Path).ToList();
         await Task.Run(() => RecycleBin.Send(paths));
-        ActionLog.Recycled(paths, bytes, "İndirilenler");
+        ActionLog.Recycled(paths, bytes, Tr("İndirilenler"));
         _busy = false;
-        Status.Text = $"✓ {sel.Count} dosya Geri Dönüşüm Kutusu'na gönderildi ({Fmt.Bytes(bytes)}).";
+        Status.Text = Trf("✓ {0} dosya Geri Dönüşüm Kutusu'na gönderildi ({1}).", sel.Count, Fmt.Bytes(bytes));
         await LoadAsync();
     }
 
@@ -64,17 +64,17 @@ public partial class DownloadsPage : UserControl
         if (_busy) return;
         var topLevel = _files.Where(f => DownloadsService.FolderFor(f.Type) != "" &&
                                          string.Equals(System.IO.Path.GetDirectoryName(f.Path), DownloadsService.Folder, StringComparison.OrdinalIgnoreCase)).ToList();
-        if (topLevel.Count == 0) { Sys.Info("Klasörlenecek dosya yok; İndirilenler zaten düzenli."); return; }
-        var groups = string.Join("\n", topLevel.GroupBy(f => DownloadsService.FolderFor(f.Type)).Select(g => $"•  {g.Key}: {g.Count()} dosya"));
-        if (!Sys.Confirm($"İndirilenler'in ana klasöründeki {topLevel.Count} dosya şu alt klasörlere taşınacak:\n\n{groups}\n\nİşlem Geçmişi'nden geri alınabilir. Devam edilsin mi?", "Türlere göre klasörle"))
+        if (topLevel.Count == 0) { Sys.Info(Tr("Klasörlenecek dosya yok; İndirilenler zaten düzenli.")); return; }
+        var groups = string.Join("\n", topLevel.GroupBy(f => DownloadsService.FolderFor(f.Type)).Select(g => Trf("•  {0}: {1} dosya", g.Key, g.Count())));
+        if (!Sys.Confirm(Trf("İndirilenler'in ana klasöründeki {0} dosya şu alt klasörlere taşınacak:\n\n{1}\n\nİşlem Geçmişi'nden geri alınabilir. Devam edilsin mi?", topLevel.Count, groups), Tr("Türlere göre klasörle")))
             return;
         _busy = true;
         var moved = await Task.Run(() => DownloadsService.Organize(topLevel));
         if (moved.Count > 0)
-            ActionLog.Add(ActionKind.Moved, $"İndirilenler düzenlendi: {moved.Count} dosya alt klasörlere taşındı", DownloadsService.Folder,
+            ActionLog.Add(ActionKind.Moved, Trf("İndirilenler düzenlendi: {0} dosya alt klasörlere taşındı", moved.Count), DownloadsService.Folder,
                           moved.SelectMany(m => new[] { m.from, m.to }));
         _busy = false;
-        Status.Text = $"✓ {moved.Count} dosya klasörlendi.";
+        Status.Text = Trf("✓ {0} dosya klasörlendi.", moved.Count);
         await LoadAsync();
     }
 }

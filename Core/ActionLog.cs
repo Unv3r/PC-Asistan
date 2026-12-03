@@ -20,9 +20,9 @@ public class ActionEntry
     public bool CanUndo => !Undone && Kind is ActionKind.Recycled or ActionKind.Moved or ActionKind.StartupToggle
                                          or ActionKind.ServiceStartMode or ActionKind.TaskToggle or ActionKind.Relocated;
     public string TimeText => Time.ToString("dd.MM.yyyy HH:mm");
-    public string StateText => Undone ? "Geri alındı" : CanUndo ? "Geri alınabilir" : Kind switch
+    public string StateText => Undone ? Tr("Geri alındı") : CanUndo ? Tr("Geri alınabilir") : Kind switch
     {
-        ActionKind.Deleted or ActionKind.Cleanup => "Kalıcı",
+        ActionKind.Deleted or ActionKind.Cleanup => Tr("Kalıcı"),
         _ => "–"
     };
     public string Icon => Kind switch
@@ -82,7 +82,7 @@ public static class ActionLog
     {
         var p = paths.ToList();
         if (p.Count == 0) return;
-        Add(ActionKind.Recycled, $"{p.Count} dosya Geri Dönüşüm Kutusu'na taşındı ({Fmt.Bytes(bytes)})", where, p);
+        Add(ActionKind.Recycled, Trf("{0} dosya Geri Dönüşüm Kutusu'na taşındı ({1})", p.Count, Fmt.Bytes(bytes)), where, p);
     }
 
     /// <summary>Geri alır; başarısızsa açıklama döndürür.</summary>
@@ -92,11 +92,11 @@ public static class ActionLog
         {
             ActionKind.Recycled => UndoRecycle(e.Data),
             ActionKind.Moved => UndoMove(e.Data),
-            ActionKind.StartupToggle => StartupService.SetRaw(e.Data[0], e.Data[1], e.Data[2], e.Data[3] == "1") ? null : "Başlangıç ayarı değiştirilemedi (yönetici modu gerekebilir).",
+            ActionKind.StartupToggle => StartupService.SetRaw(e.Data[0], e.Data[1], e.Data[2], e.Data[3] == "1") ? null : Tr("Başlangıç ayarı değiştirilemedi (yönetici modu gerekebilir)."),
             ActionKind.ServiceStartMode => ServicesService.SetStartMode(e.Data[0], e.Data[1]),
             ActionKind.TaskToggle => TasksService.SetEnabled(e.Data[0], e.Data[1] == "1"),
             ActionKind.Relocated => RelocateService.MoveBack(e.Data[0], e.Data[1], log: false),
-            _ => "Bu işlem geri alınamaz."
+            _ => Tr("Bu işlem geri alınamaz.")
         };
         if (error == null)
         {
@@ -117,7 +117,7 @@ public static class ActionLog
             try { File.Move(data[i + 1], data[i]); }
             catch { fail++; }
         }
-        return fail == 0 ? null : $"{fail} dosya geri taşınamadı (yeni yerinde bulunamadı veya eski yerde aynı adlı dosya var).";
+        return fail == 0 ? null : Trf("{0} dosya geri taşınamadı (yeni yerinde bulunamadı veya eski yerde aynı adlı dosya var).", fail);
     }
 
     // ---- Geri Dönüşüm Kutusu'ndan geri yükleme ($I / $R dosyaları) ----
@@ -142,7 +142,7 @@ public static class ActionLog
                 {
                     var target = original;
                     if (File.Exists(target) || Directory.Exists(target))
-                        target = Path.Combine(Path.GetDirectoryName(original)!, Path.GetFileNameWithoutExtension(original) + " (geri yüklendi)" + Path.GetExtension(original));
+                        target = Path.Combine(Path.GetDirectoryName(original)!, Path.GetFileNameWithoutExtension(original) + Tr(" (geri yüklendi)") + Path.GetExtension(original));
                     Directory.CreateDirectory(Path.GetDirectoryName(target)!);
                     if (Directory.Exists(data)) Directory.Move(data, target); else File.Move(data, target);
                     File.Delete(info);
@@ -152,8 +152,8 @@ public static class ActionLog
                 catch { }
             }
         }
-        if (restored == 0) return "Dosyalar Geri Dönüşüm Kutusu'nda bulunamadı (kutu boşaltılmış olabilir).";
-        return wanted.Count == 0 ? null : $"{restored} dosya geri yüklendi, {wanted.Count} dosya bulunamadı.";
+        if (restored == 0) return Tr("Dosyalar Geri Dönüşüm Kutusu'nda bulunamadı (kutu boşaltılmış olabilir).");
+        return wanted.Count == 0 ? null : Trf("{0} dosya geri yüklendi, {1} dosya bulunamadı.", restored, wanted.Count);
     }
 
     private static string? ReadOriginalPath(string infoFile)

@@ -15,10 +15,10 @@ public class BackupVersion
     public DateTime Modified { get; init; }
     public bool DeletedFromSource { get; init; }
     public string Name => Path.GetFileName(RelPath);
-    public string VersionText => IsCurrent ? "Son yedek" : $"Eski sürüm ({Stamp:dd.MM.yyyy HH:mm} öncesi)";
+    public string VersionText => IsCurrent ? Tr("Son yedek") : Trf("Eski sürüm ({0:dd.MM.yyyy HH:mm} öncesi)", Stamp);
     public string SizeText => Fmt.Bytes(Size);
     public string ModifiedText => Modified.ToString("dd.MM.yyyy HH:mm");
-    public string StateText => DeletedFromSource ? "Bilgisayardan silinmiş" : "";
+    public string StateText => DeletedFromSource ? Tr("Bilgisayardan silinmiş") : "";
     public DateTime SortTime => Stamp ?? Modified;
 }
 
@@ -50,13 +50,13 @@ public static class BackupService
         var sys = Path.GetPathRoot(Environment.SystemDirectory)!;
         var d = DriveInfo.GetDrives().Where(x => x.IsReady && x.DriveType == DriveType.Fixed && !x.Name.Equals(sys, StringComparison.OrdinalIgnoreCase))
                          .OrderByDescending(x => x.AvailableFreeSpace).FirstOrDefault();
-        return d == null ? "" : Path.Combine(d.RootDirectory.FullName, "PC Asistan", "Yedek");
+        return d == null ? "" : Path.Combine(d.RootDirectory.FullName, "PC Asistan", Tr("Yedek"));
     }
 
     public static string Target => string.IsNullOrWhiteSpace(AppSettings.Current.BackupTarget) ? DefaultTarget() : AppSettings.Current.BackupTarget;
     public static List<string> Sources => AppSettings.Current.BackupSources.Count > 0 ? AppSettings.Current.BackupSources : DefaultSources();
-    private static string CurrentDir(string target) => Path.Combine(target, "Güncel");
-    private static string OldDir(string target) => Path.Combine(target, "Önceki");
+    private static string CurrentDir(string target) => Path.Combine(target, Tr("Güncel"));
+    private static string OldDir(string target) => Path.Combine(target, Tr("Önceki"));
 
     private static Manifest LoadManifest(string target)
     {
@@ -72,7 +72,7 @@ public static class BackupService
         var existing = m.Sources.FirstOrDefault(kv => kv.Value.Equals(source, StringComparison.OrdinalIgnoreCase)).Key;
         if (existing != null) return existing;
         var baseName = Path.GetFileName(source.TrimEnd('\\'));
-        if (string.IsNullOrEmpty(baseName)) baseName = source[..1] + " sürücüsü";
+        if (string.IsNullOrEmpty(baseName)) baseName = source[..1] + Tr(" sürücüsü");
         var key = baseName; int n = 2;
         while (m.Sources.ContainsKey(key)) key = $"{baseName} ({n++})";
         m.Sources[key] = source;
@@ -81,16 +81,16 @@ public static class BackupService
 
     public static BackupResult Run(Action<string>? progress, CancellationToken ct)
     {
-        if (Running) return new(0, 0, 0, 0, 0, TimeSpan.Zero, "Yedekleme zaten çalışıyor.");
+        if (Running) return new(0, 0, 0, 0, 0, TimeSpan.Zero, Tr("Yedekleme zaten çalışıyor."));
         Running = true;
         var sw = Stopwatch.StartNew();
         int copied = 0, updated = 0, removed = 0, errors = 0; long bytes = 0;
         try
         {
             var target = Target;
-            if (target == "") return new(0, 0, 0, 0, 0, sw.Elapsed, "Yedek için ikinci bir sürücü bulunamadı. Hedef klasörü elle seç.");
+            if (target == "") return new(0, 0, 0, 0, 0, sw.Elapsed, Tr("Yedek için ikinci bir sürücü bulunamadı. Hedef klasörü elle seç."));
             var root = Path.GetPathRoot(target);
-            if (root == null || !Directory.Exists(root)) return new(0, 0, 0, 0, 0, sw.Elapsed, $"Hedef sürücü ({root}) takılı değil.");
+            if (root == null || !Directory.Exists(root)) return new(0, 0, 0, 0, 0, sw.Elapsed, Trf("Hedef sürücü ({0}) takılı değil.", root));
             Directory.CreateDirectory(target);
             var m = LoadManifest(target);
             var stamp = DateTime.Now.ToString("yyyy-MM-dd HHmm");
@@ -103,7 +103,7 @@ public static class BackupService
                 var key = KeyFor(m, src);
                 var dstRoot = Path.Combine(cur, key);
                 var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-                progress?.Invoke($"{src} yedekleniyor…");
+                progress?.Invoke(Trf("{0} yedekleniyor…", src));
                 foreach (var f in Walk(src, target))
                 {
                     ct.ThrowIfCancellationRequested();
@@ -125,7 +125,7 @@ public static class BackupService
                         else copied++;
                         File.Copy(f.FullName, dst, true);
                         bytes += f.Length;
-                        if ((copied + updated) % 50 == 0) progress?.Invoke($"{copied + updated:N0} dosya kopyalandı ({Fmt.Bytes(bytes)})…");
+                        if ((copied + updated) % 50 == 0) progress?.Invoke(Trf("{0:N0} dosya kopyalandı ({1})…", copied + updated, Fmt.Bytes(bytes)));
                     }
                     catch (IOException) { errors++; }
                     catch (UnauthorizedAccessException) { errors++; }
@@ -155,11 +155,11 @@ public static class BackupService
             Prune(target);
             var s = AppSettings.Current;
             s.LastBackup = DateTime.Now;
-            s.LastBackupSummary = $"{copied:N0} yeni, {updated:N0} değişen, {removed:N0} silinen dosya" + (errors > 0 ? $", {errors} dosya kullanımda olduğu için atlandı" : "");
+            s.LastBackupSummary = Trf("{0:N0} yeni, {1:N0} değişen, {2:N0} silinen dosya", copied, updated, removed) + (errors > 0 ? Trf(", {0} dosya kullanımda olduğu için atlandı", errors) : "");
             s.Save();
             return new(copied, updated, removed, errors, bytes, sw.Elapsed, null);
         }
-        catch (OperationCanceledException) { return new(copied, updated, removed, errors, bytes, sw.Elapsed, "Durduruldu."); }
+        catch (OperationCanceledException) { return new(copied, updated, removed, errors, bytes, sw.Elapsed, Tr("Durduruldu.")); }
         catch (Exception ex) { return new(copied, updated, removed, errors, bytes, sw.Elapsed, ex.Message); }
         finally { Running = false; }
     }
@@ -266,14 +266,14 @@ public static class BackupService
     {
         try
         {
-            if (!File.Exists(v.BackupPath)) return "Yedekteki dosya bulunamadı.";
+            if (!File.Exists(v.BackupPath)) return Tr("Yedekteki dosya bulunamadı.");
             Directory.CreateDirectory(Path.GetDirectoryName(v.Original)!);
             if (File.Exists(v.Original))
             {
-                if (!RecycleBin.Send(new[] { v.Original })) return "Mevcut dosya kenara alınamadı (açık olabilir).";
+                if (!RecycleBin.Send(new[] { v.Original })) return Tr("Mevcut dosya kenara alınamadı (açık olabilir).");
             }
             File.Copy(v.BackupPath, v.Original, false);
-            ActionLog.Add(ActionKind.Other, $"Yedekten geri yüklendi: {Path.GetFileName(v.Original)}", $"{v.VersionText} → {v.Original}");
+            ActionLog.Add(ActionKind.Other, Trf("Yedekten geri yüklendi: {0}", Path.GetFileName(v.Original)), $"{v.VersionText} → {v.Original}");
             return null;
         }
         catch (Exception ex) { return ex.Message; }
