@@ -13,11 +13,18 @@ The interface is available in **English** and **Turkish**. It follows the Window
 
 ## Download
 
-1. Download **PCAsistan-…-win-x64.exe** from the [latest release](https://github.com/Unv3r/PC-Asistan/releases/latest). It's a portable single file: there is no setup, nothing to install and no .NET runtime needed.
-2. Put it in a folder you like (e.g. `Documents\PC Asistan`) and double-click it.
-3. The executable isn't code-signed, so Windows SmartScreen may say *“Windows protected your PC”* the first time. Click **More info > Run anyway**.
+From the [latest release](https://github.com/Unv3r/PC-Asistan/releases/latest), pick one:
 
-Settings and history are stored in `%LocalAppData%\PCAsistan`; to remove the app, delete the exe and that folder.
+| File | What it does |
+|---|---|
+| **PCAsistan-…-Setup.exe** (recommended) | Installs for your user account (no admin rights needed): Start menu shortcut, optional desktop shortcut, and an entry in *Settings > Apps* to uninstall it. Run a newer Setup to update. |
+| **PCAsistan-…-win-x64.exe** | Portable: no installation, just double-click it. Keep it in a folder you like. |
+
+Both are the same self-contained program; no .NET runtime is needed.
+
+The files aren't code-signed, so Windows SmartScreen may say *“Windows protected your PC”* the first time. Click **More info > Run anyway**.
+
+Settings and history are stored in `%LocalAppData%\PCAsistan`. Uninstalling asks whether to delete them too; for the portable version, delete the exe and that folder.
 
 ## Building from source
 

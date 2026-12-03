@@ -35,6 +35,23 @@ public partial class App : Application
         if (wait != null && int.TryParse(wait[7..], out var oldPid))
             try { using var old = System.Diagnostics.Process.GetProcessById(oldPid); old.WaitForExit(15000); } catch { }
 
+        // Kaldırma (Windows Ayarlar > Uygulamalar) ve kurulum ("…Setup.exe" adıyla ya da --install ile açılınca)
+        if (args.Contains("--uninstall"))
+        {
+            ShutdownMode = ShutdownMode.OnExplicitShutdown;
+            Installer.Uninstall();
+            Shutdown();
+            return;
+        }
+        if (Installer.IsSetupLaunch(args))
+        {
+            ShutdownMode = ShutdownMode.OnMainWindowClose;
+            var setup = new PCAsistan.Views.SetupWindow();
+            MainWindow = setup;
+            setup.Show();
+            return;
+        }
+
         // Zamanlanmış görevden gelen sessiz temizlik
         if (args.Contains("--auto-clean"))
         {

@@ -10,11 +10,18 @@ Windows için bilgisayar bakım ve analiz programı (.NET 10, WPF, koyu tema). A
 
 ## İndirme
 
-1. [Son sürüm](https://github.com/Unv3r/PC-Asistan/releases/latest) sayfasından **PCAsistan-…-win-x64.exe** dosyasını indir. Taşınabilir tek dosyadır: kurulum sihirbazı yoktur, .NET de gerekmez.
-2. İstediğin bir klasöre koy (ör. `Belgeler\PC Asistan`) ve çift tıkla.
-3. Program dijital imzalı olmadığı için ilk açılışta Windows SmartScreen *“Windows bilgisayarınızı korudu”* diyebilir. **Ek bilgi > Yine de çalıştır**'a tıkla.
+[Son sürüm](https://github.com/Unv3r/PC-Asistan/releases/latest) sayfasından birini seç:
 
-Ayarlar ve geçmiş `%LocalAppData%\PCAsistan` içinde tutulur; kaldırmak için exe dosyasını ve bu klasörü silmen yeterli.
+| Dosya | Ne yapar |
+|---|---|
+| **PCAsistan-…-Setup.exe** (önerilen) | Kullanıcı hesabına kurar (yönetici izni gerekmez): Başlat menüsü kısayolu, isteğe bağlı masaüstü kısayolu ve *Ayarlar > Uygulamalar*'dan kaldırma. Güncellemek için yeni Setup'ı çalıştırman yeterli. |
+| **PCAsistan-…-win-x64.exe** | Taşınabilir: kurulum yok, çift tıklayıp kullanırsın. İstediğin bir klasörde tut. |
+
+İkisi de aynı, kendi içinde tam programdır; .NET kurmak gerekmez.
+
+Dosyalar dijital imzalı olmadığı için ilk açılışta Windows SmartScreen *“Windows bilgisayarınızı korudu”* diyebilir. **Ek bilgi > Yine de çalıştır**'a tıkla.
+
+Ayarlar ve geçmiş `%LocalAppData%\PCAsistan` içinde tutulur. Kaldırırken bunların da silinip silinmeyeceği sorulur; taşınabilir sürümde exe'yi ve bu klasörü silmen yeterli.
 
 ## Kaynaktan çalıştırma
 
