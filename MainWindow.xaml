@@ -89,6 +89,7 @@
 
                         <TextBlock Text="ARAÇLAR" Style="{StaticResource NavHeader}"/>
                         <RadioButton Style="{StaticResource Nav}" Tag="&#xE9E9;" Content="İnce Ayarlar" CommandParameter="tweaks"/>
+                        <RadioButton Style="{StaticResource Nav}" Tag="&#xE74D;" Content="Kayıt Defteri Kalıntıları" CommandParameter="regleft"/>
                         <RadioButton Style="{StaticResource Nav}" Tag="&#xE713;" Content="Otomasyon ve Ayarlar" CommandParameter="auto"/>
                         <RadioButton Style="{StaticResource Nav}" Tag="&#xE8A5;" Content="Rapor Oluştur" CommandParameter="report"/>
                         <RadioButton Style="{StaticResource Nav}" Tag="&#xE81C;" Content="İşlem Geçmişi" CommandParameter="history"/>

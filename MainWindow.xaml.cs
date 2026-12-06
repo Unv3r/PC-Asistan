@@ -63,6 +63,7 @@ public partial class MainWindow : Window
                 "docker" => new DockerPage(),
                 "internet" => new InternetPage(),
                 "tweaks" => new TweaksPage(),
+                "regleft" => new RegistryLeftoversPage(),
                 _ => new DashboardPage()
             };
             Loc.Attach(page);

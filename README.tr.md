@@ -1,4 +1,4 @@
-# PC Asistan 4.2
+# PC Asistan 4.3
 
 [English](README.md) · **Türkçe**
 
@@ -74,6 +74,7 @@ Tamamen kapatmak için tepsi simgesine sağ tıklayıp **Çıkış**'ı seç.
 | İnternet ve Wi-Fi | Wi-Fi sinyali, bant ve kanal yoğunluğu, canlı gecikme/kopma grafiği, en hızlı DNS sunucusunu bulma (yönetici modunda tek tıkla ayarlama), hız testi |
 | Ekran Süresi | Hangi programın ne kadar kullanıldığı; günlük, saatlik ve 14 günlük grafikler (yalnızca bu bilgisayarda tutulur); **odak modu** (seçilen programları/siteleri belirli süre engeller) ve **mola hatırlatıcı** (20-20-20 göz kuralı dahil) |
 | İnce Ayarlar | En çok yapılan kayıt defteri (regedit) değişiklikleri açıklamalı aç/kapa düğmeleri olarak (dosya uzantıları, klasik sağ tık menüsü, Başlat aramasında Bing, reklam ve öneriler, Copilot, fare ivmesi, Game DVR, hızlı başlatma…); her değişiklik .reg dosyasına yedeklenir ve İşlem Geçmişi'nden geri alınabilir |
+| Kayıt Defteri Kalıntıları | Kaldırılmış programların bıraktığı anahtarları bulur (programından iz kalmamış ayar anahtarları, bozuk Uygulamalar kayıtları, bozuk program yolları); temkinlidir, her anahtar silinmeden önce .reg dosyasına yedeklenir ve İşlem Geçmişi'nden geri yüklenebilir |
 | Otomasyon ve Ayarlar | Tepsi davranışı, Windows ile başlama, disk doluluk uyarısı, **ani disk dolması alarmı**, haftalık otomatik temizlik, oyun modu, **otomatik güç profilleri** (program açıkken / pilde / saat aralığında güç modu), mini izleme penceresi, telefona bildirim ve **telefondan komut** (PIN ile: durum, temizle, yedekle, kilitle, uyku, kapat) |
 | Rapor Oluştur | Bilgisayarın durumunu tek bir HTML raporunda toplar (`Belgeler\PC Asistan Raporları`) |
 | İşlem Geçmişi | Yapılan tüm değişiklikler; geri alınabilenleri tek tıkla geri alma |
