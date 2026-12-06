@@ -80,6 +80,7 @@ Closing the window keeps the app running in the system tray (configurable). To q
 | Network Usage | Which program connects where; in admin mode per-app download/upload speed and totals |
 | Internet and Wi-Fi | Signal, band and channel congestion, live latency/drop chart, fastest DNS finder (one-click apply in admin mode), speed test |
 | Screen Time | Time spent per app; daily, hourly and 14-day charts (stored only on this PC); **focus mode** (blocks chosen apps/sites for a while) and **break reminders** (including the 20-20-20 eye rule) |
+| Tweaks | The most common regedit changes as explained on/off switches (file extensions, classic right-click menu, Bing in Start search, ads and suggestions, Copilot, mouse acceleration, Game DVR, Fast Startup…); every change is backed up to a .reg file and undoable from Action History |
 | Automation & Settings | Language, tray behavior, start with Windows, low disk warning, **sudden disk fill alarm**, weekly automatic cleanup, game mode, **automatic power profiles**, mini monitor window, phone notifications and **phone commands** (with a PIN: status, clean, backup, lock, sleep, shut down) |
 | Create Report | Collects the PC's state in a single HTML report |
 | Action History | Every change made; undo the undoable ones in one click |

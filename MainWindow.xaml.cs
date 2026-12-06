@@ -62,6 +62,7 @@ public partial class MainWindow : Window
                 "ports" => new PortsPage(),
                 "docker" => new DockerPage(),
                 "internet" => new InternetPage(),
+                "tweaks" => new TweaksPage(),
                 _ => new DashboardPage()
             };
             Loc.Attach(page);

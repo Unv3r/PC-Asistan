@@ -5,7 +5,7 @@ using System.Text.Json;
 
 namespace PCAsistan.Core;
 
-public enum ActionKind { Recycled, Moved, Deleted, Cleanup, StartupToggle, ServiceStartMode, ServiceState, TaskToggle, Uninstall, ProcessKill, VhdCompact, Other, Relocated }
+public enum ActionKind { Recycled, Moved, Deleted, Cleanup, StartupToggle, ServiceStartMode, ServiceState, TaskToggle, Uninstall, ProcessKill, VhdCompact, Other, Relocated, Tweak }
 
 public class ActionEntry
 {
@@ -18,7 +18,7 @@ public class ActionEntry
     public bool Undone { get; set; }
 
     public bool CanUndo => !Undone && Kind is ActionKind.Recycled or ActionKind.Moved or ActionKind.StartupToggle
-                                         or ActionKind.ServiceStartMode or ActionKind.TaskToggle or ActionKind.Relocated;
+                                         or ActionKind.ServiceStartMode or ActionKind.TaskToggle or ActionKind.Relocated or ActionKind.Tweak;
     public string TimeText => Time.ToString("dd.MM.yyyy HH:mm");
     public string StateText => Undone ? Tr("Geri alındı") : CanUndo ? Tr("Geri alınabilir") : Kind switch
     {
@@ -96,6 +96,7 @@ public static class ActionLog
             ActionKind.ServiceStartMode => ServicesService.SetStartMode(e.Data[0], e.Data[1]),
             ActionKind.TaskToggle => TasksService.SetEnabled(e.Data[0], e.Data[1] == "1"),
             ActionKind.Relocated => RelocateService.MoveBack(e.Data[0], e.Data[1], log: false),
+            ActionKind.Tweak => TweakService.Undo(e.Data),
             _ => Tr("Bu işlem geri alınamaz.")
         };
         if (error == null)
