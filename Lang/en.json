@@ -2220,5 +2220,18 @@
  "Gizli Alan": "Hidden Space",
  "Eski Profiller": "Old Profiles",
  "Sanal Diskler": "Virtual Disks",
- "Uykuda Pil": "Sleep Drain"
+ "Uykuda Pil": "Sleep Drain",
+ "KAPAT DEYİNCE TAM KAPANMA": "FULL SHUTDOWN WHEN YOU SHUT DOWN",
+ "✓ Açık: “Kapat” deyince bilgisayar tamamen kapanıyor.": "✓ On: “Shut down” turns the PC fully off.",
+ "Hazırda bekletme kapalı olduğu için hızlı başlatma zaten çalışmıyor.": "Hibernation is off, so Fast Startup isn't working anyway.",
+ "Hızlı başlatma kapalı. Her açılış temiz bir başlangıçtır; açılış birkaç saniye uzun sürebilir.": "Fast Startup is off. Every start is a clean boot; startup may take a few seconds longer.",
+ "Hızlı başlatmayı geri aç": "Turn Fast Startup back on",
+ "Kapalı: “Kapat” deyince Windows tam kapanmıyor (hızlı başlatma açık).": "Off: “Shut down” doesn't fully turn Windows off (Fast Startup is on).",
+ "Windows kapanırken sistemi hazırda bekletmeye benzer şekilde kaydeder, böylece daha hızlı açılır. Ama sürücü ve güncelleme sorunları kapatıp açmakla düzelmez, açık kalma süresi hiç sıfırlanmaz. Yeniden Başlat her zaman tam kapatır.": "When shutting down, Windows saves the system much like hibernation so it starts faster. But driver and update problems aren't fixed by turning it off and on, and uptime never resets. Restart always does a full shutdown.",
+ "Tam kapatmayı aç": "Turn on full shutdown",
+ "Değiştirmek için yönetici modu gerekir.": "Changing it needs admin mode.",
+ "Bu ayar için yönetici modu gerekir. PC Asistan yönetici olarak yeniden açılsın mı?": "This setting needs admin mode. Reopen PC Asistan as administrator?",
+ "Tam kapatma": "Full shutdown",
+ "✓ Tam kapatma açıldı. Bir dahaki “Kapat”tan itibaren bilgisayar tamamen kapanacak. İşlem Geçmişi'nden geri alınabilir.": "✓ Full shutdown is on. From the next “Shut down”, the PC will turn fully off. This can be undone from Action History.",
+ "✓ Hızlı başlatma geri açıldı.": "✓ Fast Startup is back on."
 }

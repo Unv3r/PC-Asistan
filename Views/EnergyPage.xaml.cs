@@ -16,7 +16,63 @@ public partial class EnergyPage : UserControl
         AdminCard.Visibility = Sys.IsAdmin ? Visibility.Collapsed : Visibility.Visible;
         DisableWakeBtn.Visibility = Sys.IsAdmin ? Visibility.Visible : Visibility.Collapsed;
         if (!Sys.IsAdmin) WakeDevNote.Text = Tr(WakeDevNote.Text) + Tr(" Buradan kapatmak için yönetici olarak başlat ya da Aygıt Yöneticisi'nde aygıtın Güç Yönetimi sekmesindeki kutuyu kaldır.");
-        Loaded += async (_, _) => { if (SleepGrid.ItemsSource == null) await LoadAsync(); };
+        Loaded += async (_, _) => { ShowShutdown(); if (SleepGrid.ItemsSource == null) await LoadAsync(); };
+    }
+
+    // ---- Full shutdown (Fast Startup off) ----
+    // Uses the same switch as Tweaks, so it is backed up and undoable from Action History.
+
+    private static Tweak FastStartupOff => TweakService.All().First(t => t.Id == "faststartup");
+
+    private static bool HibernationOn()
+    {
+        try
+        {
+            using var k = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(@"SYSTEM\CurrentControlSet\Control\Power");
+            return k?.GetValue("HibernateEnabled") is not int v || v != 0;
+        }
+        catch { return true; }
+    }
+
+    private void ShowShutdown()
+    {
+        bool full = TweakService.IsOn(FastStartupOff);
+        bool hib = HibernationOn();
+        if (full || !hib)
+        {
+            ShutdownState.Text = Tr("✓ Açık: “Kapat” deyince bilgisayar tamamen kapanıyor.");
+            ShutdownNote.Text = !hib && !full
+                ? Tr("Hazırda bekletme kapalı olduğu için hızlı başlatma zaten çalışmıyor.")
+                : Tr("Hızlı başlatma kapalı. Her açılış temiz bir başlangıçtır; açılış birkaç saniye uzun sürebilir.");
+            ShutdownBtn.Content = Tr("Hızlı başlatmayı geri aç");
+            ShutdownBtn.Style = (Style)FindResource("PlainBtn");
+            ShutdownBtn.Visibility = full ? Visibility.Visible : Visibility.Collapsed;
+        }
+        else
+        {
+            ShutdownState.Text = Tr("Kapalı: “Kapat” deyince Windows tam kapanmıyor (hızlı başlatma açık).");
+            ShutdownNote.Text = Tr("Windows kapanırken sistemi hazırda bekletmeye benzer şekilde kaydeder, böylece daha hızlı açılır. Ama sürücü ve güncelleme sorunları kapatıp açmakla düzelmez, açık kalma süresi hiç sıfırlanmaz. Yeniden Başlat her zaman tam kapatır.");
+            ShutdownBtn.Content = Tr("Tam kapatmayı aç");
+            ShutdownBtn.Style = (Style)FindResource("AccentBtn");
+            ShutdownBtn.Visibility = Visibility.Visible;
+        }
+        if (!Sys.IsAdmin) ShutdownNote.Text += " " + Tr("Değiştirmek için yönetici modu gerekir.");
+    }
+
+    private void Shutdown_Click(object sender, RoutedEventArgs e)
+    {
+        bool turnOn = !TweakService.IsOn(FastStartupOff);
+        if (!Sys.IsAdmin)
+        {
+            if (Sys.Confirm(Tr("Bu ayar için yönetici modu gerekir. PC Asistan yönetici olarak yeniden açılsın mı?"), Tr("Tam kapatma"))) Sys.RestartAsAdmin();
+            return;
+        }
+        var err = TweakService.Set(FastStartupOff, turnOn);
+        if (err != null) Sys.Info(err, Tr("Tam kapatma"));
+        else Sys.Info(turnOn
+            ? Tr("✓ Tam kapatma açıldı. Bir dahaki “Kapat”tan itibaren bilgisayar tamamen kapanacak. İşlem Geçmişi'nden geri alınabilir.")
+            : Tr("✓ Hızlı başlatma geri açıldı."), Tr("Tam kapatma"));
+        ShowShutdown();
     }
 
     private async Task LoadAsync()
