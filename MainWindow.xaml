@@ -54,9 +54,11 @@
                         <RadioButton Style="{StaticResource Nav}" Tag="&#xE945;" Content="Güç ve Uyku" CommandParameter="energy"/>
                         <RadioButton Style="{StaticResource Nav}" Tag="&#xE72E;" Content="Güvenlik ve Sürücüler" CommandParameter="security"/>
                         <RadioButton Style="{StaticResource Nav}" Tag="&#xE916;" Content="Açılış Süresi" CommandParameter="boot"/>
+                        <RadioButton Style="{StaticResource Nav}" Tag="&#xE7BA;" Content="Sorun Geçmişi" CommandParameter="problems"/>
 
                         <TextBlock Text="DEPOLAMA" Style="{StaticResource NavHeader}"/>
                         <RadioButton Style="{StaticResource Nav}" Tag="&#xEDA2;" Content="Depolama Analizi" CommandParameter="storage"/>
+                        <RadioButton Style="{StaticResource Nav}" Tag="&#xE890;" Content="Gizli Alan Kullanımı" CommandParameter="hidden"/>
                         <RadioButton Style="{StaticResource Nav}" Tag="&#xE74D;" Content="Temizlik" CommandParameter="clean"/>
                         <RadioButton Style="{StaticResource Nav}" Tag="&#xE823;" Content="Kullanılmayan Dosyalar" CommandParameter="old"/>
                         <RadioButton Style="{StaticResource Nav}" Tag="&#xE8C8;" Content="Kopya Dosyalar" CommandParameter="dupes"/>
@@ -66,6 +68,7 @@
                         <RadioButton Style="{StaticResource Nav}" Tag="&#xE8DE;" Content="Başka Sürücüye Taşı" CommandParameter="relocate"/>
                         <RadioButton Style="{StaticResource Nav}" Tag="&#xE777;" Content="Yedekleme" CommandParameter="backup"/>
                         <RadioButton Style="{StaticResource Nav}" Tag="&#xE7F8;" Content="Sanal Diskler (WSL)" CommandParameter="vhd"/>
+                        <RadioButton Style="{StaticResource Nav}" Tag="&#xE964;" Content="Sürücü Deposu" CommandParameter="drivers"/>
                         <RadioButton Style="{StaticResource Nav}" Tag="&#xE943;" Content="Geliştirici Temizliği" CommandParameter="dev"/>
                         <RadioButton Style="{StaticResource Nav}" Tag="&#xE945;" Content="Yapay Zekâ Modelleri" CommandParameter="ai"/>
 
@@ -90,6 +93,9 @@
                         <TextBlock Text="ARAÇLAR" Style="{StaticResource NavHeader}"/>
                         <RadioButton Style="{StaticResource Nav}" Tag="&#xE9E9;" Content="İnce Ayarlar" CommandParameter="tweaks"/>
                         <RadioButton Style="{StaticResource Nav}" Tag="&#xE74D;" Content="Kayıt Defteri Kalıntıları" CommandParameter="regleft"/>
+                        <RadioButton Style="{StaticResource Nav}" Tag="&#xE71B;" Content="Kırık Kayıtlar" CommandParameter="broken"/>
+                        <RadioButton Style="{StaticResource Nav}" Tag="&#xE8FD;" Content="Sağ Tık Menüsü" CommandParameter="ctxmenu"/>
+                        <RadioButton Style="{StaticResource Nav}" Tag="&#xE756;" Content="PATH ve Ortam Değişkenleri" CommandParameter="env"/>
                         <RadioButton Style="{StaticResource Nav}" Tag="&#xE713;" Content="Otomasyon ve Ayarlar" CommandParameter="auto"/>
                         <RadioButton Style="{StaticResource Nav}" Tag="&#xE8A5;" Content="Rapor Oluştur" CommandParameter="report"/>
                         <RadioButton Style="{StaticResource Nav}" Tag="&#xE81C;" Content="İşlem Geçmişi" CommandParameter="history"/>

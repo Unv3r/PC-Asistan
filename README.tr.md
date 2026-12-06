@@ -1,4 +1,4 @@
-# PC Asistan 4.4
+# PC Asistan 4.5
 
 [English](README.md) · **Türkçe**
 
@@ -75,6 +75,12 @@ Tamamen kapatmak için tepsi simgesine sağ tıklayıp **Çıkış**'ı seç.
 | Ekran Süresi | Hangi programın ne kadar kullanıldığı; günlük, saatlik ve 14 günlük grafikler (yalnızca bu bilgisayarda tutulur); **odak modu** (seçilen programları/siteleri belirli süre engeller) ve **mola hatırlatıcı** (20-20-20 göz kuralı dahil) |
 | İnce Ayarlar | En çok yapılan kayıt defteri (regedit) değişiklikleri açıklamalı aç/kapa düğmeleri olarak (dosya uzantıları, klasik sağ tık menüsü, Başlat aramasında Bing, reklam ve öneriler, Copilot, fare ivmesi, Game DVR, hızlı başlatma…); her değişiklik .reg dosyasına yedeklenir ve İşlem Geçmişi'nden geri alınabilir |
 | Kayıt Defteri Kalıntıları | Kaldırılmış programların bıraktığı anahtarları bulur (programından iz kalmamış ayar anahtarları, bozuk Uygulamalar kayıtları, bozuk program yolları); temkinlidir, her anahtar silinmeden önce .reg dosyasına yedeklenir ve İşlem Geçmişi'nden geri yüklenebilir |
+| Kırık Kayıtlar | Silinmiş programları gösteren kısayollar, zamanlanmış görevler, hizmetler, güvenlik duvarı kuralları ve “Birlikte aç” kayıtları ile uzun süredir kullanılmayan ağ profilleri; hepsi yedeklenir ve geri alınabilir |
+| Sağ Tık Menüsü | Programların sağ tık menüsüne eklediği öğeleri listeler; kapatıp açabilirsin (hiçbir şey silinmez) ya da bozukları kaldırabilirsin |
+| PATH ve Ortam Değişkenleri | PATH'teki silinmiş ve tekrar eden klasörler, silinmiş klasörü gösteren değişkenler ve bir komutun (python, node, git…) hangi kopyasının çalıştığı |
+| Sürücü Deposu | Güncellemelerden kalan eski sürücü paketleri ve bağlı olmayan aygıt kayıtları; Windows'un kendi pnputil aracıyla kaldırılır |
+| Sorun Geçmişi | Olay günlüklerinden son 30 günün çökmeleri, donmaları, beklenmedik kapanmaları, mavi ekranları, disk ve donanım hataları; sade dille ve ne yapılacağıyla |
+| Gizli Alan Kullanımı | Geri yükleme alanı (boyut sınırıyla), bileşen deposu temizliği (DISM), C:\Windows\Installer'daki sahipsiz dosyalar (silinmez, taşınır), arama dizini ve büyük sistem dosyaları |
 | Otomasyon ve Ayarlar | Tepsi davranışı, Windows ile başlama, disk doluluk uyarısı, **ani disk dolması alarmı**, haftalık otomatik temizlik, oyun modu, **otomatik güç profilleri** (program açıkken / pilde / saat aralığında güç modu), mini izleme penceresi, telefona bildirim ve **telefondan komut** (PIN ile: durum, temizle, yedekle, kilitle, uyku, kapat) |
 | Rapor Oluştur | Bilgisayarın durumunu tek bir HTML raporunda toplar (`Belgeler\PC Asistan Raporları`) |
 | İşlem Geçmişi | Yapılan tüm değişiklikler; geri alınabilenleri tek tıkla geri alma |

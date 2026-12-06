@@ -133,6 +133,12 @@ public partial class MainWindow : Window
                 "internet" => new InternetPage(),
                 "tweaks" => new TweaksPage(),
                 "regleft" => new RegistryLeftoversPage(),
+                "problems" => ProblemHistoryPage.Create(),
+                "hidden" => new HiddenSpacePage(),
+                "drivers" => DriverStorePage.Create(),
+                "broken" => BrokenEntriesPage.Create(),
+                "ctxmenu" => ContextMenuPage.Create(),
+                "env" => EnvPage.Create(),
                 _ => new DashboardPage()
             };
             Loc.Attach(page);
