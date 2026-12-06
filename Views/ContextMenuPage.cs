@@ -38,7 +38,7 @@ public static class ContextMenuPage
             }
         },
         footer: Tr("Windows 11'de bu öğeler “Daha fazla seçenek göster” altındaki klasik menüde görünür. Windows'un kendi öğeleri listelenmez. Eklenti satırlarını kapatmak için yönetici modu gerekir."),
-        kindHeader: "Tür", reasonHeader: "Nerede görünür")
+        kindHeader: "Tür", reasonHeader: "Nerede görünür", stateHeader: "Durum")
     {
         SummaryText = items =>
         {

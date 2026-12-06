@@ -47,7 +47,7 @@ public class FindingsView : UserControl
 
     public FindingsView(string title, string subtitle, Func<Action<string>, List<Finding>> scan, IEnumerable<FindingAction> actions,
         string? footer = null, bool showSize = false, string? whenHeader = null, bool selectable = true, string kindHeader = "Tür",
-        string reasonHeader = "Durum", bool showLocation = true, bool needsAdminNote = true)
+        string reasonHeader = "Durum", bool showLocation = true, bool needsAdminNote = true, string stateHeader = "")
     {
         _scan = scan;
         _actions = actions.ToList();
@@ -154,7 +154,7 @@ public class FindingsView : UserControl
         if (showSize) _grid.Columns.Add(Col(Tr("Boyut"), nameof(Finding.SizeText), new DataGridLength(90), nameof(Finding.SizeSort)));
         if (whenHeader != null) _grid.Columns.Add(Col(Tr(whenHeader), nameof(Finding.WhenText), new DataGridLength(125), nameof(Finding.WhenSort)));
         if (showLocation) _grid.Columns.Add(Col(Tr("Konum"), nameof(Finding.Location), new DataGridLength(1.6, DataGridLengthUnitType.Star)));
-        _grid.Columns.Add(Col("", nameof(Finding.State), new DataGridLength(110)));
+        _grid.Columns.Add(Col(stateHeader.Length > 0 ? Tr(stateHeader) : "", nameof(Finding.State), new DataGridLength(stateHeader.Length > 0 ? 150 : 110)));
         listPanel.Children.Add(_grid);
         var listCard = new Border { Style = S("Card"), Child = listPanel };
         Grid.SetRow(listCard, 4);

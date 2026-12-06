@@ -32,7 +32,7 @@ public static class ProblemHistoryPage
             }
         },
         footer: Tr("Kayıtlar Windows olay günlüklerinden okunur; hiçbir şey değiştirilmez. Sınırlı modda bazı sistem kayıtları görünmeyebilir."),
-        whenHeader: "Son kez", kindHeader: "Ne oldu", reasonHeader: "Ne yapmalı", selectable: false)
+        whenHeader: "Son kez", kindHeader: "Ne oldu", reasonHeader: "Ne yapmalı", selectable: false, stateHeader: "Kaç kez")
     {
         Extra = BuildTiles,
         SummaryText = items => items.Count == 0

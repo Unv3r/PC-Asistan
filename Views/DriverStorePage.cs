@@ -32,7 +32,7 @@ public static class DriverStorePage
             }
         },
         footer: Tr("Yalnızca aynı sürücünün daha yeni bir sürümü depoda varsa eski paket önceden seçilir. Tek sürümü olan ama şu an kullanılmayan paketler (ör. arada bir taktığın yazıcı ya da telefon) seçilmez. Kaldırmak için yönetici modu gerekir."),
-        showSize: true, whenHeader: "Tarih", kindHeader: "Tür", reasonHeader: "Durum")
+        showSize: true, whenHeader: "Tarih", kindHeader: "Tür", reasonHeader: "Durum", stateHeader: "Paket")
     {
         SummaryText = items =>
         {

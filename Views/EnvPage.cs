@@ -37,7 +37,7 @@ public static class EnvPage
             }
         },
         footer: Tr("Sıra önemlidir: önce sistem PATH'i, sonra kullanıcı PATH'i aranır ve komutu ilk bulan klasör kazanır. “Sürücü takılı değil” satırları çıkarılabilir diskteki klasörlerdir; disk takılınca yeniden çalışırlar."),
-        reasonHeader: "Durum", kindHeader: "Nerede")
+        reasonHeader: "Durum", kindHeader: "Nerede", stateHeader: "Sıra")
     {
         Extra = BuildExtra,
         SummaryText = items =>

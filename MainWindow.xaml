@@ -51,14 +51,18 @@
                         <RadioButton Style="{StaticResource Nav}" Tag="&#xE80F;" Content="Genel Bakış" x:Name="NavHome" CommandParameter="home"/>
                         <RadioButton Style="{StaticResource Nav}" Tag="&#xE9D2;" Content="Sıcaklık ve Donanım" CommandParameter="sensors"/>
                         <RadioButton Style="{StaticResource Nav}" Tag="&#xE83F;" Content="Pil" CommandParameter="battery"/>
+                        <RadioButton Style="{StaticResource Nav}" Tag="&#xE708;" Content="Uykuda Pil Tüketimi" CommandParameter="sleep"/>
                         <RadioButton Style="{StaticResource Nav}" Tag="&#xE945;" Content="Güç ve Uyku" CommandParameter="energy"/>
                         <RadioButton Style="{StaticResource Nav}" Tag="&#xE72E;" Content="Güvenlik ve Sürücüler" CommandParameter="security"/>
+                        <RadioButton Style="{StaticResource Nav}" Tag="&#xE8D7;" Content="Uygulama İzinleri" CommandParameter="privacy"/>
+                        <RadioButton Style="{StaticResource Nav}" Tag="&#xEA86;" Content="Tarayıcı Eklentileri" CommandParameter="extensions"/>
                         <RadioButton Style="{StaticResource Nav}" Tag="&#xE916;" Content="Açılış Süresi" CommandParameter="boot"/>
                         <RadioButton Style="{StaticResource Nav}" Tag="&#xE7BA;" Content="Sorun Geçmişi" CommandParameter="problems"/>
 
                         <TextBlock Text="DEPOLAMA" Style="{StaticResource NavHeader}"/>
                         <RadioButton Style="{StaticResource Nav}" Tag="&#xEDA2;" Content="Depolama Analizi" CommandParameter="storage"/>
                         <RadioButton Style="{StaticResource Nav}" Tag="&#xE890;" Content="Gizli Alan Kullanımı" CommandParameter="hidden"/>
+                        <RadioButton Style="{StaticResource Nav}" Tag="&#xE77B;" Content="Eski Kullanıcı Profilleri" CommandParameter="profiles"/>
                         <RadioButton Style="{StaticResource Nav}" Tag="&#xE74D;" Content="Temizlik" CommandParameter="clean"/>
                         <RadioButton Style="{StaticResource Nav}" Tag="&#xE823;" Content="Kullanılmayan Dosyalar" CommandParameter="old"/>
                         <RadioButton Style="{StaticResource Nav}" Tag="&#xE8C8;" Content="Kopya Dosyalar" CommandParameter="dupes"/>
@@ -74,6 +78,8 @@
 
                         <TextBlock Text="UYGULAMALAR" Style="{StaticResource NavHeader}"/>
                         <RadioButton Style="{StaticResource Nav}" Tag="&#xE71D;" Content="Programlar" CommandParameter="apps"/>
+                        <RadioButton Style="{StaticResource Nav}" Tag="&#xE7AC;" Content="Varsayılan Uygulamalar" CommandParameter="defaults"/>
+                        <RadioButton Style="{StaticResource Nav}" Tag="&#xEA8F;" Content="Bildirimler" CommandParameter="notifications"/>
                         <RadioButton Style="{StaticResource Nav}" Tag="&#xE7FC;" Content="Oyunlar" CommandParameter="games"/>
                         <RadioButton Style="{StaticResource Nav}" Tag="&#xE895;" Content="Güncellemeler" CommandParameter="updates"/>
                         <RadioButton Style="{StaticResource Nav}" Tag="&#xE7E8;" Content="Başlangıç" CommandParameter="startup"/>
@@ -96,6 +102,7 @@
                         <RadioButton Style="{StaticResource Nav}" Tag="&#xE71B;" Content="Kırık Kayıtlar" CommandParameter="broken"/>
                         <RadioButton Style="{StaticResource Nav}" Tag="&#xE8FD;" Content="Sağ Tık Menüsü" CommandParameter="ctxmenu"/>
                         <RadioButton Style="{StaticResource Nav}" Tag="&#xE756;" Content="PATH ve Ortam Değişkenleri" CommandParameter="env"/>
+                        <RadioButton Style="{StaticResource Nav}" Tag="&#xE8D2;" Content="Yazı Tipleri" CommandParameter="fonts"/>
                         <RadioButton Style="{StaticResource Nav}" Tag="&#xE713;" Content="Otomasyon ve Ayarlar" CommandParameter="auto"/>
                         <RadioButton Style="{StaticResource Nav}" Tag="&#xE8A5;" Content="Rapor Oluştur" CommandParameter="report"/>
                         <RadioButton Style="{StaticResource Nav}" Tag="&#xE81C;" Content="İşlem Geçmişi" CommandParameter="history"/>

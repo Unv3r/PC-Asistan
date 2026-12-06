@@ -20,7 +20,7 @@ public static class BrokenEntriesPage
             }
         },
         footer: Trf("Çıkarılabilir ya da ağ sürücüsündeki hedefler “yok” sayılmaz. Hizmetler varsayılan olarak seçili gelmez; geri alınan bir hizmet yeniden başlatınca geri gelir. Ağ profilleri {0} günden uzun süredir bağlanılmamışsa listelenir; Wi-Fi şifresi yalnızca bu bilgisayarda açılabilecek şekilde yedeklenir.", BrokenEntries.NetworkAgeDays),
-        whenHeader: "Son bağlantı", kindHeader: "Tür", reasonHeader: "Gösterdiği yer")
+        whenHeader: "Son bağlantı", kindHeader: "Tür", reasonHeader: "Gösterdiği yer", stateHeader: "Bulunduğu yer")
     {
         SummaryText = items => items.Count == 0
             ? Tr("✓ Kırık kayıt bulunamadı.")

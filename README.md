@@ -88,6 +88,13 @@ Closing the window keeps the app running in the system tray (configurable). To q
 | Driver Store | Old driver packages left behind by updates and records of disconnected devices, removed with Windows' own pnputil |
 | Problem History | The last 30 days of crashes, freezes, unexpected shutdowns, blue screens, disk and hardware errors from the event logs, in plain language with what to do |
 | Hidden Space Usage | Restore point storage (with a size limit), component store cleanup (DISM), orphaned files in C:\Windows\Installer (moved, not deleted), search index and large system files |
+| App Permissions | Which apps used the camera, microphone, location and screen capture, and when; turn off Store apps' access, clear records of removed programs |
+| Browser Extensions | Extensions of Chrome, Edge, Brave, Vivaldi and Firefox in one list, with their permissions and a risk level |
+| Old User Profiles | Profiles left behind by deleted accounts and ownerless folders in C:\Users, with their size |
+| Battery Drain in Sleep | How much battery each sleep used per hour, with a verdict; one click to hibernate after 3 hours of sleep on battery |
+| Default Apps | What opens each common file type and link, broken defaults left by removed programs, and changes since the last scan |
+| Notifications | Which apps send the most notifications; silence them with one click (undoable) |
+| Fonts | Broken font registrations, duplicate copies and unregistered font files; removed fonts are backed up and can be restored |
 | Automation & Settings | Language, tray behavior, start with Windows, low disk warning, **sudden disk fill alarm**, weekly automatic cleanup, game mode, **automatic power profiles**, mini monitor window, phone notifications and **phone commands** (with a PIN: status, clean, backup, lock, sleep, shut down) |
 | Create Report | Collects the PC's state in a single HTML report |
 | Action History | Every change made; undo the undoable ones in one click |

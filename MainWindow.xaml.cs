@@ -139,6 +139,13 @@ public partial class MainWindow : Window
                 "broken" => BrokenEntriesPage.Create(),
                 "ctxmenu" => ContextMenuPage.Create(),
                 "env" => EnvPage.Create(),
+                "sleep" => SleepDrainPage.Create(),
+                "privacy" => PrivacyPage.Create(),
+                "extensions" => ExtensionsPage.Create(),
+                "profiles" => UserProfilesPage.Create(),
+                "defaults" => DefaultAppsPage.Create(),
+                "notifications" => NotificationsPage.Create(),
+                "fonts" => FontsPage.Create(),
                 _ => new DashboardPage()
             };
             Loc.Attach(page);

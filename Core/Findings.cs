@@ -76,6 +76,7 @@ public static class UndoSteps
                     "env" => Env.SetRaw(p[1] == "Machine", p[2], p.Length > 3 && p[3].Length > 0 ? p[3] : null),
                     "reg-del-value" => RegDelValue(p[1] == "HKLM", p[2], p[3]),
                     "reg-set" => RegSet(p[1] == "HKLM", p[2], p[3], p[4]),
+                    "reg-dword" => RegDword(p[1] == "HKLM", p[2], p[3], p[4]),
                     _ => Tr("Bilinmeyen geri alma adımı")
                 };
                 if (err != null) errors.Add(err);
@@ -116,6 +117,16 @@ public static class UndoSteps
         if (machine && !Sys.IsAdmin) return Tr("Geri almak için yönetici modu gerekir.");
         using var k = Base(machine).OpenSubKey(key, true);
         k?.DeleteValue(name, false);
+        return null;
+    }
+
+    /// <summary>Restores a DWORD value; an empty value means it didn't exist, so it's deleted.</summary>
+    private static string? RegDword(bool machine, string key, string name, string value)
+    {
+        if (machine && !Sys.IsAdmin) return Tr("Geri almak için yönetici modu gerekir.");
+        using var k = Base(machine).CreateSubKey(key, true);
+        if (value.Length == 0) k.DeleteValue(name, false);
+        else k.SetValue(name, int.Parse(value), RegistryValueKind.DWord);
         return null;
     }
 
@@ -171,6 +182,74 @@ public static class WinUtil
         }
         catch { }
         return total;
+    }
+
+    private static Dictionary<string, string>? _appNames;
+    private static DateTime _appNamesAt;
+
+    /// <summary>
+    /// AppUserModelID → display name for everything in the Start menu's app list (Store apps and desktop programs).
+    /// Store apps are also findable by package family name (the part before '!').
+    /// </summary>
+    public static Dictionary<string, string> AppNames()
+    {
+        if (_appNames != null && (DateTime.Now - _appNamesAt).TotalMinutes < 5) return _appNames;
+        var map = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        void Read()
+        {
+            try
+            {
+                var t = Type.GetTypeFromProgID("Shell.Application");
+                if (t == null) return;
+                dynamic shell = Activator.CreateInstance(t)!;
+                dynamic folder = shell.NameSpace("shell:AppsFolder");
+                foreach (dynamic item in folder.Items())
+                {
+                    string id = item.Path, name = item.Name;
+                    if (string.IsNullOrEmpty(id) || string.IsNullOrEmpty(name)) continue;
+                    map.TryAdd(id, name);
+                    int bang = id.IndexOf('!');
+                    if (bang > 0) map.TryAdd(id[..bang], name);
+                }
+            }
+            catch { }
+        }
+        // Shell objects want a single-threaded apartment
+        var th = new Thread(Read) { IsBackground = true };
+        th.SetApartmentState(ApartmentState.STA);
+        th.Start();
+        th.Join(20_000);
+        _appNames = map;
+        _appNamesAt = DateTime.Now;
+        return map;
+    }
+
+    /// <summary>Best readable name for an app ID, package family name or exe path.</summary>
+    public static string AppName(string id)
+    {
+        var names = AppNames();
+        if (names.TryGetValue(id, out var n)) return n;
+        int bang = id.IndexOf('!');
+        if (bang > 0 && names.TryGetValue(id[..bang], out n)) return n;
+        if (id.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
+        {
+            try
+            {
+                if (File.Exists(id))
+                {
+                    var d = System.Diagnostics.FileVersionInfo.GetVersionInfo(id).FileDescription;
+                    if (!string.IsNullOrWhiteSpace(d)) return d.Trim();
+                }
+            }
+            catch { }
+            return Path.GetFileNameWithoutExtension(id);
+        }
+        // Microsoft.WindowsCamera_8wekyb3d8bbwe → WindowsCamera
+        var core = bang > 0 ? id[..bang] : id;
+        int us = core.LastIndexOf('_');
+        if (us > 0) core = core[..us];
+        int dot = core.LastIndexOf('.');
+        return dot > 0 && dot < core.Length - 1 ? core[(dot + 1)..] : core;
     }
 
     /// <summary>First executable path in a command line ("C:\x\y.exe" -arg, C:\x\y.exe -arg, rundll32 …).</summary>

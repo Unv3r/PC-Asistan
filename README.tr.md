@@ -81,6 +81,13 @@ Tamamen kapatmak için tepsi simgesine sağ tıklayıp **Çıkış**'ı seç.
 | Sürücü Deposu | Güncellemelerden kalan eski sürücü paketleri ve bağlı olmayan aygıt kayıtları; Windows'un kendi pnputil aracıyla kaldırılır |
 | Sorun Geçmişi | Olay günlüklerinden son 30 günün çökmeleri, donmaları, beklenmedik kapanmaları, mavi ekranları, disk ve donanım hataları; sade dille ve ne yapılacağıyla |
 | Gizli Alan Kullanımı | Geri yükleme alanı (boyut sınırıyla), bileşen deposu temizliği (DISM), C:\Windows\Installer'daki sahipsiz dosyalar (silinmez, taşınır), arama dizini ve büyük sistem dosyaları |
+| Uygulama İzinleri | Kamerayı, mikrofonu, konumu ve ekran görüntüsünü hangi uygulamaların ne zaman kullandığı; Store uygulamalarının erişimini kapatma, kaldırılmış programların kayıtlarını silme |
+| Tarayıcı Eklentileri | Chrome, Edge, Brave, Vivaldi ve Firefox eklentileri tek listede; istedikleri izinler ve risk düzeyi |
+| Eski Kullanıcı Profilleri | Silinmiş hesaplardan kalan profiller ve C:\Users'taki sahipsiz klasörler, boyutlarıyla |
+| Uykuda Pil Tüketimi | Her uykuda saatte ne kadar pil gittiği ve değerlendirmesi; tek tıkla pilde 3 saat uykudan sonra hazırda bekletme |
+| Varsayılan Uygulamalar | Yaygın dosya türlerini ve bağlantıları hangi programın açtığı, kaldırılan programlardan kalan kırık varsayılanlar, son taramadan beri değişenler |
+| Bildirimler | En çok bildirim gönderen uygulamalar; tek tıkla susturma (geri alınabilir) |
+| Yazı Tipleri | Kırık yazı tipi kayıtları, kopyalar ve kayıtsız yazı tipi dosyaları; kaldırılanlar yedeklenir ve geri yüklenebilir |
 | Otomasyon ve Ayarlar | Tepsi davranışı, Windows ile başlama, disk doluluk uyarısı, **ani disk dolması alarmı**, haftalık otomatik temizlik, oyun modu, **otomatik güç profilleri** (program açıkken / pilde / saat aralığında güç modu), mini izleme penceresi, telefona bildirim ve **telefondan komut** (PIN ile: durum, temizle, yedekle, kilitle, uyku, kapat) |
 | Rapor Oluştur | Bilgisayarın durumunu tek bir HTML raporunda toplar (`Belgeler\PC Asistan Raporları`) |
 | İşlem Geçmişi | Yapılan tüm değişiklikler; geri alınabilenleri tek tıkla geri alma |

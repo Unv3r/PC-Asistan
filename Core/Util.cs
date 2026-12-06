@@ -45,7 +45,10 @@ public static class Fmt
     }
 
     public static string Duration(TimeSpan t) =>
-        t.TotalDays >= 1 ? Trf("{0} gün {1} sa", (int)t.TotalDays, t.Hours) : Trf("{0} sa {1} dk", t.Hours, t.Minutes);
+        t.TotalDays >= 1 ? (t.Hours == 0 ? Trf("{0} gün", (int)t.TotalDays) : Trf("{0} gün {1} sa", (int)t.TotalDays, t.Hours))
+        : t.Hours == 0 ? Trf("{0} dk", t.Minutes)
+        : t.Minutes == 0 ? Trf("{0} sa", t.Hours)
+        : Trf("{0} sa {1} dk", t.Hours, t.Minutes);
 }
 
 public static class Sys
