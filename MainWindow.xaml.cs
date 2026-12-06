@@ -108,21 +108,26 @@ public partial class MainWindow : Window
         ("g:dev", new[] { "dev", "ports", "docker", "env" }),
     };
 
-    private static readonly Dictionary<string, string> TabLabels = new()
+    /// <summary>Tab label (short: the group gives the context) and icon for each page.</summary>
+    private static readonly Dictionary<string, (string label, string icon)> Tabs = new()
     {
-        ["clean"] = "Temizlik", ["old"] = "Kullanılmayan Dosyalar", ["dupes"] = "Kopya Dosyalar", ["photos"] = "Benzer Fotoğraflar",
-        ["downloads"] = "İndirilenler", ["ai"] = "Yapay Zekâ Modelleri", ["drivers"] = "Sürücü Deposu",
-        ["storage"] = "Depolama Analizi", ["growth"] = "Klasör Büyümesi", ["hidden"] = "Gizli Alan Kullanımı", ["profiles"] = "Eski Kullanıcı Profilleri",
-        ["relocate"] = "Başka Sürücüye Taşı", ["vhd"] = "Sanal Diskler (WSL)", ["backup"] = "Yedekleme",
-        ["startup"] = "Başlangıç", ["services"] = "Hizmetler ve Görevler", ["boot"] = "Açılış Süresi", ["procs"] = "Çalışan İşlemler",
-        ["apps"] = "Programlar", ["updates"] = "Güncellemeler", ["games"] = "Oyunlar", ["defaults"] = "Varsayılan Uygulamalar",
-        ["notifications"] = "Bildirimler", ["installs"] = "Kurulum İzleyici", ["screentime"] = "Ekran Süresi",
-        ["sensors"] = "Sıcaklık ve Donanım", ["battery"] = "Pil", ["sleep"] = "Uykuda Pil Tüketimi", ["energy"] = "Güç ve Uyku",
-        ["security"] = "Güvenlik ve Sürücüler", ["privacy"] = "Uygulama İzinleri", ["extensions"] = "Tarayıcı Eklentileri",
-        ["internet"] = "İnternet ve Wi-Fi", ["net"] = "Ağ Kullanımı",
-        ["problems"] = "Sorun Geçmişi", ["broken"] = "Kırık Kayıtlar", ["regleft"] = "Kayıt Defteri Kalıntıları",
-        ["tweaks"] = "İnce Ayarlar", ["ctxmenu"] = "Sağ Tık Menüsü", ["fonts"] = "Yazı Tipleri",
-        ["dev"] = "Geliştirici Temizliği", ["ports"] = "Portlar", ["docker"] = "Docker", ["env"] = "PATH ve Ortam Değişkenleri",
+        ["clean"] = ("Gereksiz Dosyalar", ""), ["old"] = ("Kullanılmayan Dosyalar", ""), ["dupes"] = ("Kopya Dosyalar", ""),
+        ["photos"] = ("Benzer Fotoğraflar", ""), ["downloads"] = ("İndirilenler", ""), ["ai"] = ("Yapay Zekâ Modelleri", ""),
+        ["drivers"] = ("Sürücü Deposu", ""),
+        ["storage"] = ("Depolama Analizi", ""), ["growth"] = ("Klasör Büyümesi", ""), ["hidden"] = ("Gizli Alan", ""),
+        ["profiles"] = ("Eski Profiller", ""), ["relocate"] = ("Başka Sürücüye Taşı", ""), ["vhd"] = ("Sanal Diskler", ""),
+        ["backup"] = ("Yedekleme", ""),
+        ["startup"] = ("Başlangıç", ""), ["services"] = ("Hizmetler ve Görevler", ""), ["boot"] = ("Açılış Süresi", ""),
+        ["procs"] = ("Çalışan İşlemler", ""),
+        ["apps"] = ("Programlar", ""), ["updates"] = ("Güncellemeler", ""), ["games"] = ("Oyunlar", ""),
+        ["defaults"] = ("Varsayılan Uygulamalar", ""), ["notifications"] = ("Bildirimler", ""), ["installs"] = ("Kurulum İzleyici", ""),
+        ["screentime"] = ("Ekran Süresi", ""),
+        ["sensors"] = ("Sıcaklık ve Donanım", ""), ["battery"] = ("Pil", ""), ["sleep"] = ("Uykuda Pil", ""), ["energy"] = ("Güç ve Uyku", ""),
+        ["security"] = ("Güvenlik ve Sürücüler", ""), ["privacy"] = ("Uygulama İzinleri", ""), ["extensions"] = ("Tarayıcı Eklentileri", ""),
+        ["internet"] = ("İnternet ve Wi-Fi", ""), ["net"] = ("Ağ Kullanımı", ""),
+        ["problems"] = ("Sorun Geçmişi", ""), ["broken"] = ("Kırık Kayıtlar", ""), ["regleft"] = ("Kayıt Defteri Kalıntıları", ""),
+        ["tweaks"] = ("İnce Ayarlar", ""), ["ctxmenu"] = ("Sağ Tık Menüsü", ""), ["fonts"] = ("Yazı Tipleri", ""),
+        ["dev"] = ("Geliştirici Temizliği", ""), ["ports"] = ("Portlar", ""), ["docker"] = ("Docker", ""), ["env"] = ("PATH ve Ortam Değişkenleri", ""),
     };
 
     private readonly Dictionary<string, (DockPanel host, Dictionary<string, RadioButton> tabs, ContentControl content)> _groupHosts = new();
@@ -165,15 +170,20 @@ public partial class MainWindow : Window
         if (!_groupHosts.TryGetValue(key, out var gh))
         {
             var pages = Groups.First(g => g.key == key).pages;
-            var strip = new WrapPanel { Margin = new Thickness(28, 18, 16, 0) };
+            var strip = new WrapPanel();
+            var bar = new Border
+            {
+                Child = strip, Margin = new Thickness(28, 14, 16, 0),
+                BorderBrush = (System.Windows.Media.Brush)FindResource("CardBorder"), BorderThickness = new Thickness(0, 0, 0, 1)
+            };
             var content = new ContentControl();
             var tabs = new Dictionary<string, RadioButton>();
             foreach (var p in pages)
             {
                 var tab = new RadioButton
                 {
-                    Content = Tr(TabLabels[p]), GroupName = "tabs-" + key,
-                    Style = (Style)FindResource("TabPill")
+                    Content = Tr(Tabs[p].label), Tag = Tabs[p].icon, GroupName = "tabs-" + key,
+                    Style = (Style)FindResource("TabPivot")
                 };
                 var pageKey = p;
                 tab.Checked += (_, _) => content.Content = GetPage(pageKey);
@@ -181,8 +191,8 @@ public partial class MainWindow : Window
                 strip.Children.Add(tab);
             }
             var host = new DockPanel();
-            DockPanel.SetDock(strip, Dock.Top);
-            host.Children.Add(strip);
+            DockPanel.SetDock(bar, Dock.Top);
+            host.Children.Add(bar);
             host.Children.Add(content);
             gh = (host, tabs, content);
             _groupHosts[key] = gh;

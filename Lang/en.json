@@ -2215,5 +2215,10 @@
  "✓ Bakım tamamlandı: {0} boşaltıldı.": "✓ Maintenance done: freed {0}.",
  "ÖNERİLER (kendiliğinden yapılmaz)": "SUGGESTIONS (not done automatically)",
  "{0} sayfasını aç": "Open {0}",
- "Ne yapılacak": "What will be done"
+ "Ne yapılacak": "What will be done",
+ "Gereksiz Dosyalar": "Junk Files",
+ "Gizli Alan": "Hidden Space",
+ "Eski Profiller": "Old Profiles",
+ "Sanal Diskler": "Virtual Disks",
+ "Uykuda Pil": "Sleep Drain"
 }

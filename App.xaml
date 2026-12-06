@@ -109,28 +109,35 @@
                 </Setter>
             </Style>
 
-            <!-- Grup içindeki sayfa sekmesi -->
-            <Style x:Key="TabPill" TargetType="RadioButton">
+            <!-- Grup içindeki sayfa sekmesi: simge + yazı, seçilince altı mavi çizgili -->
+            <Style x:Key="TabPivot" TargetType="RadioButton">
                 <Setter Property="Foreground" Value="{StaticResource TextSecondary}"/>
                 <Setter Property="FontSize" Value="13"/>
                 <Setter Property="Cursor" Value="Hand"/>
-                <Setter Property="Margin" Value="0,0,6,6"/>
+                <Setter Property="Margin" Value="0,0,2,0"/>
                 <Setter Property="Template">
                     <Setter.Value>
                         <ControlTemplate TargetType="RadioButton">
-                            <Border x:Name="bd" CornerRadius="15" Padding="14,6" Background="{StaticResource CardBg}"
-                                    BorderBrush="{StaticResource CardBorder}" BorderThickness="1">
-                                <ContentPresenter VerticalAlignment="Center"/>
-                            </Border>
+                            <Grid Background="Transparent">
+                                <Border x:Name="bg" CornerRadius="6" Margin="0,2,0,6" Background="Transparent"/>
+                                <StackPanel Orientation="Horizontal" Margin="12,9,12,13" VerticalAlignment="Center">
+                                    <TextBlock x:Name="icon" Text="{TemplateBinding Tag}" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                               FontSize="14" VerticalAlignment="Center" Margin="0,1,8,0"/>
+                                    <ContentPresenter VerticalAlignment="Center"/>
+                                </StackPanel>
+                                <Border x:Name="line" Height="3" CornerRadius="1.5" VerticalAlignment="Bottom" Margin="10,0,10,-1"
+                                        Background="Transparent"/>
+                            </Grid>
                             <ControlTemplate.Triggers>
                                 <Trigger Property="IsMouseOver" Value="True">
-                                    <Setter TargetName="bd" Property="Background" Value="#2A2D38"/>
+                                    <Setter TargetName="bg" Property="Background" Value="#14FFFFFF"/>
                                     <Setter Property="Foreground" Value="{StaticResource TextPrimary}"/>
                                 </Trigger>
                                 <Trigger Property="IsChecked" Value="True">
-                                    <Setter TargetName="bd" Property="Background" Value="{StaticResource Accent}"/>
-                                    <Setter TargetName="bd" Property="BorderBrush" Value="{StaticResource Accent}"/>
-                                    <Setter Property="Foreground" Value="White"/>
+                                    <Setter TargetName="line" Property="Background" Value="{StaticResource Accent}"/>
+                                    <Setter TargetName="icon" Property="Foreground" Value="{StaticResource Accent}"/>
+                                    <Setter Property="Foreground" Value="{StaticResource TextPrimary}"/>
+                                    <Setter Property="FontWeight" Value="SemiBold"/>
                                 </Trigger>
                             </ControlTemplate.Triggers>
                         </ControlTemplate>
