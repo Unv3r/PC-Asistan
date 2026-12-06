@@ -1,4 +1,4 @@
-# PC Asistan 4.5
+# PC Asistan 4.6
 
 [English](README.md) · **Türkçe**
 
