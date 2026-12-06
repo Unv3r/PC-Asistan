@@ -18,13 +18,6 @@ public partial class App : Application
     {
         DispatcherUnhandledException += OnUnhandled;
         base.OnStartup(e);
-        // Güncelleme sırasında kenara alınan eski sürümü temizle
-        try
-        {
-            foreach (var f in System.IO.Directory.GetFiles(AppContext.BaseDirectory, "PCAsistan.eski*.exe"))
-                try { System.IO.File.Delete(f); } catch { }   // hâlâ çalışan bir kopya kullanıyorsa sonraki açılışa kalır
-        }
-        catch { }
         var args = e.Args.Select(a => a.ToLowerInvariant()).ToHashSet();
         var langArg = args.FirstOrDefault(a => a.StartsWith("--lang="));
         if (langArg != null) Loc.Override(langArg[7..]);
@@ -34,6 +27,14 @@ public partial class App : Application
         var wait = args.FirstOrDefault(a => a.StartsWith("--wait="));
         if (wait != null && int.TryParse(wait[7..], out var oldPid))
             try { using var old = System.Diagnostics.Process.GetProcessById(oldPid); old.WaitForExit(15000); } catch { }
+
+        // Güncelleme sırasında kenara alınan eski sürümü temizle
+        try
+        {
+            foreach (var f in System.IO.Directory.GetFiles(AppContext.BaseDirectory, "PCAsistan.eski*.exe"))
+                try { System.IO.File.Delete(f); } catch { }   // hâlâ çalışan bir kopya kullanıyorsa sonraki açılışa kalır
+        }
+        catch { }
 
         // Kaldırma (Windows Ayarlar > Uygulamalar) ve kurulum ("…Setup.exe" adıyla ya da --install ile açılınca)
         if (args.Contains("--uninstall"))
@@ -101,6 +102,16 @@ public partial class App : Application
         if (AppSettings.Current.OverlayVisible) PCAsistan.Views.OverlayWindow.ShowOverlay();
 
         if (!args.Contains("--tray")) ShowMain();
+
+        AppUpdate.CleanUp();
+        if (args.Contains("--updated"))
+            Tray?.Notify("PC Asistan", Trf("{0} sürümüne güncellendi.", Installer.Version));
+        AppUpdate.Found += u =>
+        {
+            if (u.Version != AppSettings.Current.SkippedUpdate && (_main == null || !_main.IsVisible))
+                Dispatcher.BeginInvoke(() => Tray?.Notify("PC Asistan", Trf("Yeni sürüm hazır: {0}. Güncellemek için PC Asistan'ı aç.", u.Version)));
+        };
+        Dispatcher.BeginInvoke(async () => { await Task.Delay(8000); await AppUpdate.AutoCheckAsync(); }, DispatcherPriority.ApplicationIdle);
     }
 
     public void ShowMain()
@@ -128,6 +139,28 @@ public partial class App : Application
         DiskWatchService.Stop();
         RemoteService.Stop();
         Shutdown();
+    }
+
+    /// <summary>
+    /// Self-update: stop everything first (the single-file exe can't load more code once it has been renamed),
+    /// then swap the exe and start the new one, then exit at once.
+    /// </summary>
+    public void ExitForUpdate(Action swap)
+    {
+        Exiting = true;
+        Tray?.Dispose();
+        NetworkMonitor.Stop();
+        FpsMonitor.Stop();
+        ScreenTimeService.Stop();
+        DiskWatchService.Stop();
+        RemoteService.Stop();
+        try { swap(); }
+        catch (Exception ex)
+        {
+            MessageBox.Show(Tr("Güncellenemedi: ") + ex.Message, "PC Asistan", MessageBoxButton.OK, MessageBoxImage.Warning);
+            try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(Environment.ProcessPath!) { UseShellExecute = true }); } catch { }
+        }
+        Environment.Exit(0);
     }
 
     /// <summary>Dil değişikliği gibi durumlarda uygulamayı yeniden başlatır (yönetici modu korunur).</summary>

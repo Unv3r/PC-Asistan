@@ -86,6 +86,11 @@ public class AppSettings
     public DateTime? FocusUntil { get; set; }
     public bool FocusHostsApplied { get; set; }
 
+    // PC Asistan güncellemeleri (GitHub Releases)
+    public bool UpdateCheckEnabled { get; set; } = true;
+    public DateTime? LastUpdateCheck { get; set; }
+    public string SkippedUpdate { get; set; } = "";
+
     private static readonly string FilePath = Path.Combine(History.Dir, "settings.json");
     private static AppSettings? _current;
     public static AppSettings Current => _current ??= Load();

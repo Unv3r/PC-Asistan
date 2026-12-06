@@ -98,6 +98,26 @@
             </DockPanel>
         </Border>
 
-        <ContentControl x:Name="Host" Grid.Column="1"/>
+        <DockPanel Grid.Column="1">
+            <!-- PC Asistan güncellemesi -->
+            <Border x:Name="UpdateBar" DockPanel.Dock="Top" Visibility="Collapsed" Margin="28,16,16,0" Padding="14,10"
+                    CornerRadius="8" Background="{StaticResource AccentSoft}" BorderBrush="{StaticResource Accent}" BorderThickness="1">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button x:Name="UpdNotes" Content="Ne değişti?" Click="UpdNotes_Click" Margin="0,0,8,0"/>
+                        <Button x:Name="UpdSkip" Content="Bu sürümü atla" Click="UpdSkip_Click" Margin="0,0,8,0"/>
+                        <Button x:Name="UpdGo" Content="Güncelle" Click="UpdGo_Click" Style="{StaticResource AccentBtn}"/>
+                        <Button x:Name="UpdClose" Content="✕" Click="UpdClose_Click" Margin="8,0,0,0" Padding="8,4" ToolTip="Şimdilik gizle"/>
+                    </StackPanel>
+                    <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+                        <TextBlock x:Name="UpdTitle" Foreground="{StaticResource TextPrimary}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                        <TextBlock x:Name="UpdText" Style="{StaticResource Muted}" Margin="0,2,0,0"
+                                   Text="Ayarların ve geçmişin korunur. İndirilen dosya GitHub'ın yayımladığı SHA-256 özetiyle doğrulanır."/>
+                        <ProgressBar x:Name="UpdProgress" Height="4" Margin="0,6,0,0" Maximum="1" Visibility="Collapsed" Style="{StaticResource Meter}"/>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+            <ContentControl x:Name="Host"/>
+        </DockPanel>
     </Grid>
 </Window>

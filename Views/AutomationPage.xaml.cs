@@ -28,6 +28,8 @@ public partial class AutomationPage : UserControl
         _ready = false;
         var s = AppSettings.Current;
         TrayOnClose.IsChecked = s.TrayOnClose;
+        UpdAuto.IsChecked = s.UpdateCheckEnabled;
+        ShowUpdStatus();
         StartWithWindows.IsChecked = Autostart.IsEnabled();
         DiskWarn.IsChecked = s.DiskWarnEnabled;
         WarnSlider.Value = s.DiskWarnPercent;
@@ -199,6 +201,42 @@ public partial class AutomationPage : UserControl
         bool differs = Loc.Resolve(code) != Loc.Lang;
         LangRestart.Visibility = differs ? Visibility.Visible : Visibility.Collapsed;
         LangNote.Text = differs ? Tr("Yeni dil için PC Asistan'ı yeniden başlat.") : Tr("Dil değişikliği PC Asistan yeniden başlatılınca uygulanır.");
+    }
+
+    private void ShowUpdStatus(string? extra = null)
+    {
+        var s = AppSettings.Current;
+        var text = Trf("Bu sürüm: {0}", Installer.Version);
+        if (s.LastUpdateCheck is DateTime t) text += "  ·  " + Trf("son denetim: {0}", t.ToString("g", Loc.Culture));
+        UpdStatus.Text = extra == null ? text : text + "\n" + extra;
+    }
+
+    private void UpdAuto_Click(object sender, RoutedEventArgs e)
+    {
+        AppSettings.Current.UpdateCheckEnabled = UpdAuto.IsChecked == true;
+        AppSettings.Current.Save();
+        Saved();
+    }
+
+    private async void UpdCheck_Click(object sender, RoutedEventArgs e)
+    {
+        UpdCheckBtn.IsEnabled = false;
+        ShowUpdStatus(Tr("Denetleniyor…"));
+        try
+        {
+            var u = await AppUpdate.CheckAsync();
+            if (u == null) ShowUpdStatus(Tr("✓ En son sürümü kullanıyorsun."));
+            else
+            {
+                ShowUpdStatus(Trf("PC Asistan {0} hazır. Pencerenin üstündeki şeritten güncelleyebilirsin.", u.Version));
+                if (Window.GetWindow(this) is MainWindow mw) mw.ShowUpdate(u, fromUser: true);
+            }
+        }
+        catch (Exception ex)
+        {
+            ShowUpdStatus(Tr("Denetlenemedi: ") + ex.Message);
+        }
+        finally { UpdCheckBtn.IsEnabled = true; }
     }
 
     private void LangRestart_Click(object sender, RoutedEventArgs e) => App.Current.Restart();

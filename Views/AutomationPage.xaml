@@ -19,6 +19,20 @@
                 </StackPanel>
             </Border>
 
+            <!-- PC Asistan güncellemeleri -->
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="PC ASİSTAN GÜNCELLEMELERİ" Style="{StaticResource CardTitle}"/>
+                    <DockPanel>
+                        <Button x:Name="UpdCheckBtn" DockPanel.Dock="Right" Content="Şimdi denetle" Click="UpdCheck_Click" VerticalAlignment="Top"/>
+                        <CheckBox x:Name="UpdAuto" Content="Yeni sürümleri kendiliğinden denetle (günde en fazla bir kez)" Click="UpdAuto_Click" VerticalAlignment="Center"/>
+                    </DockPanel>
+                    <TextBlock x:Name="UpdStatus" Style="{StaticResource Muted}" Margin="30,4,0,0" TextWrapping="Wrap"/>
+                    <TextBlock Style="{StaticResource Muted}" Margin="30,4,0,0" TextWrapping="Wrap"
+                               Text="Yalnızca GitHub'daki PC Asistan sürüm sayfasına bakılır; hiçbir bilgi gönderilmez. Yeni sürüm bulunursa pencerenin üstünde bir şerit çıkar, sen onaylamadan hiçbir şey indirilmez."/>
+                </StackPanel>
+            </Border>
+
             <!-- Sistem tepsisi -->
             <Border Style="{StaticResource Card}">
                 <StackPanel>

@@ -103,6 +103,19 @@ public static class Installer
             if (run?.GetValue("PCAsistan") != null) run.SetValue("PCAsistan", $"\"{InstalledExe}\" --tray");
     }
 
+    /// <summary>After an in-app update: show the new version in Settings > Apps.</summary>
+    public static void SetRegisteredVersion(string version, long size)
+    {
+        try
+        {
+            using var k = Registry.CurrentUser.OpenSubKey(UninstallKey, true);
+            if (k == null) return;
+            k.SetValue("DisplayVersion", version);
+            k.SetValue("EstimatedSize", (int)(size / 1024), RegistryValueKind.DWord);
+        }
+        catch { }
+    }
+
     private static void CreateShortcut(string link)
     {
         var t = Type.GetTypeFromProgID("WScript.Shell") ?? throw new InvalidOperationException("WScript.Shell");
