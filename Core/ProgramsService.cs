@@ -15,6 +15,8 @@ public class InstalledProgram : Observable
     public string DisplayIcon { get; init; } = "";
     public string UninstallString { get; init; } = "";
     public bool MachineWide { get; init; }
+    /// <summary>The program's key under the Uninstall list (in HKLM when MachineWide, else HKCU).</summary>
+    public string RegKey { get; init; } = "";
 
     private long _size; public long Size { get => _size; set { Set(ref _size, value); Raise(nameof(SizeText)); } }
     public string SizeText => Size > 0 ? Fmt.Bytes(Size) : "–";
@@ -79,6 +81,7 @@ public static class ProgramsService
                     DisplayIcon = CleanExePath(p.GetValue("DisplayIcon") as string ?? ""),
                     UninstallString = uninst,
                     MachineWide = machine,
+                    RegKey = path + "\\" + sub,
                     Size = size
                 });
             }
@@ -254,6 +257,14 @@ public static class ProgramsService
         }
         catch { }
         return d;
+    }
+
+    /// <summary>True while the program's entry is still in Windows' installed programs list.</summary>
+    public static bool IsInstalled(InstalledProgram p)
+    {
+        if (p.RegKey.Length == 0) return false;
+        try { using var k = (p.MachineWide ? Registry.LocalMachine : Registry.CurrentUser).OpenSubKey(p.RegKey); return k != null; }
+        catch { return true; }
     }
 
     public static bool Uninstall(InstalledProgram p)

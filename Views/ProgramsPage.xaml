@@ -5,6 +5,7 @@
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
         <StackPanel>
@@ -39,7 +40,21 @@
             </DockPanel>
         </Border>
 
-        <Border Grid.Row="2" Style="{StaticResource Card}">
+        <Border Grid.Row="2" x:Name="UninstBar" Style="{StaticResource Card}" Visibility="Collapsed">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Content="Kalıntıları şimdi tara" Click="UninstScanNow_Click" Margin="0,0,8,0"/>
+                    <Button Content="Vazgeç" Click="UninstCancel_Click"/>
+                </StackPanel>
+                <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+                    <TextBlock x:Name="UninstTitle" Foreground="{StaticResource TextPrimary}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                    <TextBlock x:Name="UninstText" Style="{StaticResource Muted}" TextWrapping="Wrap"
+                               Text="Kaldırma sihirbazını tamamla. Program listeden kalkınca geride kalan klasörler, ayarlar ve kısayollar taranacak."/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <Border Grid.Row="3" Style="{StaticResource Card}">
             <DataGrid x:Name="Grid" SelectionMode="Single" MouseDoubleClick="Open_Click">
                 <DataGrid.Columns>
                     <DataGridTextColumn Header="Program" Binding="{Binding Name}" Width="2*"/>
