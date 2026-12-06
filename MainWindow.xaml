@@ -33,6 +33,50 @@
                     </StackPanel>
                 </StackPanel>
 
+                <!-- Arama: sayfalar ve ince ayarlar -->
+                <Grid DockPanel.Dock="Top" Margin="16,10,16,6">
+                    <TextBox x:Name="SearchBox" Padding="26,0,0,0" FontSize="13" VerticalContentAlignment="Center"
+                             TextChanged="Search_TextChanged" PreviewKeyDown="Search_KeyDown" LostKeyboardFocus="Search_LostFocus"/>
+                    <TextBlock Text="&#xE721;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="13" Margin="12,0,0,0"
+                               VerticalAlignment="Center" IsHitTestVisible="False" Foreground="{StaticResource TextSecondary}"/>
+                    <TextBlock x:Name="SearchHint" Text="Sayfa veya ayar ara (Ctrl+F)" FontSize="13" Margin="38,0,0,0"
+                               VerticalAlignment="Center" IsHitTestVisible="False" Foreground="{StaticResource TextSecondary}"/>
+                    <Popup x:Name="SearchPopup" PlacementTarget="{Binding ElementName=SearchBox}" Placement="Bottom"
+                           StaysOpen="True" AllowsTransparency="True" Width="380">
+                        <Border Background="{StaticResource CardBg}" BorderBrush="{StaticResource CardBorder}" BorderThickness="1"
+                                CornerRadius="8" Padding="4" Margin="0,4,0,0">
+                            <Grid>
+                                <TextBlock x:Name="SearchEmpty" Text="Sonuç yok" Style="{StaticResource Muted}" Margin="10,8" Visibility="Collapsed"/>
+                                <ListBox x:Name="SearchResults" BorderThickness="0" Background="Transparent" MaxHeight="440" Focusable="False"
+                                         ScrollViewer.HorizontalScrollBarVisibility="Disabled" PreviewMouseLeftButtonDown="SearchResults_MouseDown">
+                                    <ListBox.ItemContainerStyle>
+                                        <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
+                                            <Setter Property="Focusable" Value="False"/>
+                                            <Setter Property="Cursor" Value="Hand"/>
+                                        </Style>
+                                    </ListBox.ItemContainerStyle>
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid Margin="2,2">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="28"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Text="{Binding Icon}" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="15"
+                                                           VerticalAlignment="Center" Foreground="{StaticResource Accent}"/>
+                                                <StackPanel Grid.Column="1">
+                                                    <TextBlock Text="{Binding Title}" Foreground="{StaticResource TextPrimary}" FontSize="13" TextTrimming="CharacterEllipsis"/>
+                                                    <TextBlock Text="{Binding Where}" Foreground="{StaticResource TextSecondary}" FontSize="11" TextTrimming="CharacterEllipsis"/>
+                                                </StackPanel>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                            </Grid>
+                        </Border>
+                    </Popup>
+                </Grid>
+
                 <StackPanel DockPanel.Dock="Bottom" Margin="16,6,16,14">
                     <Border x:Name="AdminBox" CornerRadius="8" Background="#1FF5B83D" Padding="10" >
                         <StackPanel>

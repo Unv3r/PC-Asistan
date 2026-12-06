@@ -39,6 +39,39 @@
                 </Border>
             </UniformGrid>
 
+            <!-- Bağlantı bilgileri -->
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                            <Button Content="Yenile" Click="ConnRefresh_Click" Margin="0,0,8,0"/>
+                            <Button Content="Kopyala" Click="ConnCopy_Click"/>
+                        </StackPanel>
+                        <TextBlock Text="BAĞLANTI BİLGİLERİ" Style="{StaticResource CardTitle}" VerticalAlignment="Center"/>
+                    </DockPanel>
+                    <ItemsControl x:Name="ConnList" Margin="0,6,0,0">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Columns="2"/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Margin="0,4,16,4">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="200"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{Binding Key}" Foreground="{StaticResource TextSecondary}" FontSize="13"/>
+                                    <TextBlock Grid.Column="1" Text="{Binding Value}" Foreground="{StaticResource TextPrimary}" FontSize="13"
+                                               TextWrapping="Wrap"/>
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
             <Border Style="{StaticResource Card}">
                 <StackPanel>
                     <DockPanel>
@@ -96,7 +129,37 @@
                     </DockPanel>
                     <TextBlock x:Name="SpeedNote" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,6,0,0"
                                Text="Cloudflare'in hız testi sunucusuyla 8 saniye indirme ve 8 saniye yükleme hızı ölçülür (bağlantı hızına göre 10–300 MB veri kullanır)."/>
-                    <TextBlock x:Name="SpeedResult" Foreground="{StaticResource TextPrimary}" FontSize="18" FontWeight="SemiBold" Margin="0,8,0,0"/>
+                    <Grid Margin="0,12,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="300"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <v:SpeedGauge x:Name="Gauge" Height="240" Width="280" HorizontalAlignment="Left"/>
+                        <UniformGrid Grid.Column="1" Columns="3" VerticalAlignment="Center">
+                            <Border CornerRadius="10" Background="{StaticResource WindowBg}" Padding="16" Margin="0,0,10,0">
+                                <StackPanel>
+                                    <TextBlock Text="↓ İNDİRME" Foreground="#3DD68C" FontSize="12" FontWeight="SemiBold"/>
+                                    <TextBlock x:Name="DownVal" Text="–" Style="{StaticResource BigValue}" Margin="0,6,0,0"/>
+                                    <TextBlock Text="Mbps" Style="{StaticResource Muted}"/>
+                                </StackPanel>
+                            </Border>
+                            <Border CornerRadius="10" Background="{StaticResource WindowBg}" Padding="16" Margin="0,0,10,0">
+                                <StackPanel>
+                                    <TextBlock Text="↑ YÜKLEME" Foreground="#BA8CFF" FontSize="12" FontWeight="SemiBold"/>
+                                    <TextBlock x:Name="UpVal" Text="–" Style="{StaticResource BigValue}" Margin="0,6,0,0"/>
+                                    <TextBlock Text="Mbps" Style="{StaticResource Muted}"/>
+                                </StackPanel>
+                            </Border>
+                            <Border CornerRadius="10" Background="{StaticResource WindowBg}" Padding="16">
+                                <StackPanel>
+                                    <TextBlock Text="⏱ GECİKME" Foreground="#F5B83D" FontSize="12" FontWeight="SemiBold"/>
+                                    <TextBlock x:Name="PingVal" Text="–" Style="{StaticResource BigValue}" Margin="0,6,0,0"/>
+                                    <TextBlock Text="ms" Style="{StaticResource Muted}"/>
+                                </StackPanel>
+                            </Border>
+                        </UniformGrid>
+                    </Grid>
+                    <TextBlock x:Name="SpeedResult" Foreground="{StaticResource TextPrimary}" FontSize="14" Margin="0,8,0,0" TextWrapping="Wrap"/>
                 </StackPanel>
             </Border>
         </StackPanel>

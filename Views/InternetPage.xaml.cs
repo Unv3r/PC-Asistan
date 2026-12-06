@@ -27,8 +27,72 @@ public partial class InternetPage : UserControl
         DnsApply.Visibility = DnsAuto.Visibility = Sys.IsAdmin ? Visibility.Visible : Visibility.Collapsed;
         _ping.Tick += async (_, _) => await PingTick();
         _wifi.Tick += async (_, _) => await LoadWifi();
-        Loaded += async (_, _) => { _gw = NetHealthService.Gateway(); if (_running) _ping.Start(); _wifi.Start(); await LoadWifi(); };
+        Loaded += async (_, _) =>
+        {
+            _gw = NetHealthService.Gateway(); if (_running) _ping.Start(); _wifi.Start();
+            LoadConnection();
+            await LoadWifi();
+        };
         Unloaded += (_, _) => { _ping.Stop(); _wifi.Stop(); };
+    }
+
+    private PublicInfo? _public;
+    private bool _publicLoading;
+
+    /// <summary>Connection details card: adapter, local/public IP, gateway, DNS. Re-run after a DNS change.</summary>
+    private async void LoadConnection(bool refreshPublic = false)
+    {
+        var c = await Task.Run(NetHealthService.Connection);
+        var rows = new List<KeyValuePair<string, string>>();
+        if (c == null)
+            rows.Add(new(Tr("Bağlantı"), Tr("Etkin bir ağ bağlantısı bulunamadı.")));
+        else
+        {
+            rows.Add(new(Tr("Bağdaştırıcı"), $"{c.Type} · {(c.Description.Length > 0 ? c.Description : c.Adapter)}"));
+            rows.Add(new(Tr("Yerel IP (IPv4)"), c.Ipv4.Length == 0 ? "–" : $"{c.Ipv4}/{c.Prefix}" + (c.Dhcp ? Tr("  (otomatik, DHCP)") : Tr("  (elle)"))));
+            rows.Add(new(Tr("Ağ geçidi (modem)"), c.Gateway.Length == 0 ? "–" : c.Gateway));
+            rows.Add(new(Tr("DNS sunucuları"), (c.Dns.Count == 0 ? "–" : string.Join(", ", c.Dns)) +
+                                               (c.DnsAutomatic ? Tr("  (otomatik)") : Tr("  (elle ayarlı)"))));
+            rows.Add(new(Tr("Bağlantı hızı"), c.SpeedBps <= 0 ? "–" : c.SpeedBps >= 1_000_000_000 ? $"{c.SpeedBps / 1e9:0.#} Gbps" : $"{c.SpeedBps / 1e6:0} Mbps"));
+            rows.Add(new(Tr("MAC adresi"), c.Mac));
+            if (c.Ipv6.Count > 0) rows.Add(new("IPv6", string.Join(", ", c.Ipv6.Take(2))));
+        }
+        if (refreshPublic) _public = null;
+        rows.Add(new(Tr("Genel IP (internette görünen)"), _public?.Ip ?? Tr("Öğreniliyor…")));
+        rows.Add(new(Tr("Operatör"), _public == null ? "…" : _public.Provider));
+        rows.Add(new(Tr("Konum (yaklaşık)"), _public == null ? "…" : _public.Place));
+        ConnList.ItemsSource = rows;
+        if (_public != null || _publicLoading) return;
+        _publicLoading = true;
+        try { _public = await NetHealthService.Public(); }
+        finally { _publicLoading = false; }
+        var list = rows.ToList();
+        int i = list.FindIndex(r => r.Key == Tr("Genel IP (internette görünen)"));
+        list[i] = new(list[i].Key, _public?.Ip ?? Tr("Öğrenilemedi (internet yok?)"));
+        list[i + 1] = new(list[i + 1].Key, _public?.Provider ?? "–");
+        list[i + 2] = new(list[i + 2].Key, _public?.Place ?? "–");
+        ConnList.ItemsSource = list;
+    }
+
+    private void ConnRefresh_Click(object sender, RoutedEventArgs e) => LoadConnection(true);
+
+    private void ConnCopy_Click(object sender, RoutedEventArgs e)
+    {
+        if (ConnList.ItemsSource is not IEnumerable<KeyValuePair<string, string>> rows) return;
+        try { Clipboard.SetText(string.Join(Environment.NewLine, rows.Select(r => $"{r.Key}: {r.Value}"))); } catch { }
+    }
+
+    /// <summary>After a DNS change: rebuild the list so "(currently used)" moves, keeping measured times.</summary>
+    private void AfterDnsChange()
+    {
+        LoadConnection();
+        if (_dns.Count == 0) return;
+        var old = _dns.ToDictionary(d => d.Server, d => d);
+        _dns = NetHealthService.DnsCandidates();
+        foreach (var d in _dns)
+            if (old.TryGetValue(d.Server, out var o)) { d.Median = o.Median; d.Failures = o.Failures; }
+        var ok = _dns.Where(d => d.Median >= 0).OrderBy(d => d.Median);
+        DnsGrid.ItemsSource = ok.Concat(_dns.Where(d => d.Median < 0)).ToList();
     }
 
     private async Task LoadWifi()
@@ -165,25 +229,54 @@ public partial class InternetPage : UserControl
         if (!Sys.Confirm(Trf("Bağlantının DNS sunucusu {0} ({1}) olarak değiştirilecek. “Otomatiğe döndür” ile geri alabilirsin.\n\nDevam edilsin mi?", d.Name, string.Join(", ", pair)), Tr("DNS değiştir"))) return;
         var err = await Task.Run(() => NetHealthService.SetDns(pair));
         DnsNote.Text = err == null ? Trf("✓ DNS {0} olarak ayarlandı.", d.Name) : Tr("Değiştirilemedi: ") + err;
+        if (err == null) AfterDnsChange();
     }
 
     private async void DnsAuto_Click(object sender, RoutedEventArgs e)
     {
         var err = await Task.Run(() => NetHealthService.SetDns(Array.Empty<string>()));
         DnsNote.Text = err == null ? Tr("✓ DNS otomatiğe (modem/operatör) döndürüldü.") : Tr("Değiştirilemedi: ") + err;
+        if (err == null) AfterDnsChange();
     }
+
+    private static readonly Color DownColor = Color.FromRgb(0x3D, 0xD6, 0x8C), UpColor = Color.FromRgb(0xBA, 0x8C, 0xFF),
+                                  PingColor = Color.FromRgb(0xF5, 0xB8, 0x3D);
 
     private async void Speed_Click(object sender, RoutedEventArgs e)
     {
         SpeedBtn.IsEnabled = false;
         SpeedResult.Text = "";
+        DownVal.Text = UpVal.Text = PingVal.Text = "–";
+        Gauge.Unit = "ms";
+        Gauge.Reset(Tr("Gecikme ölçülüyor"), PingColor);
+        string phase = "";
+        void Live(string p, double v) => Dispatcher.BeginInvoke(() =>
+        {
+            if (p != phase)
+            {
+                phase = p;
+                if (p == "down") { Gauge.Unit = "Mbps"; Gauge.Reset(Tr("İndiriliyor"), DownColor); }
+                else if (p == "up") { Gauge.Unit = "Mbps"; Gauge.Reset(Tr("Yükleniyor"), UpColor); }
+            }
+            Gauge.AnimateTo(v);
+            var text = v < 10 ? v.ToString("0.0") : v.ToString("0");
+            if (p == "ping") PingVal.Text = v.ToString("0");
+            else if (p == "down") DownVal.Text = text;
+            else if (p == "up") UpVal.Text = text;
+        });
         try
         {
-            var (down, up, ping) = await NetHealthService.SpeedTest(m => Dispatcher.BeginInvoke(() => SpeedNote.Text = m), CancellationToken.None);
-            SpeedResult.Text = Trf("↓ {0:0} Mbps   ↑ {1:0} Mbps   ⏱ {2:0} ms", down, up, ping);
+            var (down, up, ping) = await NetHealthService.SpeedTest(m => Dispatcher.BeginInvoke(() => SpeedNote.Text = m), CancellationToken.None, Live);
+            await Dispatcher.InvokeAsync(() => { });   // let the last live updates land first
+            DownVal.Text = down.ToString(down < 10 ? "0.0" : "0");
+            UpVal.Text = up.ToString(up < 10 ? "0.0" : "0");
+            PingVal.Text = ping.ToString("0");
+            Gauge.Unit = "Mbps";
+            Gauge.SetCaption(Tr("İndirme"), DownColor);
+            Gauge.AnimateTo(down);
             SpeedNote.Text = Trf("{0:HH:mm} itibarıyla. ", DateTime.Now) + (down < 10 ? Tr("Oldukça yavaş: modemi yeniden başlatmayı ya da kabloyla denemeyi düşün.") : down < 50 ? Tr("Günlük kullanım için yeterli.") : Tr("Hızlı bir bağlantı. 👍"));
         }
-        catch (Exception ex) { SpeedNote.Text = Tr("Hız testi yapılamadı: ") + ex.Message; }
+        catch (Exception ex) { SpeedNote.Text = Tr("Hız testi yapılamadı: ") + ex.Message; Gauge.Reset("", PingColor); }
         finally { SpeedBtn.IsEnabled = true; }
     }
 }

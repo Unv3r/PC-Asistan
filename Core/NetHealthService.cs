@@ -44,9 +44,82 @@ public class DnsResult
     public string NameText => Current ? Name + Tr(" (şu an kullanılan)") : Name;
 }
 
+/// <summary>The active connection's addresses and settings.</summary>
+public record ConnectionInfo(string Adapter, string Description, string Type, string Mac, string Ipv4, int Prefix, string Gateway,
+    List<string> Dns, bool DnsAutomatic, bool Dhcp, List<string> Ipv6, long SpeedBps);
+
+/// <summary>What the internet sees: public address and provider (from Cloudflare, the same server the speed test uses).</summary>
+public record PublicInfo(string Ip, string Provider, string Place);
+
 /// <summary>Wi-Fi bilgisi, gecikme ölçümü, DNS karşılaştırması ve hız testi.</summary>
 public static class NetHealthService
 {
+    // ---------------- Connection details ----------------
+
+    public static ConnectionInfo? Connection()
+    {
+        var nic = NetworkInterface.GetAllNetworkInterfaces()
+            .Where(i => i.OperationalStatus == OperationalStatus.Up && i.NetworkInterfaceType != NetworkInterfaceType.Loopback)
+            .OrderByDescending(i => i.GetIPProperties().GatewayAddresses.Any(g => g.Address.AddressFamily == AddressFamily.InterNetwork))
+            .FirstOrDefault();
+        if (nic == null) return null;
+        var ip = nic.GetIPProperties();
+        var v4 = ip.UnicastAddresses.FirstOrDefault(a => a.Address.AddressFamily == AddressFamily.InterNetwork);
+        var gw = ip.GatewayAddresses.FirstOrDefault(g => g.Address.AddressFamily == AddressFamily.InterNetwork)?.Address.ToString() ?? "";
+        var dns = ip.DnsAddresses.Where(a => a.AddressFamily == AddressFamily.InterNetwork).Select(a => a.ToString()).ToList();
+        bool dhcp = false;
+        try { dhcp = ip.GetIPv4Properties()?.IsDhcpEnabled ?? false; } catch { }
+        var mac = string.Join("-", nic.GetPhysicalAddress().GetAddressBytes().Select(b => b.ToString("X2")));
+        var v6 = ip.UnicastAddresses.Where(a => a.Address.AddressFamily == AddressFamily.InterNetworkV6 && !a.Address.IsIPv6LinkLocal)
+            .Select(a => a.Address.ToString()).ToList();
+        string type = nic.NetworkInterfaceType switch
+        {
+            NetworkInterfaceType.Wireless80211 => "Wi-Fi",
+            NetworkInterfaceType.Ethernet or NetworkInterfaceType.GigabitEthernet or NetworkInterfaceType.FastEthernetT => Tr("Kablolu (Ethernet)"),
+            NetworkInterfaceType.Ppp => "PPP / VPN",
+            _ => nic.NetworkInterfaceType.ToString()
+        };
+        return new ConnectionInfo(nic.Name, nic.Description, type, mac, v4?.Address.ToString() ?? "", v4?.PrefixLength ?? 0, gw,
+            dns, DnsIsAutomatic(nic.Id), dhcp, v6, nic.Speed);
+    }
+
+    /// <summary>True when DNS comes from the router (no static NameServer set on the adapter).</summary>
+    private static bool DnsIsAutomatic(string id)
+    {
+        try
+        {
+            using var k = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(@"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces\" + id);
+            return string.IsNullOrWhiteSpace(k?.GetValue("NameServer") as string);
+        }
+        catch { return true; }
+    }
+
+    public static async Task<PublicInfo?> Public()
+    {
+        try
+        {
+            using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(8));
+            // IPv4 address people expect to see (the meta call may come back over IPv6)
+            var v4Task = Http.GetStringAsync("https://1.1.1.1/cdn-cgi/trace", cts.Token);
+            using var req = new HttpRequestMessage(HttpMethod.Get, "https://speed.cloudflare.com/meta");
+            req.Headers.Referrer = new Uri("https://speed.cloudflare.com/");   // returns {} without it
+            using var resp = await Http.SendAsync(req, cts.Token);
+            var json = await resp.Content.ReadAsStringAsync(cts.Token);
+            using var doc = System.Text.Json.JsonDocument.Parse(json);
+            string S(string n) => doc.RootElement.TryGetProperty(n, out var v) && v.ValueKind == System.Text.Json.JsonValueKind.String ? v.GetString() ?? "" : "";
+            var place = string.Join(", ", new[] { S("city"), S("country") }.Where(x => x.Length > 0));
+            string ip = S("clientIp");
+            try
+            {
+                var line = (await v4Task).Split('\n').FirstOrDefault(l => l.StartsWith("ip="));
+                if (line != null) ip = line[3..].Trim() + (ip.Contains(':') ? "  ·  " + ip : "");
+            }
+            catch { }
+            return ip.Length == 0 ? null : new PublicInfo(ip, S("asOrganization"), place);
+        }
+        catch { return null; }
+    }
+
     // ---------------- Wi-Fi (Native WiFi API) ----------------
     [DllImport("wlanapi.dll")] private static extern uint WlanOpenHandle(uint ver, IntPtr r, out uint neg, out IntPtr h);
     [DllImport("wlanapi.dll")] private static extern uint WlanCloseHandle(IntPtr h, IntPtr r);
@@ -258,8 +331,22 @@ public static class NetHealthService
     // ---------------- Hız testi (Cloudflare) ----------------
     private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(60) };
 
-    public static async Task<(double down, double up, double ping)> SpeedTest(Action<string> progress, CancellationToken ct)
+    /// <summary>
+    /// Runs latency, download and upload tests. <paramref name="live"/> gets the phase ("ping", "down", "up")
+    /// and the current value a few times a second, for a live gauge.
+    /// </summary>
+    public static async Task<(double down, double up, double ping)> SpeedTest(Action<string> progress, CancellationToken ct, Action<string, double>? live = null)
     {
+        // Reports the running average speed while a phase is measuring
+        async Task Report(string phase, Stopwatch sw, Func<long> total, Task work)
+        {
+            while (!work.IsCompleted)
+            {
+                await Task.WhenAny(work, Task.Delay(250));
+                if (sw.Elapsed.TotalSeconds > 0.3) live?.Invoke(phase, total() * 8 / sw.Elapsed.TotalSeconds / 1e6);
+            }
+        }
+
         progress(Tr("Gecikme ölçülüyor…"));
         var pings = new List<double>();
         for (int i = 0; i < 5; i++)
@@ -267,6 +354,7 @@ public static class NetHealthService
             var sw = Stopwatch.StartNew();
             using (var r = await Http.GetAsync("https://speed.cloudflare.com/__down?bytes=0", ct)) r.EnsureSuccessStatusCode();
             pings.Add(sw.Elapsed.TotalMilliseconds);
+            live?.Invoke("ping", pings.Min());
         }
         pings.Sort();
 
@@ -297,7 +385,9 @@ public static class NetHealthService
                 }
                 catch (OperationCanceledException) when (!ct.IsCancellationRequested) { }
             }).ToList();
-            await Task.WhenAll(tasks);
+            var all = Task.WhenAll(tasks);
+            await Report("down", sw, () => Interlocked.Read(ref total), all);
+            await all;
             if (total == 0) throw new Exception(Tr("İndirme sırasında veri alınamadı."));
             down = total * 8 / sw.Elapsed.TotalSeconds / 1e6;
         }
@@ -321,7 +411,9 @@ public static class NetHealthService
                 catch (OperationCanceledException) when (!ct.IsCancellationRequested) { }
                 catch (HttpRequestException) when (Interlocked.Read(ref total) > 0) { }
             }).ToList();
-            await Task.WhenAll(tasks);
+            var all = Task.WhenAll(tasks);
+            await Report("up", sw, () => Interlocked.Read(ref total), all);
+            await all;
             if (total == 0) throw new Exception(Tr("Yükleme sırasında veri gönderilemedi."));
             // Sunucu yanıt verdiğinde gönderilen her şey ona ulaşmıştır; süreyi o ana kadar say
             up = total * 8 / sw.Elapsed.TotalSeconds / 1e6;

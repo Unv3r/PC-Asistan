@@ -24,9 +24,28 @@ public partial class TweaksPage : UserControl
 
     private Brush B(string key) => (Brush)FindResource(key);
 
+    private readonly Dictionary<string, FrameworkElement> _rows = new();
+
+    /// <summary>Scrolls to a tweak and flashes it (used by the search box).</summary>
+    public void Highlight(string id)
+    {
+        Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Loaded, () =>
+        {
+            if (!_rows.TryGetValue(id, out var row)) return;
+            row.BringIntoView();
+            var target = row as Panel ?? (row as Border)?.Child as Panel;
+            if (target == null) return;
+            target.Background = B("AccentSoft");
+            var timer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(2.5) };
+            timer.Tick += (_, _) => { timer.Stop(); target.Background = null; };
+            timer.Start();
+        });
+    }
+
     private void Build()
     {
         Groups.Children.Clear();
+        _rows.Clear();
         var tweaks = TweakService.All().Where(t => t.Supported).ToList();
         foreach (var g in TweakService.GroupOrder)
         {
@@ -34,7 +53,12 @@ public partial class TweaksPage : UserControl
             if (items.Count == 0) continue;
             var panel = new StackPanel();
             panel.Children.Add(new TextBlock { Text = g.ToUpper(Loc.Culture), Style = (Style)FindResource("CardTitle") });
-            for (int i = 0; i < items.Count; i++) panel.Children.Add(Row(items[i], i < items.Count - 1));
+            for (int i = 0; i < items.Count; i++)
+            {
+                var row = Row(items[i], i < items.Count - 1);
+                _rows[items[i].Id] = row;
+                panel.Children.Add(row);
+            }
             Groups.Children.Add(new Border { Style = (Style)FindResource("Card"), Child = panel });
         }
     }

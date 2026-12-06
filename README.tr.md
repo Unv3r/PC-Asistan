@@ -41,7 +41,7 @@ Tamamen kapatmak için tepsi simgesine sağ tıklayıp **Çıkış**'ı seç.
 
 ## Bölümler
 
-Sayfalar sol menüde gruplanmıştır (Temizlik, Depolama, Hız ve Açılış, Uygulamalar, Donanım ve Pil, Güvenlik ve Gizlilik, Ağ, Sistem Onarımı, Kişiselleştirme, Geliştirici); bir gruba tıklayınca sayfaları altında açılır.
+Sayfalar sol menüde gruplanmıştır (Temizlik, Depolama, Hız ve Açılış, Uygulamalar, Donanım ve Pil, Güvenlik ve Gizlilik, Ağ, Sistem Onarımı, Kişiselleştirme, Geliştirici); bir gruba tıklayınca sayfaları altında açılır. Menünün üstündeki arama kutusu (Ctrl+F) sayfaları ve tek tek ayarları bulur.
 
 | Bölüm | Ne yapar |
 |---|---|
@@ -73,7 +73,7 @@ Sayfalar sol menüde gruplanmıştır (Temizlik, Depolama, Hız ve Açılış, U
 | Docker | Konteynerler, imajlar, disk kullanımı; başlat/durdur/sil ve kullanılmayanları temizleme |
 | Çalışan İşlemler | Canlı CPU/bellek kullanımı, görevi sonlandırma |
 | Ağ Kullanımı | Hangi programın nereye bağlı olduğu; yönetici modunda program başına indirme/gönderme hızı ve toplamı |
-| İnternet ve Wi-Fi | Wi-Fi sinyali, bant ve kanal yoğunluğu, canlı gecikme/kopma grafiği, en hızlı DNS sunucusunu bulma (yönetici modunda tek tıkla ayarlama), hız testi |
+| İnternet ve Wi-Fi | Wi-Fi sinyali, bant ve kanal yoğunluğu, canlı gecikme/kopma grafiği, bağlantı bilgileri (yerel ve genel IP, ağ geçidi, DNS, operatör), en hızlı DNS sunucusunu bulma (yönetici modunda tek tıkla ayarlama), canlı göstergeli hız testi |
 | Ekran Süresi | Hangi programın ne kadar kullanıldığı; günlük, saatlik ve 14 günlük grafikler (yalnızca bu bilgisayarda tutulur); **odak modu** (seçilen programları/siteleri belirli süre engeller) ve **mola hatırlatıcı** (20-20-20 göz kuralı dahil) |
 | İnce Ayarlar | En çok yapılan kayıt defteri (regedit) değişiklikleri açıklamalı aç/kapa düğmeleri olarak (dosya uzantıları, klasik sağ tık menüsü, Başlat aramasında Bing, reklam ve öneriler, Copilot, fare ivmesi, Game DVR, hızlı başlatma…); her değişiklik .reg dosyasına yedeklenir ve İşlem Geçmişi'nden geri alınabilir |
 | Kayıt Defteri Kalıntıları | Kaldırılmış programların bıraktığı anahtarları bulur (programından iz kalmamış ayar anahtarları, bozuk Uygulamalar kayıtları, bozuk program yolları); temkinlidir, her anahtar silinmeden önce .reg dosyasına yedeklenir ve İşlem Geçmişi'nden geri yüklenebilir |

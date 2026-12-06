@@ -48,7 +48,7 @@ Closing the window keeps the app running in the system tray (configurable). To q
 
 ## Pages
 
-Pages are grouped in the sidebar (Cleanup, Storage, Speed & Startup, Apps, Hardware & Battery, Security & Privacy, Network, System Repair, Personalization, Developer); click a group to open its pages below it.
+Pages are grouped in the sidebar (Cleanup, Storage, Speed & Startup, Apps, Hardware & Battery, Security & Privacy, Network, System Repair, Personalization, Developer); click a group to open its pages below it. The search box above the menu (Ctrl+F) finds pages and individual settings.
 
 | Page | What it does |
 |---|---|
@@ -80,7 +80,7 @@ Pages are grouped in the sidebar (Cleanup, Storage, Speed & Startup, Apps, Hardw
 | Docker | Containers, images, disk usage; start/stop/remove and prune |
 | Running Processes | Live CPU/memory usage, end task |
 | Network Usage | Which program connects where; in admin mode per-app download/upload speed and totals |
-| Internet and Wi-Fi | Signal, band and channel congestion, live latency/drop chart, fastest DNS finder (one-click apply in admin mode), speed test |
+| Internet and Wi-Fi | Signal, band and channel congestion, live latency/drop chart, connection details (local and public IP, gateway, DNS, provider), fastest DNS finder (one-click apply in admin mode), speed test with a live gauge |
 | Screen Time | Time spent per app; daily, hourly and 14-day charts (stored only on this PC); **focus mode** (blocks chosen apps/sites for a while) and **break reminders** (including the 20-20-20 eye rule) |
 | Tweaks | The most common regedit changes as explained on/off switches (file extensions, classic right-click menu, Bing in Start search, ads and suggestions, Copilot, mouse acceleration, Game DVR, Fast Startup…); every change is backed up to a .reg file and undoable from Action History |
 | Registry Leftovers | Finds keys left behind by uninstalled programs (settings keys with no trace of the program, broken Apps entries, broken program paths); conservative, every key is exported to a .reg file before deletion and can be restored from Action History |
