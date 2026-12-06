@@ -29,6 +29,17 @@ public partial class DashboardPage : UserControl
         Unloaded += (_, _) => _timer.Stop();
     }
 
+    private bool _reloading;
+
+    /// <summary>Reads drives, health and suggestions again (after cleanup or maintenance).</summary>
+    public async Task ReloadAsync()
+    {
+        if (_reloading) return;
+        _reloading = true;
+        try { await LoadAsync(); }
+        finally { _reloading = false; }
+    }
+
     private async Task LoadAsync()
     {
         var vols = SystemInfo.Volumes();

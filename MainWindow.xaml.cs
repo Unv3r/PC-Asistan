@@ -2,6 +2,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Threading;
 using PCAsistan.Core;
 using PCAsistan.Views;
 
@@ -17,6 +18,7 @@ public partial class MainWindow : Window
         InitializeComponent();
         BuildGroups();
         Loc.Attach(this);
+        ActionLog.Changed += () => Dispatcher.BeginInvoke(OnDataChanged);
         bool admin = Sys.IsAdmin;
         AdminBox.Visibility = admin ? Visibility.Collapsed : Visibility.Visible;
         AdminOk.Visibility = admin ? Visibility.Visible : Visibility.Collapsed;
@@ -173,8 +175,38 @@ public partial class MainWindow : Window
             foreach (var g in _groups.Values) g.header.IsChecked = false;
     }
 
+    // ---- Keeping pages current after a change ----
+    // Pages load their data once. When anything is cleaned, removed, changed or undone (every such action
+    // goes through ActionLog), pages that aren't on screen are thrown away and rebuilt fresh the next time
+    // they are opened. The page on screen refreshes itself after its own action; the Overview is
+    // refreshed in place because One-click maintenance runs in a window above it.
+    private readonly HashSet<string> _stale = new();
+    private DispatcherTimer? _refreshDebounce;
+
+    private void OnDataChanged()
+    {
+        var current = _pages.FirstOrDefault(p => ReferenceEquals(p.Value, Host.Content)).Key;
+        foreach (var k in _pages.Keys) if (k != current) _stale.Add(k);
+        if (current == "home" && Host.Content is DashboardPage)
+        {
+            // Several actions can land in a row (maintenance logs each step): refresh once after they settle
+            _refreshDebounce ??= new DispatcherTimer { Interval = TimeSpan.FromSeconds(1.5) };
+            _refreshDebounce.Stop();
+            _refreshDebounce.Tick -= RefreshDashboard;
+            _refreshDebounce.Tick += RefreshDashboard;
+            _refreshDebounce.Start();
+        }
+    }
+
+    private async void RefreshDashboard(object? sender, EventArgs e)
+    {
+        _refreshDebounce?.Stop();
+        if (Host.Content is DashboardPage dash) await dash.ReloadAsync();
+    }
+
     private UserControl GetPage(string key)
     {
+        if (_stale.Remove(key)) _pages.Remove(key);
         if (!_pages.TryGetValue(key, out var page))
         {
             page = key switch
