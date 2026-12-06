@@ -20,18 +20,6 @@
                 </DockPanel>
             </Border>
 
-            <!-- Kapat deyince tam kapansın (Hızlı başlatma) -->
-            <Border Style="{StaticResource Card}">
-                <DockPanel>
-                    <Button x:Name="ShutdownBtn" DockPanel.Dock="Right" Click="Shutdown_Click" VerticalAlignment="Center" Margin="16,0,0,0"/>
-                    <StackPanel VerticalAlignment="Center">
-                        <TextBlock Text="KAPAT DEYİNCE TAM KAPANMA" Style="{StaticResource CardTitle}"/>
-                        <TextBlock x:Name="ShutdownState" FontSize="15" FontWeight="SemiBold" Foreground="{StaticResource TextPrimary}"/>
-                        <TextBlock x:Name="ShutdownNote" Style="{StaticResource Muted}" Margin="0,4,0,0" TextWrapping="Wrap"/>
-                    </StackPanel>
-                </DockPanel>
-            </Border>
-
             <UniformGrid Columns="3">
                 <Border Style="{StaticResource Card}">
                     <StackPanel>
