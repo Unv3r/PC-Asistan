@@ -1,6 +1,7 @@
 ﻿using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using PCAsistan.Core;
 using PCAsistan.Views;
 
@@ -14,6 +15,7 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        BuildGroups();
         Loc.Attach(this);
         bool admin = Sys.IsAdmin;
         AdminBox.Visibility = admin ? Visibility.Collapsed : Visibility.Visible;
@@ -91,114 +93,84 @@ public partial class MainWindow : Window
         }
     }
 
-    // ---- Navigation: sidebar groups, each with its pages as tabs ----
+    // ---- Navigation: sidebar groups that open like a dropdown to show their pages ----
 
-    /// <summary>Sidebar groups (key "g:…") and the pages shown as tabs inside them, in order.</summary>
-    private static readonly (string key, string[] pages)[] Groups =
+    /// <summary>Sidebar groups and their pages, in order. Page labels are short: the group gives the context.</summary>
+    private static readonly (string key, string label, string icon, (string page, string label)[] pages)[] Groups =
     {
-        ("g:clean", new[] { "clean", "old", "dupes", "photos", "downloads", "ai", "drivers" }),
-        ("g:storage", new[] { "storage", "growth", "hidden", "profiles", "relocate", "vhd", "backup" }),
-        ("g:speed", new[] { "startup", "services", "boot", "procs" }),
-        ("g:apps", new[] { "apps", "updates", "games", "defaults", "notifications", "installs", "screentime" }),
-        ("g:hw", new[] { "sensors", "battery", "sleep", "energy" }),
-        ("g:security", new[] { "security", "privacy", "extensions" }),
-        ("g:net", new[] { "internet", "net" }),
-        ("g:repair", new[] { "problems", "broken", "regleft" }),
-        ("g:custom", new[] { "tweaks", "ctxmenu", "fonts" }),
-        ("g:dev", new[] { "dev", "ports", "docker", "env" }),
+        ("g:clean", "Temizlik", "", new[] { ("clean", "Gereksiz Dosyalar"), ("old", "Kullanılmayan Dosyalar"), ("dupes", "Kopya Dosyalar"),
+            ("photos", "Benzer Fotoğraflar"), ("downloads", "İndirilenler"), ("ai", "Yapay Zekâ Modelleri"), ("drivers", "Sürücü Deposu") }),
+        ("g:storage", "Depolama", "", new[] { ("storage", "Depolama Analizi"), ("growth", "Klasör Büyümesi"), ("hidden", "Gizli Alan"),
+            ("profiles", "Eski Profiller"), ("relocate", "Başka Sürücüye Taşı"), ("vhd", "Sanal Diskler"), ("backup", "Yedekleme") }),
+        ("g:speed", "Hız ve Açılış", "", new[] { ("startup", "Başlangıç"), ("services", "Hizmetler ve Görevler"), ("boot", "Açılış Süresi"),
+            ("procs", "Çalışan İşlemler") }),
+        ("g:apps", "Uygulamalar", "", new[] { ("apps", "Programlar"), ("updates", "Güncellemeler"), ("games", "Oyunlar"),
+            ("defaults", "Varsayılan Uygulamalar"), ("notifications", "Bildirimler"), ("installs", "Kurulum İzleyici"), ("screentime", "Ekran Süresi") }),
+        ("g:hw", "Donanım ve Pil", "", new[] { ("sensors", "Sıcaklık ve Donanım"), ("battery", "Pil"), ("sleep", "Uykuda Pil"), ("energy", "Güç ve Uyku") }),
+        ("g:security", "Güvenlik ve Gizlilik", "", new[] { ("security", "Güvenlik ve Sürücüler"), ("privacy", "Uygulama İzinleri"),
+            ("extensions", "Tarayıcı Eklentileri") }),
+        ("g:net", "Ağ", "", new[] { ("internet", "İnternet ve Wi-Fi"), ("net", "Ağ Kullanımı") }),
+        ("g:repair", "Sistem Onarımı", "", new[] { ("problems", "Sorun Geçmişi"), ("broken", "Kırık Kayıtlar"), ("regleft", "Kayıt Defteri Kalıntıları") }),
+        ("g:custom", "Kişiselleştirme", "", new[] { ("tweaks", "İnce Ayarlar"), ("ctxmenu", "Sağ Tık Menüsü"), ("fonts", "Yazı Tipleri") }),
+        ("g:dev", "Geliştirici", "", new[] { ("dev", "Geliştirici Temizliği"), ("ports", "Portlar"), ("docker", "Docker"),
+            ("env", "PATH ve Ortam Değişkenleri") }),
     };
 
-    /// <summary>Tab label (short: the group gives the context) and icon for each page.</summary>
-    private static readonly Dictionary<string, (string label, string icon)> Tabs = new()
+    private readonly Dictionary<string, (ToggleButton header, StackPanel items)> _groups = new();
+    private readonly Dictionary<string, RadioButton> _navItems = new();
+
+    /// <summary>Builds the dropdown groups in the sidebar. Only one group is open at a time.</summary>
+    private void BuildGroups()
     {
-        ["clean"] = ("Gereksiz Dosyalar", ""), ["old"] = ("Kullanılmayan Dosyalar", ""), ["dupes"] = ("Kopya Dosyalar", ""),
-        ["photos"] = ("Benzer Fotoğraflar", ""), ["downloads"] = ("İndirilenler", ""), ["ai"] = ("Yapay Zekâ Modelleri", ""),
-        ["drivers"] = ("Sürücü Deposu", ""),
-        ["storage"] = ("Depolama Analizi", ""), ["growth"] = ("Klasör Büyümesi", ""), ["hidden"] = ("Gizli Alan", ""),
-        ["profiles"] = ("Eski Profiller", ""), ["relocate"] = ("Başka Sürücüye Taşı", ""), ["vhd"] = ("Sanal Diskler", ""),
-        ["backup"] = ("Yedekleme", ""),
-        ["startup"] = ("Başlangıç", ""), ["services"] = ("Hizmetler ve Görevler", ""), ["boot"] = ("Açılış Süresi", ""),
-        ["procs"] = ("Çalışan İşlemler", ""),
-        ["apps"] = ("Programlar", ""), ["updates"] = ("Güncellemeler", ""), ["games"] = ("Oyunlar", ""),
-        ["defaults"] = ("Varsayılan Uygulamalar", ""), ["notifications"] = ("Bildirimler", ""), ["installs"] = ("Kurulum İzleyici", ""),
-        ["screentime"] = ("Ekran Süresi", ""),
-        ["sensors"] = ("Sıcaklık ve Donanım", ""), ["battery"] = ("Pil", ""), ["sleep"] = ("Uykuda Pil", ""), ["energy"] = ("Güç ve Uyku", ""),
-        ["security"] = ("Güvenlik ve Sürücüler", ""), ["privacy"] = ("Uygulama İzinleri", ""), ["extensions"] = ("Tarayıcı Eklentileri", ""),
-        ["internet"] = ("İnternet ve Wi-Fi", ""), ["net"] = ("Ağ Kullanımı", ""),
-        ["problems"] = ("Sorun Geçmişi", ""), ["broken"] = ("Kırık Kayıtlar", ""), ["regleft"] = ("Kayıt Defteri Kalıntıları", ""),
-        ["tweaks"] = ("İnce Ayarlar", ""), ["ctxmenu"] = ("Sağ Tık Menüsü", ""), ["fonts"] = ("Yazı Tipleri", ""),
-        ["dev"] = ("Geliştirici Temizliği", ""), ["ports"] = ("Portlar", ""), ["docker"] = ("Docker", ""), ["env"] = ("PATH ve Ortam Değişkenleri", ""),
-    };
+        foreach (var (key, label, icon, pages) in Groups)
+        {
+            var header = new ToggleButton { Content = Tr(label), Tag = icon, Style = (Style)FindResource("NavGroup") };
+            var items = new StackPanel { Visibility = Visibility.Collapsed, Margin = new Thickness(0, 0, 0, 4) };
+            foreach (var (page, pageLabel) in pages)
+            {
+                var rb = new RadioButton { Content = Tr(pageLabel), CommandParameter = page, Style = (Style)FindResource("NavSub") };
+                rb.Checked += Nav_Checked;
+                _navItems[page] = rb;
+                items.Children.Add(rb);
+            }
+            var groupKey = key;
+            header.Checked += (_, _) =>
+            {
+                items.Visibility = Visibility.Visible;
+                foreach (var (k, g) in _groups) if (k != groupKey) g.header.IsChecked = false;
+                // Opening a group shows its first page unless one of its pages is already open
+                if (!items.Children.OfType<RadioButton>().Any(r => r.IsChecked == true))
+                    ((RadioButton)items.Children[0]).IsChecked = true;
+            };
+            header.Unchecked += (_, _) => items.Visibility = Visibility.Collapsed;
+            _groups[key] = (header, items);
+            GroupNav.Children.Add(header);
+            GroupNav.Children.Add(items);
+        }
+    }
 
-    private readonly Dictionary<string, (DockPanel host, Dictionary<string, RadioButton> tabs, ContentControl content)> _groupHosts = new();
-
-    /// <summary>Opens a page by key from anywhere in the app (selects its group and tab).</summary>
+    /// <summary>Opens a page by key from anywhere in the app (opens its group in the sidebar).</summary>
     public void Open(string pageKey)
     {
-        var group = Groups.FirstOrDefault(g => g.pages.Contains(pageKey)).key ?? pageKey;
-        var nav = FindNav(group);
-        if (nav == null) return;
-        if (nav.IsChecked == true) ShowKey(group);
-        else nav.IsChecked = true;
-        if (group != pageKey && _groupHosts.TryGetValue(group, out var gh) && gh.tabs.TryGetValue(pageKey, out var tab))
-            tab.IsChecked = true;
+        if (_navItems.TryGetValue(pageKey, out var rb))
+        {
+            rb.IsChecked = true;
+            var group = Groups.First(g => g.pages.Any(p => p.page == pageKey)).key;
+            _groups[group].header.IsChecked = true;
+        }
+        else if (pageKey == "home") NavHome.IsChecked = true;
         if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
         Show();
         Activate();
     }
 
-    private RadioButton? FindNav(string key)
-    {
-        RadioButton? Walk(DependencyObject d)
-        {
-            if (d is RadioButton r && r.CommandParameter as string == key) return r;
-            foreach (var c in LogicalTreeHelper.GetChildren(d).OfType<DependencyObject>())
-                if (Walk(c) is { } found) return found;
-            return null;
-        }
-        return Walk(this);
-    }
-
     private void Nav_Checked(object sender, RoutedEventArgs e)
     {
-        if (sender is RadioButton rb && rb.CommandParameter is string key) ShowKey(key);
-    }
-
-    private void ShowKey(string key)
-    {
-        if (!key.StartsWith("g:")) { Host.Content = GetPage(key); return; }
-        if (!_groupHosts.TryGetValue(key, out var gh))
-        {
-            var pages = Groups.First(g => g.key == key).pages;
-            var strip = new WrapPanel();
-            var bar = new Border
-            {
-                Child = strip, Margin = new Thickness(28, 14, 16, 0),
-                BorderBrush = (System.Windows.Media.Brush)FindResource("CardBorder"), BorderThickness = new Thickness(0, 0, 0, 1)
-            };
-            var content = new ContentControl();
-            var tabs = new Dictionary<string, RadioButton>();
-            foreach (var p in pages)
-            {
-                var tab = new RadioButton
-                {
-                    Content = Tr(Tabs[p].label), Tag = Tabs[p].icon, GroupName = "tabs-" + key,
-                    Style = (Style)FindResource("TabPivot")
-                };
-                var pageKey = p;
-                tab.Checked += (_, _) => content.Content = GetPage(pageKey);
-                tabs[p] = tab;
-                strip.Children.Add(tab);
-            }
-            var host = new DockPanel();
-            DockPanel.SetDock(bar, Dock.Top);
-            host.Children.Add(bar);
-            host.Children.Add(content);
-            gh = (host, tabs, content);
-            _groupHosts[key] = gh;
-            tabs[pages[0]].IsChecked = true;
-        }
-        Host.Content = gh.host;
+        if (sender is not RadioButton rb || rb.CommandParameter is not string key) return;
+        Host.Content = GetPage(key);
+        // A page outside the groups (Overview, Settings…) closes the open group
+        if (!_navItems.ContainsKey(key))
+            foreach (var g in _groups.Values) g.header.IsChecked = false;
     }
 
     private UserControl GetPage(string key)

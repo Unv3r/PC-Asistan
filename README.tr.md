@@ -41,7 +41,7 @@ Tamamen kapatmak için tepsi simgesine sağ tıklayıp **Çıkış**'ı seç.
 
 ## Bölümler
 
-Sayfalar sol menüde gruplanmıştır (Temizlik, Depolama, Hız ve Açılış, Uygulamalar, Donanım ve Pil, Güvenlik ve Gizlilik, Ağ, Sistem Onarımı, Kişiselleştirme, Geliştirici); her grubun sayfaları üstte sekme olarak görünür.
+Sayfalar sol menüde gruplanmıştır (Temizlik, Depolama, Hız ve Açılış, Uygulamalar, Donanım ve Pil, Güvenlik ve Gizlilik, Ağ, Sistem Onarımı, Kişiselleştirme, Geliştirici); bir gruba tıklayınca sayfaları altında açılır.
 
 | Bölüm | Ne yapar |
 |---|---|

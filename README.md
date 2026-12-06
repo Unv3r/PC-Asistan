@@ -48,7 +48,7 @@ Closing the window keeps the app running in the system tray (configurable). To q
 
 ## Pages
 
-Pages are grouped in the sidebar (Cleanup, Storage, Speed & Startup, Apps, Hardware & Battery, Security & Privacy, Network, System Repair, Personalization, Developer); each group shows its pages as tabs at the top.
+Pages are grouped in the sidebar (Cleanup, Storage, Speed & Startup, Apps, Hardware & Battery, Security & Privacy, Network, System Repair, Personalization, Developer); click a group to open its pages below it.
 
 | Page | What it does |
 |---|---|

@@ -48,16 +48,7 @@
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="0,8,0,8">
                         <RadioButton Style="{StaticResource Nav}" Tag="&#xE80F;" Content="Genel Bakış" x:Name="NavHome" CommandParameter="home"/>
-                        <RadioButton Style="{StaticResource Nav}" Tag="&#xE74D;" Content="Temizlik" CommandParameter="g:clean"/>
-                        <RadioButton Style="{StaticResource Nav}" Tag="&#xEDA2;" Content="Depolama" CommandParameter="g:storage"/>
-                        <RadioButton Style="{StaticResource Nav}" Tag="&#xE916;" Content="Hız ve Açılış" CommandParameter="g:speed"/>
-                        <RadioButton Style="{StaticResource Nav}" Tag="&#xE71D;" Content="Uygulamalar" CommandParameter="g:apps"/>
-                        <RadioButton Style="{StaticResource Nav}" Tag="&#xE9D2;" Content="Donanım ve Pil" CommandParameter="g:hw"/>
-                        <RadioButton Style="{StaticResource Nav}" Tag="&#xE72E;" Content="Güvenlik ve Gizlilik" CommandParameter="g:security"/>
-                        <RadioButton Style="{StaticResource Nav}" Tag="&#xE774;" Content="Ağ" CommandParameter="g:net"/>
-                        <RadioButton Style="{StaticResource Nav}" Tag="&#xE90F;" Content="Sistem Onarımı" CommandParameter="g:repair"/>
-                        <RadioButton Style="{StaticResource Nav}" Tag="&#xE771;" Content="Kişiselleştirme" CommandParameter="g:custom"/>
-                        <RadioButton Style="{StaticResource Nav}" Tag="&#xE943;" Content="Geliştirici" CommandParameter="g:dev"/>
+                        <StackPanel x:Name="GroupNav"/>
                         <Border Height="1" Background="{StaticResource CardBorder}" Margin="20,10,20,10"/>
                         <RadioButton Style="{StaticResource Nav}" Tag="&#xE713;" Content="Otomasyon ve Ayarlar" CommandParameter="auto"/>
                         <RadioButton Style="{StaticResource Nav}" Tag="&#xE8A5;" Content="Rapor Oluştur" CommandParameter="report"/>
