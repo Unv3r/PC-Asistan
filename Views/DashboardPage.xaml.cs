@@ -130,6 +130,8 @@ public partial class DashboardPage : UserControl
         line.Points = pts;
     }
 
+    private void Maintain_Click(object sender, RoutedEventArgs e) => MaintenanceWindow.Show(Window.GetWindow(this));
+
     private void Copy_Click(object sender, RoutedEventArgs e)
     {
         if (_hw == null) return;

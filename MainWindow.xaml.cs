@@ -91,9 +91,108 @@ public partial class MainWindow : Window
         }
     }
 
+    // ---- Navigation: sidebar groups, each with its pages as tabs ----
+
+    /// <summary>Sidebar groups (key "g:…") and the pages shown as tabs inside them, in order.</summary>
+    private static readonly (string key, string[] pages)[] Groups =
+    {
+        ("g:clean", new[] { "clean", "old", "dupes", "photos", "downloads", "ai", "drivers" }),
+        ("g:storage", new[] { "storage", "growth", "hidden", "profiles", "relocate", "vhd", "backup" }),
+        ("g:speed", new[] { "startup", "services", "boot", "procs" }),
+        ("g:apps", new[] { "apps", "updates", "games", "defaults", "notifications", "installs", "screentime" }),
+        ("g:hw", new[] { "sensors", "battery", "sleep", "energy" }),
+        ("g:security", new[] { "security", "privacy", "extensions" }),
+        ("g:net", new[] { "internet", "net" }),
+        ("g:repair", new[] { "problems", "broken", "regleft" }),
+        ("g:custom", new[] { "tweaks", "ctxmenu", "fonts" }),
+        ("g:dev", new[] { "dev", "ports", "docker", "env" }),
+    };
+
+    private static readonly Dictionary<string, string> TabLabels = new()
+    {
+        ["clean"] = "Temizlik", ["old"] = "Kullanılmayan Dosyalar", ["dupes"] = "Kopya Dosyalar", ["photos"] = "Benzer Fotoğraflar",
+        ["downloads"] = "İndirilenler", ["ai"] = "Yapay Zekâ Modelleri", ["drivers"] = "Sürücü Deposu",
+        ["storage"] = "Depolama Analizi", ["growth"] = "Klasör Büyümesi", ["hidden"] = "Gizli Alan Kullanımı", ["profiles"] = "Eski Kullanıcı Profilleri",
+        ["relocate"] = "Başka Sürücüye Taşı", ["vhd"] = "Sanal Diskler (WSL)", ["backup"] = "Yedekleme",
+        ["startup"] = "Başlangıç", ["services"] = "Hizmetler ve Görevler", ["boot"] = "Açılış Süresi", ["procs"] = "Çalışan İşlemler",
+        ["apps"] = "Programlar", ["updates"] = "Güncellemeler", ["games"] = "Oyunlar", ["defaults"] = "Varsayılan Uygulamalar",
+        ["notifications"] = "Bildirimler", ["installs"] = "Kurulum İzleyici", ["screentime"] = "Ekran Süresi",
+        ["sensors"] = "Sıcaklık ve Donanım", ["battery"] = "Pil", ["sleep"] = "Uykuda Pil Tüketimi", ["energy"] = "Güç ve Uyku",
+        ["security"] = "Güvenlik ve Sürücüler", ["privacy"] = "Uygulama İzinleri", ["extensions"] = "Tarayıcı Eklentileri",
+        ["internet"] = "İnternet ve Wi-Fi", ["net"] = "Ağ Kullanımı",
+        ["problems"] = "Sorun Geçmişi", ["broken"] = "Kırık Kayıtlar", ["regleft"] = "Kayıt Defteri Kalıntıları",
+        ["tweaks"] = "İnce Ayarlar", ["ctxmenu"] = "Sağ Tık Menüsü", ["fonts"] = "Yazı Tipleri",
+        ["dev"] = "Geliştirici Temizliği", ["ports"] = "Portlar", ["docker"] = "Docker", ["env"] = "PATH ve Ortam Değişkenleri",
+    };
+
+    private readonly Dictionary<string, (DockPanel host, Dictionary<string, RadioButton> tabs, ContentControl content)> _groupHosts = new();
+
+    /// <summary>Opens a page by key from anywhere in the app (selects its group and tab).</summary>
+    public void Open(string pageKey)
+    {
+        var group = Groups.FirstOrDefault(g => g.pages.Contains(pageKey)).key ?? pageKey;
+        var nav = FindNav(group);
+        if (nav == null) return;
+        if (nav.IsChecked == true) ShowKey(group);
+        else nav.IsChecked = true;
+        if (group != pageKey && _groupHosts.TryGetValue(group, out var gh) && gh.tabs.TryGetValue(pageKey, out var tab))
+            tab.IsChecked = true;
+        if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
+        Show();
+        Activate();
+    }
+
+    private RadioButton? FindNav(string key)
+    {
+        RadioButton? Walk(DependencyObject d)
+        {
+            if (d is RadioButton r && r.CommandParameter as string == key) return r;
+            foreach (var c in LogicalTreeHelper.GetChildren(d).OfType<DependencyObject>())
+                if (Walk(c) is { } found) return found;
+            return null;
+        }
+        return Walk(this);
+    }
+
     private void Nav_Checked(object sender, RoutedEventArgs e)
     {
-        if (sender is not RadioButton rb || rb.CommandParameter is not string key) return;
+        if (sender is RadioButton rb && rb.CommandParameter is string key) ShowKey(key);
+    }
+
+    private void ShowKey(string key)
+    {
+        if (!key.StartsWith("g:")) { Host.Content = GetPage(key); return; }
+        if (!_groupHosts.TryGetValue(key, out var gh))
+        {
+            var pages = Groups.First(g => g.key == key).pages;
+            var strip = new WrapPanel { Margin = new Thickness(28, 18, 16, 0) };
+            var content = new ContentControl();
+            var tabs = new Dictionary<string, RadioButton>();
+            foreach (var p in pages)
+            {
+                var tab = new RadioButton
+                {
+                    Content = Tr(TabLabels[p]), GroupName = "tabs-" + key,
+                    Style = (Style)FindResource("TabPill")
+                };
+                var pageKey = p;
+                tab.Checked += (_, _) => content.Content = GetPage(pageKey);
+                tabs[p] = tab;
+                strip.Children.Add(tab);
+            }
+            var host = new DockPanel();
+            DockPanel.SetDock(strip, Dock.Top);
+            host.Children.Add(strip);
+            host.Children.Add(content);
+            gh = (host, tabs, content);
+            _groupHosts[key] = gh;
+            tabs[pages[0]].IsChecked = true;
+        }
+        Host.Content = gh.host;
+    }
+
+    private UserControl GetPage(string key)
+    {
         if (!_pages.TryGetValue(key, out var page))
         {
             page = key switch
@@ -151,7 +250,7 @@ public partial class MainWindow : Window
             Loc.Attach(page);
             _pages[key] = page;
         }
-        Host.Content = page;
+        return page;
     }
 
     private void Admin_Click(object sender, RoutedEventArgs e) => Sys.RestartAsAdmin();

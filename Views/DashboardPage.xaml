@@ -6,6 +6,19 @@
             <TextBlock Text="Genel Bakış" Style="{StaticResource PageTitle}"/>
             <TextBlock x:Name="Subtitle" Text="Sistem bilgileri yükleniyor…" Style="{StaticResource PageSubtitle}"/>
 
+            <!-- Tek tıkla bakım -->
+            <Border Style="{StaticResource Card}" Background="{StaticResource AccentSoft}" BorderBrush="{StaticResource Accent}" Padding="18,14">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Content="Bakım yap" Click="Maintain_Click" Style="{StaticResource AccentBtn}"
+                            FontSize="15" Padding="26,10" VerticalAlignment="Center" Margin="16,0,0,0"/>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="Tek tıkla bakım" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource TextPrimary}"/>
+                        <TextBlock Style="{StaticResource Muted}" Margin="0,3,0,0"
+                                   Text="Gereksiz dosyaları siler, silinmiş programlardan kalan kırık kısayolları ve kayıtları düzeltir. Önce ne yapılacağını gösterir; sen onaylamadan hiçbir şey yapılmaz."/>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
             <!-- Canlı kartlar -->
             <UniformGrid Columns="4">
                 <Border Style="{StaticResource Card}">

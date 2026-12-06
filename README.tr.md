@@ -41,9 +41,11 @@ Tamamen kapatmak için tepsi simgesine sağ tıklayıp **Çıkış**'ı seç.
 
 ## Bölümler
 
+Sayfalar sol menüde gruplanmıştır (Temizlik, Depolama, Hız ve Açılış, Uygulamalar, Donanım ve Pil, Güvenlik ve Gizlilik, Ağ, Sistem Onarımı, Kişiselleştirme, Geliştirici); her grubun sayfaları üstte sekme olarak görünür.
+
 | Bölüm | Ne yapar |
 |---|---|
-| Genel Bakış | Canlı CPU / RAM / ağ, sürücü doluluğu ve değişimi, disk sağlığı, donanım bilgileri, öneriler |
+| Genel Bakış | **Tek tıkla bakım** (gereksiz dosyalar, kırık kısayol ve kayıtlar, kırık varsayılan uygulamalar ve PATH'teki silinmiş klasörler tek listede, yapmadan önce gösterilir; riskli işler yalnızca önerilir); canlı CPU / RAM / ağ, sürücü doluluğu ve değişimi, disk sağlığı, donanım bilgileri, öneriler |
 | Sıcaklık ve Donanım | İşlemci yükü ve saat hızı, iş parçacığı başına yük, sistem (ACPI) ve ekran kartı sıcaklığı, 2 dakikalık grafikler, disk sıcaklığı; Lenovo cihazlarda gerçek işlemci sıcaklığı ve fan hızları |
 | Pil | Pil sağlığı, kapasite kaybı, şarj döngüsü, sağlık geçmişi, son 7 günün şarj grafiği; **şarj sınırı** (Lenovo pil koruma modu) ve **güç modu** (Sessiz / Dengeli / Performans); **yolculuk şarjı** (bir kez %100, fişten çekince koruma modu kendiliğinden geri açılır) |
 | Güç ve Uyku | Pili en çok tüketen uygulamalar, harici ekran kartını uyanık tutan programlar, uykuda saatlik pil kaybı, uyanma geçmişi ve bilgisayarı uyandırabilen aygıtlar |

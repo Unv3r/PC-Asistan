@@ -48,9 +48,11 @@ Closing the window keeps the app running in the system tray (configurable). To q
 
 ## Pages
 
+Pages are grouped in the sidebar (Cleanup, Storage, Speed & Startup, Apps, Hardware & Battery, Security & Privacy, Network, System Repair, Personalization, Developer); each group shows its pages as tabs at the top.
+
 | Page | What it does |
 |---|---|
-| Overview | Live CPU / RAM / network, drive usage and change, disk health, hardware info, suggestions |
+| Overview | **One-click maintenance** (junk files, broken shortcuts and entries, broken default apps and dead PATH folders in one list, shown before anything is done; riskier items only suggested); live CPU / RAM / network, drive usage and change, disk health, hardware info, suggestions |
 | Temperature and Hardware | CPU load and clock, per-thread load, ACPI and GPU temperatures, 2-minute charts, disk temperatures; real CPU temperature and fan speeds on Lenovo devices |
 | Battery | Health, capacity loss, charge cycles, health history, 7-day charge chart; **charge limit** (Lenovo conservation mode), **power mode**, **trip charge** (100% once, the limit turns back on when unplugged) |
 | Power and Sleep | Apps that drain the battery most, programs keeping the dedicated GPU awake, battery loss during sleep, wake history and wake-capable devices |
