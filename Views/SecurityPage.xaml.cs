@@ -8,11 +8,18 @@ namespace PCAsistan.Views;
 public partial class SecurityPage : UserControl
 {
     private bool _loaded;
+    private readonly RingGauge _score = new() { Caption = Tr("Güvenlik puanı"), HighIsGood = true, Warn = 80, Bad = 60, Diameter = 96, Margin = new Thickness(0, 0, 20, 0), Empty = true };
 
     public SecurityPage()
     {
         InitializeComponent();
         AutoRp.IsChecked = AppSettings.Current.AutoRestorePoint;
+        // score ring left of the summary
+        if (SecSummary.Parent is DockPanel dp)
+        {
+            DockPanel.SetDock(_score, Dock.Left);
+            dp.Children.Insert(dp.Children.IndexOf(SecSummary), _score);
+        }
         Loaded += async (_, _) =>
         {
             if (_loaded) return;
@@ -24,10 +31,14 @@ public partial class SecurityPage : UserControl
     private async Task LoadSecurityAsync()
     {
         SecSummary.Text = Tr("Denetleniyor…");
+        SecSummary.Foreground = Ui.Br("TextPrimary");
         var checks = await Task.Run(SecurityService.Checks);
         Checks.ItemsSource = checks;
         int bad = checks.Count(c => c.Level == 2), warn = checks.Count(c => c.Level == 1);
         SecSummary.Text = bad > 0 ? Trf("{0} önemli sorun var", bad) : warn > 0 ? Trf("Genel olarak iyi · {0} öneri", warn) : Tr("✓ Her şey yolunda");
+        double score = Math.Clamp(100 - bad * 25 - warn * 8, 5, 100);
+        _score.AnimateTo(score, $"{score:0}", Tr("/ 100"));
+        SecSummary.Foreground = Ui.Br(bad > 0 ? "Bad" : warn > 0 ? "Warn" : "Good");
 
         if (!Sys.IsAdmin)
         {

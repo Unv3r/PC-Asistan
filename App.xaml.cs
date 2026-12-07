@@ -90,6 +90,7 @@ public partial class App : Application
         GameModeService.Start();
         ScreenTimeService.Start();
         NetQualityService.Start();
+        PerfService.Start();
         LanScanner.Notify = (t, m) => Dispatcher.BeginInvoke(() => Tray?.Notify(t, m));
         LanScanner.StartWatch();
         if (AppSettings.Current.SurgeEnabled) DiskWatchService.Start();
@@ -140,6 +141,7 @@ public partial class App : Application
         FpsMonitor.Stop();
         ScreenTimeService.Stop();
         NetQualityService.Stop();
+        PerfService.Stop();
         DiskWatchService.Stop();
         RemoteService.Stop();
         Shutdown();
@@ -157,6 +159,7 @@ public partial class App : Application
         FpsMonitor.Stop();
         ScreenTimeService.Stop();
         NetQualityService.Stop();
+        PerfService.Stop();
         DiskWatchService.Stop();
         RemoteService.Stop();
         try { swap(); }
@@ -200,6 +203,7 @@ public partial class App : Application
         FpsMonitor.Stop();
         ScreenTimeService.Stop();
         NetQualityService.Stop();
+        PerfService.Stop();
         DiskWatchService.Stop();
         RemoteService.Stop();
         base.OnExit(e);

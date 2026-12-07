@@ -90,6 +90,7 @@ public class AppSettings
     // Ağ: arka planda bağlantı kalitesi kaydı, yeni cihaz bildirimi
     public bool NetHistoryEnabled { get; set; } = true;
     public bool NewDeviceAlert { get; set; }
+    public bool PerfHistoryEnabled { get; set; } = true;
 
     public bool UpdateCheckEnabled { get; set; } = true;
     public DateTime? LastUpdateCheck { get; set; }

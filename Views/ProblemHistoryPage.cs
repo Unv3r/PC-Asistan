@@ -57,6 +57,34 @@ public static class ProblemHistoryPage
                 Margin = new Thickness(0, 0, 10, 0), MinWidth = 120, Child = sp
             });
         }
-        return new Border { Style = (Style)app.FindResource("Card"), Child = wrap };
+        // timeline: one row per kind of problem, a dot on each day it happened
+        var tl = new DotTimeline { Margin = new Thickness(0, 14, 0, 0), LastDay = DateTime.Today };
+        foreach (var g in ProblemHistory.LastEvents.Where(e => e.Time.Date > DateTime.Today.AddDays(-Days)).GroupBy(e => e.Category).OrderByDescending(g => Weight(g.Key)))
+        {
+            var counts = new int[Days];
+            foreach (var e in g) counts[Days - 1 - (int)(DateTime.Today - e.Time.Date).TotalDays]++;
+            var color = g.Key switch
+            {
+                ProblemHistory.Category.BlueScreen or ProblemHistory.Category.Disk or ProblemHistory.Category.Hardware or ProblemHistory.Category.Shutdown => Color.FromRgb(0xF2, 0x5F, 0x5C),
+                ProblemHistory.Category.AppCrash or ProblemHistory.Category.AppHang or ProblemHistory.Category.Display => Color.FromRgb(0xF5, 0xB8, 0x3D),
+                _ => Color.FromRgb(0x4F, 0x8C, 0xFF)
+            };
+            tl.Rows.Add((ProblemHistory.CategoryText(g.Key), color, counts));
+        }
+        var box = new StackPanel { Children = { wrap } };
+        if (tl.Rows.Count > 0)
+        {
+            box.Children.Add(new TextBlock { Text = Tr("ZAMAN ÇİZELGESİ"), Style = (Style)app.FindResource("CardTitle"), Margin = new Thickness(0, 16, 0, 0) });
+            box.Children.Add(new TextBlock { Text = Tr("Her nokta o gün yaşanan sorunlar; nokta büyüdükçe sayı artar. Sorunlar belli bir günden sonra başladıysa o gün kurulan bir program ya da güncelleme sebep olabilir."),
+                Style = (Style)app.FindResource("Muted"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 0, 0) });
+            box.Children.Add(tl);
+        }
+        return new Border { Style = (Style)app.FindResource("Card"), Child = box };
     }
+
+    private static int Weight(ProblemHistory.Category c) => c switch
+    {
+        ProblemHistory.Category.BlueScreen => 9, ProblemHistory.Category.Disk => 8, ProblemHistory.Category.Shutdown => 7, ProblemHistory.Category.Hardware => 6,
+        ProblemHistory.Category.Display => 5, ProblemHistory.Category.AppCrash => 4, ProblemHistory.Category.Service => 3, ProblemHistory.Category.AppHang => 2, _ => 1
+    };
 }

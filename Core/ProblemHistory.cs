@@ -13,6 +13,10 @@ public static class ProblemHistory
 
     public record Problem(Category Category, string Subject, int Count, DateTime Last, string Detail);
 
+    /// <summary>Every event of the last scan (for the timeline).</summary>
+    public record Event(Category Category, string Subject, DateTime Time);
+    public static List<Event> LastEvents { get; private set; } = new();
+
     public static string CategoryText(Category c) => c switch
     {
         Category.AppCrash => Tr("Program çöktü"),
@@ -115,6 +119,7 @@ public static class ProblemHistory
                 }
             });
 
+        LastEvents = raw.Select(r => new Event(r.cat, r.subject, r.time)).ToList();
         return raw
             .Where(r => r.subject.Length > 0)
             .GroupBy(r => (r.cat, r.subject.ToLowerInvariant()))

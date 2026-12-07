@@ -1,4 +1,4 @@
-# PC Asistan 4.9
+# PC Asistan 4.10
 
 [English](README.md) · **Türkçe**
 
@@ -46,11 +46,15 @@ Sayfalar sol menüde gruplanmıştır (Temizlik, Depolama, Hız ve Açılış, U
 | Bölüm | Ne yapar |
 |---|---|
 | Genel Bakış | **Tek tıkla bakım** (gereksiz dosyalar, kırık kısayol ve kayıtlar, kırık varsayılan uygulamalar ve PATH'teki silinmiş klasörler tek listede, yapmadan önce gösterilir; riskli işler yalnızca önerilir); canlı CPU / RAM / ağ, sürücü doluluğu ve değişimi, disk sağlığı, donanım bilgileri, öneriler |
+| Donanım Sağlığı | Genel durum puanı; disklerin kalan ömrü, sıcaklığı, çalışma saati ve hataları (SMART); pil kapasitesi; sorunlu aygıtlar ve tek tıkla yeniden başlatma; son 30 günün mavi ekran, disk, donanım (WHEA) hataları ve beklenmedik kapanmaları; 7 günlük sıcaklık özeti; Windows Bellek Tanılama ve son sonucu |
 | Sıcaklık ve Donanım | İşlemci yükü ve saat hızı, iş parçacığı başına yük, sistem (ACPI) ve ekran kartı sıcaklığı, 2 dakikalık grafikler, disk sıcaklığı; Lenovo cihazlarda gerçek işlemci sıcaklığı ve fan hızları |
 | Pil | Pil sağlığı, kapasite kaybı, şarj döngüsü, sağlık geçmişi, son 7 günün şarj grafiği; **şarj sınırı** (Lenovo pil koruma modu) ve **güç modu** (Sessiz / Dengeli / Performans); **yolculuk şarjı** (bir kez %100, fişten çekince koruma modu kendiliğinden geri açılır) |
 | Güç ve Uyku | Pili en çok tüketen uygulamalar, harici ekran kartını uyanık tutan programlar, uykuda saatlik pil kaybı, uyanma geçmişi ve bilgisayarı uyandırabilen aygıtlar |
-| Güvenlik ve Sürücüler | Virüs koruması, güvenlik duvarı, Windows Update, BitLocker, UAC, Secure Boot özeti; geri yükleme noktaları (büyük değişikliklerden önce otomatik); kurulu sürücüler ve Windows Update sürücü güncellemeleri |
+| Güvenlik ve Sürücüler | Güvenlik puanı; virüs koruması, güvenlik duvarı, Windows Update, BitLocker, UAC, Secure Boot özeti; geri yükleme noktaları (büyük değişikliklerden önce otomatik); kurulu sürücüler ve Windows Update sürücü güncellemeleri |
+| Neden Yavaş? | Canlı işlemci / bellek / disk / sıcaklık göstergeleri; birkaç saniyelik ölçümle yavaşlığın sebebini bulur (işlemciyi ya da belleği tüketen program, disk, ısınma ve hız kesme, güç modu, pil tasarrufu, başlangıç programları, uzun süredir yeniden başlatılmama, klasik disk) ve tek tıkla düzeltir; son 24 saatte zorlandığı anlar; Windows Gezgini'ni yeniden başlatma |
+| Performans Geçmişi | Arka planda 15 saniyede bir işlemci, bellek, disk ve sıcaklık kaydı: gün × saat yük ısı haritası, işlemci/bellek ve sıcaklık grafikleri, bilgisayarın zorlandığı anlar ve o an yük bindiren program, en çok yük bindiren programlar (90 gün, yalnızca bu bilgisayarda) |
 | Açılış Süresi | Son açılışların süresi ve grafiği; yönetici modunda açılışı yavaşlatan program/hizmetler |
+| Disk Alanı | Sürücülerin doluluğu, günlük doluluk grafiği, haftalık dolma hızı ve **ne zaman dolacağı tahmini**; sistem sürücüsünde alanın nereye gittiği (AppData, Windows, programlar, hazırda bekletme dosyası…); tek tıkla güvenli temizlik; temizlik geçmişi |
 | Depolama Analizi | Sürücü/klasör tarar; dosya türü dağılımı, klasör listesi veya **ağaç haritası**, en büyük dosyalar, uzantılar |
 | Temizlik | Geçici dosyalar, önbellekler, hata dökümleri, Windows Update artıkları, Geri Dönüşüm Kutusu |
 | Kullanılmayan Dosyalar | Uzun süredir açılmamış büyük dosyalar; geri dönüşüme gönderme veya başka diske taşıma |
@@ -85,7 +89,8 @@ Sayfalar sol menüde gruplanmıştır (Temizlik, Depolama, Hız ve Açılış, U
 | Sağ Tık Menüsü | Programların sağ tık menüsüne eklediği öğeleri listeler; kapatıp açabilirsin (hiçbir şey silinmez) ya da bozukları kaldırabilirsin |
 | PATH ve Ortam Değişkenleri | PATH'teki silinmiş ve tekrar eden klasörler, silinmiş klasörü gösteren değişkenler ve bir komutun (python, node, git…) hangi kopyasının çalıştığı |
 | Sürücü Deposu | Güncellemelerden kalan eski sürücü paketleri ve bağlı olmayan aygıt kayıtları; Windows'un kendi pnputil aracıyla kaldırılır |
-| Sorun Geçmişi | Olay günlüklerinden son 30 günün çökmeleri, donmaları, beklenmedik kapanmaları, mavi ekranları, disk ve donanım hataları; sade dille ve ne yapılacağıyla |
+| Windows Onarımı | Hızlı sağlık kontrolü (bileşen deposu, disk, güncelleme hizmetleri, başarısız güncellemeler, saat) ve gereken onarımı önerir; canlı çıktıyla tek tıkla: DISM + SFC, disk denetimi, Windows Update sıfırlama, simge önbelleği, arama dizini, yazdırma kuyruğu, saat eşitleme, Store sıfırlama |
+| Sorun Geçmişi | Olay günlüklerinden son 30 günün çökmeleri, donmaları, beklenmedik kapanmaları, mavi ekranları, disk ve donanım hataları; sade dille ve ne yapılacağıyla; 30 günlük zaman çizelgesi |
 | Gizli Alan Kullanımı | Geri yükleme alanı (boyut sınırıyla), bileşen deposu temizliği (DISM), C:\Windows\Installer'daki sahipsiz dosyalar (silinmez, taşınır), arama dizini ve büyük sistem dosyaları |
 | Uygulama İzinleri | Kamerayı, mikrofonu, konumu ve ekran görüntüsünü hangi uygulamaların ne zaman kullandığı; Store uygulamalarının erişimini kapatma, kaldırılmış programların kayıtlarını silme |
 | Tarayıcı Eklentileri | Chrome, Edge, Brave, Vivaldi ve Firefox eklentileri tek listede; istedikleri izinler ve risk düzeyi |

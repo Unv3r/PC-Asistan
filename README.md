@@ -53,11 +53,15 @@ Pages are grouped in the sidebar (Cleanup, Storage, Speed & Startup, Apps, Hardw
 | Page | What it does |
 |---|---|
 | Overview | **One-click maintenance** (junk files, broken shortcuts and entries, broken default apps and dead PATH folders in one list, shown before anything is done; riskier items only suggested); live CPU / RAM / network, drive usage and change, disk health, hardware info, suggestions |
+| Hardware Health | Overall score; disks' remaining life, temperature, power-on hours and errors (SMART); battery capacity; devices with problems and one-click restart; blue screens, disk and hardware (WHEA) errors and unexpected shutdowns in the last 30 days; 7-day temperature summary; Windows Memory Diagnostic and its last result |
 | Temperature and Hardware | CPU load and clock, per-thread load, ACPI and GPU temperatures, 2-minute charts, disk temperatures; real CPU temperature and fan speeds on Lenovo devices |
 | Battery | Health, capacity loss, charge cycles, health history, 7-day charge chart; **charge limit** (Lenovo conservation mode), **power mode**, **trip charge** (100% once, the limit turns back on when unplugged) |
 | Power and Sleep | Apps that drain the battery most, programs keeping the dedicated GPU awake, battery loss during sleep, wake history and wake-capable devices |
-| Security and Drivers | Antivirus, firewall, Windows Update, BitLocker, UAC, Secure Boot summary; restore points; installed drivers and driver updates |
+| Security and Drivers | Security score; antivirus, firewall, Windows Update, BitLocker, UAC, Secure Boot summary; restore points; installed drivers and driver updates |
+| Why Is It Slow? | Live processor / memory / disk / temperature gauges; a few seconds of measuring find the cause of slowness (a program eating processor or memory, disk, heat and throttling, power mode, battery saver, startup programs, no restart for a long time, spinning disk) and fix it with one click; when it struggled in the last 24 hours; restart Windows Explorer |
+| Performance History | Processor, memory, disk and temperature recorded in the background every 15 s: day × hour load heat map, processor/memory and temperature charts, when the PC struggled and which program caused it, programs that loaded it most (90 days, stays on this PC) |
 | Boot Time | Recent boot durations and chart; in admin mode, what slows the boot down |
+| Disk Space | How full each drive is, daily usage chart, weekly fill rate and **when it will be full**; where the space on the system drive goes (AppData, Windows, programs, hibernation file…); one-click safe cleanup; cleanup history |
 | Storage Analysis | Scan a drive or folder: file type breakdown, folder list or **treemap**, largest files, extensions |
 | Cleanup | Temporary files, caches, crash dumps, Windows Update leftovers, Recycle Bin |
 | Unused Files | Large files not opened in a long time; recycle them or move them to another disk |
@@ -92,7 +96,8 @@ Pages are grouped in the sidebar (Cleanup, Storage, Speed & Startup, Apps, Hardw
 | Right-Click Menu | Lists items programs add to the right-click menu; turn them off and on (nothing is deleted) or remove broken ones |
 | PATH & Environment Variables | Dead and duplicate PATH folders, variables pointing to deleted folders, and which copy of a command (python, node, git…) actually runs |
 | Driver Store | Old driver packages left behind by updates and records of disconnected devices, removed with Windows' own pnputil |
-| Problem History | The last 30 days of crashes, freezes, unexpected shutdowns, blue screens, disk and hardware errors from the event logs, in plain language with what to do |
+| Windows Repair | Quick health check (component store, disk, update services, failed updates, clock) that suggests the right repair; one click with live output: DISM + SFC, check disk, reset Windows Update, icon cache, search index, print queue, clock sync, Store reset |
+| Problem History | The last 30 days of crashes, freezes, unexpected shutdowns, blue screens, disk and hardware errors from the event logs, in plain language with what to do; 30-day timeline |
 | Hidden Space Usage | Restore point storage (with a size limit), component store cleanup (DISM), orphaned files in C:\Windows\Installer (moved, not deleted), search index and large system files |
 | App Permissions | Which apps used the camera, microphone, location and screen capture, and when; turn off Store apps' access, clear records of removed programs |
 | Browser Extensions | Extensions of Chrome, Edge, Brave, Vivaldi and Firefox in one list, with their permissions and a risk level |
