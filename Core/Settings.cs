@@ -87,6 +87,10 @@ public class AppSettings
     public bool FocusHostsApplied { get; set; }
 
     // PC Asistan güncellemeleri (GitHub Releases)
+    // Ağ: arka planda bağlantı kalitesi kaydı, yeni cihaz bildirimi
+    public bool NetHistoryEnabled { get; set; } = true;
+    public bool NewDeviceAlert { get; set; }
+
     public bool UpdateCheckEnabled { get; set; } = true;
     public DateTime? LastUpdateCheck { get; set; }
     public string SkippedUpdate { get; set; } = "";

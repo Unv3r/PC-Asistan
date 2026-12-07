@@ -241,7 +241,10 @@ public static class NetHealthService
     }
 
     /// <summary>Bağlı Wi-Fi ağı ve çevredeki ağlar. Wi-Fi yoksa null; çevre taraması konum izni ister.</summary>
-    public static (WifiInfo? info, List<WifiNeighbor> neighbors, string? note) Wifi()
+    public static (WifiInfo? info, List<WifiNeighbor> neighbors, string? note) Wifi() => Wifi(true);
+
+    /// <summary>Without neighbours it is cheap enough to call every second (live signal meter).</summary>
+    public static (WifiInfo? info, List<WifiNeighbor> neighbors, string? note) Wifi(bool withNeighbors)
     {
         var neighbors = new List<WifiNeighbor>();
         string? note = null;
@@ -280,6 +283,7 @@ public static class NetHealthService
                     if (WlanQueryInterface(h, ref guid, 0x10000102, IntPtr.Zero, out _, out var rp, IntPtr.Zero) == 0) { rssi = Marshal.ReadInt32(rp); WlanFreeMemory(rp); }
                     info = new WifiInfo { Ssid = ssid, Adapter = desc, Quality = q, Rssi = rssi, Channel = ch, Standard = Std(phy), RxMbps = rx / 1000.0, TxMbps = tx / 1000.0 };
 
+                    if (!withNeighbors) continue;
                     uint err = WlanGetNetworkBssList(h, ref guid, IntPtr.Zero, 3, false, IntPtr.Zero, out var bl);
                     if (err != 0) { note = err == 5 ? Tr("Çevredeki ağları görmek için Windows konum izni gerekir (Ayarlar > Gizlilik > Konum > “Masaüstü uygulamalarının konumuna erişmesine izin ver”).") : null; continue; }
                     try

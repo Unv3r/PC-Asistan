@@ -89,6 +89,9 @@ public partial class App : Application
         GameModeService.HideOverlay = () => { if (!AppSettings.Current.OverlayVisible) PCAsistan.Views.OverlayWindow.HideOverlay(); };
         GameModeService.Start();
         ScreenTimeService.Start();
+        NetQualityService.Start();
+        LanScanner.Notify = (t, m) => Dispatcher.BeginInvoke(() => Tray?.Notify(t, m));
+        LanScanner.StartWatch();
         if (AppSettings.Current.SurgeEnabled) DiskWatchService.Start();
         ProfileService.Notify = (t, m) => Tray?.Notify(t, m);
         ProfileService.Start();
@@ -136,6 +139,7 @@ public partial class App : Application
         NetworkMonitor.Stop();
         FpsMonitor.Stop();
         ScreenTimeService.Stop();
+        NetQualityService.Stop();
         DiskWatchService.Stop();
         RemoteService.Stop();
         Shutdown();
@@ -152,6 +156,7 @@ public partial class App : Application
         NetworkMonitor.Stop();
         FpsMonitor.Stop();
         ScreenTimeService.Stop();
+        NetQualityService.Stop();
         DiskWatchService.Stop();
         RemoteService.Stop();
         try { swap(); }
@@ -194,6 +199,7 @@ public partial class App : Application
         NetworkMonitor.Stop();
         FpsMonitor.Stop();
         ScreenTimeService.Stop();
+        NetQualityService.Stop();
         DiskWatchService.Stop();
         RemoteService.Stop();
         base.OnExit(e);

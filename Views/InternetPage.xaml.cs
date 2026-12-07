@@ -179,9 +179,12 @@ public partial class InternetPage : UserControl
 
     private async void WifiRefresh_Click(object sender, RoutedEventArgs e) => await RescanWifi();
 
+    private WifiInfo? _lastWifi;
+
     private async Task LoadWifi()
     {
         var (info, neighbors, note) = await Task.Run(NetHealthService.Wifi);
+        _lastWifi = info;
         if (info == null)
         {
             Signal.Text = "–"; SignalNote.Text = Tr("Wi-Fi'ye bağlı değil (kablolu bağlantı ya da Wi-Fi kapalı).");
@@ -352,6 +355,8 @@ public partial class InternetPage : UserControl
         {
             var (down, up, ping) = await NetHealthService.SpeedTest(m => Dispatcher.BeginInvoke(() => SpeedNote.Text = m), CancellationToken.None, Live);
             await Dispatcher.InvokeAsync(() => { });   // let the last live updates land first
+            var conn = NetHealthService.Connection();
+            NetQualityService.AddSpeed(down, up, ping, conn == null ? "" : conn.Type == "Wi-Fi" && _lastWifi != null ? $"Wi-Fi {_lastWifi.Band} ch{_lastWifi.Channel}" : conn.Type);
             DownVal.Text = down.ToString(down < 10 ? "0.0" : "0");
             UpVal.Text = up.ToString(up < 10 ? "0.0" : "0");
             PingVal.Text = ping.ToString("0");

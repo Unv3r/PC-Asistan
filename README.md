@@ -80,7 +80,11 @@ Pages are grouped in the sidebar (Cleanup, Storage, Speed & Startup, Apps, Hardw
 | Docker | Containers, images, disk usage; start/stop/remove and prune |
 | Running Processes | Live CPU/memory usage, end task |
 | Network Usage | Which program connects where; in admin mode per-app download/upload speed and totals |
-| Internet and Wi-Fi | Signal, band and channel congestion, live latency/drop chart, connection details (local and public IP, gateway, DNS, provider), fastest DNS finder (one-click apply in admin mode), speed test with a live gauge |
+| Internet and Wi-Fi | Signal, band and channel congestion, live latency/drop chart, connection details (local and public IP, gateway, DNS, provider), fastest DNS finder (one-click apply in admin mode), speed test with a live gauge, Wi-Fi band switch (2.4 / 5 GHz) |
+| Wi-Fi Analyzer | Live signal meter, room-by-room signal measurements, channel map of nearby networks with the least crowded channel |
+| Troubleshooter | Checks each link (PC → Wi-Fi → router → provider → internet → DNS) and shows where the problem is; latency under load (bufferbloat) grade; one-click repairs: clear DNS cache, renew IP, clear ARP, restart adapter, turn off proxy, reset Winsock/TCP-IP |
+| Connection History | Background check every 10 s: uptime, every drop with its likely cause (home network or provider), day × hour quality heat map, latency chart, speed test history, report for your provider |
+| Devices on My Network | Who is on your Wi-Fi: every device with maker, name and state; rename, wake-on-LAN, optional alert when a new device joins |
 | Screen Time | Time spent per app; daily, hourly and 14-day charts (stored only on this PC); **focus mode** (blocks chosen apps/sites for a while) and **break reminders** (including the 20-20-20 eye rule) |
 | Tweaks | The most common regedit changes as explained on/off switches (file extensions, classic right-click menu, Bing in Start search, ads and suggestions, Copilot, mouse acceleration, Game DVR, Fast Startup…); every change is backed up to a .reg file and undoable from Action History |
 | Registry Leftovers | Finds keys left behind by uninstalled programs (settings keys with no trace of the program, broken Apps entries, broken program paths); conservative, every key is exported to a .reg file before deletion and can be restored from Action History |
