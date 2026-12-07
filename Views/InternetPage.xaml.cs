@@ -31,6 +31,7 @@ public partial class InternetPage : UserControl
         {
             _gw = NetHealthService.Gateway(); if (_running) _ping.Start(); _wifi.Start();
             LoadConnection();
+            LoadBand();
             await LoadWifi();
         };
         Unloaded += (_, _) => { _ping.Stop(); _wifi.Stop(); };
@@ -94,6 +95,89 @@ public partial class InternetPage : UserControl
         var ok = _dns.Where(d => d.Median >= 0).OrderBy(d => d.Median);
         DnsGrid.ItemsSource = ok.Concat(_dns.Where(d => d.Median < 0)).ToList();
     }
+
+    // ---------------- Wi-Fi band ----------------
+    private NetHealthService.WifiBand? _band;
+    private bool _bandBusy;
+
+    private async void LoadBand()
+    {
+        _band = await Task.Run(NetHealthService.GetBand);
+        if (_band == null) { BandCard.Visibility = Visibility.Collapsed; return; }
+        BandCard.Visibility = Visibility.Visible;
+        BandNote.Text = Trf("Wi-Fi kartının ({0}) hangi banda bağlanacağı. 5 GHz daha hızlıdır ama duvar ve kat arasından zor geçer; 2,4 GHz uzağa ulaşır ama yavaş ve kalabalıktır.", _band.Description) +
+                        (_band.Strict ? Tr(" “Yalnızca” seçeneklerinde kart diğer banttaki ağları hiç görmez.") : "") +
+                        (Sys.IsAdmin ? "" : Tr(" Değiştirmek için yönetici modu gerekir."));
+        BandButtons.Children.Clear();
+        foreach (var mode in new[] { "auto", "24", "5" })
+        {
+            bool cur = _band.Current == mode;
+            var b = new Button
+            {
+                Content = (cur ? "✓ " : "") + NetHealthService.BandName(mode, _band.Strict), Margin = new Thickness(0, 0, 8, 0),
+                IsEnabled = Sys.IsAdmin && !_bandBusy, Tag = mode
+            };
+            if (cur) b.Style = (Style)FindResource("AccentBtn");
+            b.Click += Band_Click;
+            BandButtons.Children.Add(b);
+        }
+    }
+
+    private async void Band_Click(object sender, RoutedEventArgs e)
+    {
+        if (_band == null || _bandBusy || sender is not Button { Tag: string mode } || mode == _band.Current) return;
+        if (_band.Strict && mode != "auto" &&
+            !Sys.Confirm(Trf("Wi-Fi kartı “{0}” olarak ayarlanacak. Bağlantı birkaç saniye kopup yeniden kurulur; bu bantta yayın yapmayan ağlara bağlanamazsın. “Otomatik” ile geri alabilirsin.\n\nDevam edilsin mi?",
+                NetHealthService.BandName(mode, true)), Tr("Wi-Fi bandı"))) return;
+        _bandBusy = true;
+        foreach (var c in BandButtons.Children.OfType<Button>()) c.IsEnabled = false;
+        BandStatus.Text = Tr("Ayarlanıyor, Wi-Fi yeniden bağlanıyor…");
+        var band = _band;
+        var err = await Task.Run(() => NetHealthService.SetBand(band, mode));
+        if (err != null)
+        {
+            BandStatus.Text = Tr("Değiştirilemedi: ") + err;
+            _bandBusy = false;
+            LoadBand();
+            return;
+        }
+        // The adapter restarts; give it time to reconnect before reading everything again
+        for (int i = 0; i < 20; i++)
+        {
+            await Task.Delay(1000);
+            if (i >= 5 && NetHealthService.Gateway() != null) break;
+        }
+        _bandBusy = false;
+        _gw = NetHealthService.Gateway();
+        BandStatus.Text = _gw != null ? Trf("✓ {0} ayarlandı ve yeniden bağlandı.", NetHealthService.BandName(mode, band.Strict))
+                                      : Trf("✓ {0} ayarlandı. Henüz bağlanamadı; bu bantta ağın yoksa “Otomatik”e döndür.", NetHealthService.BandName(mode, band.Strict));
+        RefreshAll();
+    }
+
+    private void RefreshAll()
+    {
+        _gw = NetHealthService.Gateway();
+        LoadConnection(true);
+        if (!_bandBusy) LoadBand();
+        _ = RescanWifi();
+    }
+
+    private async Task RescanWifi()
+    {
+        WifiRefresh.IsEnabled = false;
+        try
+        {
+            await Task.Run(NetHealthService.Rescan);
+            await LoadWifi();          // current connection right away
+            await Task.Delay(4000);   // the scan takes a few seconds
+            await LoadWifi();
+        }
+        finally { WifiRefresh.IsEnabled = true; }
+    }
+
+    private void RefreshAll_Click(object sender, RoutedEventArgs e) => RefreshAll();
+
+    private async void WifiRefresh_Click(object sender, RoutedEventArgs e) => await RescanWifi();
 
     private async Task LoadWifi()
     {

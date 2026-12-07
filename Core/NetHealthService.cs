@@ -127,6 +127,103 @@ public static class NetHealthService
     [DllImport("wlanapi.dll")] private static extern uint WlanQueryInterface(IntPtr h, ref Guid g, uint op, IntPtr r, out uint size, out IntPtr data, IntPtr type);
     [DllImport("wlanapi.dll")] private static extern uint WlanGetNetworkBssList(IntPtr h, ref Guid g, IntPtr ssid, int bssType, bool sec, IntPtr r, out IntPtr list);
     [DllImport("wlanapi.dll")] private static extern void WlanFreeMemory(IntPtr p);
+    [DllImport("wlanapi.dll")] private static extern uint WlanScan(IntPtr h, ref Guid g, IntPtr ssid, IntPtr ie, IntPtr r);
+
+    /// <summary>Asks every Wi-Fi adapter to scan again (results arrive within a few seconds).</summary>
+    public static void Rescan()
+    {
+        try
+        {
+            if (WlanOpenHandle(2, IntPtr.Zero, out _, out var h) != 0) return;
+            try
+            {
+                if (WlanEnumInterfaces(h, IntPtr.Zero, out var list) != 0) return;
+                try
+                {
+                    int n = Marshal.ReadInt32(list);
+                    for (int i = 0; i < n; i++)
+                    {
+                        var guid = Marshal.PtrToStructure<Guid>(list + 8 + i * 532);
+                        WlanScan(h, ref guid, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero);
+                    }
+                }
+                finally { WlanFreeMemory(list); }
+            }
+            finally { WlanCloseHandle(h, IntPtr.Zero); }
+        }
+        catch { }
+    }
+
+    // ---------------- Wi-Fi band (adapter driver setting) ----------------
+    /// <summary>The driver's band setting. Strict = "2.4 GHz only / 5 GHz only" exists; otherwise only a preference.
+    /// Values maps "auto" / "24" / "5" to the registry value to write.</summary>
+    public record WifiBand(string Adapter, string Description, string Keyword, string Setting, bool Strict, string Current, Dictionary<string, string> Values);
+
+    private static string? BandOf(string display)
+    {
+        var d = display.ToLowerInvariant().Replace(',', '.');
+        bool is24 = d.Contains("2.4");
+        bool is5 = System.Text.RegularExpressions.Regex.IsMatch(d, @"(^|[^.\d])5\s?(g|ghz)");
+        if (is24 && is5 || d.Contains("dual") || d.Contains("auto") || d.Contains("no pref")) return "auto";
+        if (is24) return "24";
+        if (is5) return "5";
+        return null;
+    }
+
+    public static WifiBand? GetBand()
+    {
+        var r = WinUtil.PowerShell(
+            "$ProgressPreference='SilentlyContinue'; $a = Get-NetAdapter -Physical | Where-Object { $_.NdisPhysicalMedium -eq 9 } | Select-Object -First 1; if (-not $a) { return }; " +
+            "Get-NetAdapterAdvancedProperty -Name $a.Name | Where-Object { $_.DisplayName -match 'band' } | " +
+            "Select-Object @{n='Adapter';e={$a.Name}}, @{n='Desc';e={$a.InterfaceDescription}}, DisplayName, RegistryKeyword, " +
+            "@{n='Val';e={$_.RegistryValue -join ''}}, @{n='Disp';e={$_.ValidDisplayValues -join '|'}}, @{n='Reg';e={$_.ValidRegistryValues -join '|'}} | ConvertTo-Json -Depth 3 -Compress",
+            30_000);
+        // stderr is mixed into the output (e.g. CLIXML progress records): keep only the JSON line
+        var json = r.Output.Split('\n').Select(l => l.Trim()).FirstOrDefault(l => l.StartsWith('[') || l.StartsWith('{')) ?? "";
+        if (json.Length == 0) return null;
+        try
+        {
+            using var doc = System.Text.Json.JsonDocument.Parse(json);
+            var items = doc.RootElement.ValueKind == System.Text.Json.JsonValueKind.Array ? doc.RootElement.EnumerateArray().ToList() : new() { doc.RootElement };
+            WifiBand? strict = null, prefer = null;
+            foreach (var it in items)
+            {
+                string S(string n) => it.TryGetProperty(n, out var v) && v.ValueKind == System.Text.Json.JsonValueKind.String ? v.GetString() ?? "" : "";
+                List<string> L(string n) => S(n).Split('|', StringSplitOptions.RemoveEmptyEntries).ToList();
+                var name = S("DisplayName").ToLowerInvariant();
+                if (name.Contains("width") || name.Contains("miracast") || name.Contains("roam")) continue;
+                var disp = L("Disp"); var reg = L("Reg");
+                if (disp.Count == 0 || disp.Count != reg.Count) continue;
+                var map = new Dictionary<string, string>();
+                for (int i = 0; i < disp.Count; i++)
+                    if (BandOf(disp[i]) is string b && !map.ContainsKey(b)) map[b] = reg[i];
+                if (!map.ContainsKey("auto") || !map.ContainsKey("24") || !map.ContainsKey("5")) continue;
+                var cur = map.FirstOrDefault(kv => kv.Value == S("Val")).Key ?? "auto";
+                var band = new WifiBand(S("Adapter"), S("Desc"), S("RegistryKeyword"), S("DisplayName"), !name.Contains("prefer"), cur, map);
+                if (band.Strict) strict ??= band; else prefer ??= band;
+            }
+            return strict ?? prefer;
+        }
+        catch { return null; }
+    }
+
+    /// <summary>Changes the band setting (needs admin; the adapter reconnects for a few seconds).</summary>
+    public static string? SetBand(WifiBand b, string mode)
+    {
+        if (!b.Values.TryGetValue(mode, out var value)) return Tr("Bu ayar bu Wi-Fi kartında yok.");
+        string Q(string s) => "'" + s.Replace("'", "''") + "'";
+        var r = WinUtil.PowerShell($"$ProgressPreference='SilentlyContinue'; Set-NetAdapterAdvancedProperty -Name {Q(b.Adapter)} -RegistryKeyword {Q(b.Keyword)} -RegistryValue {Q(value)} -ErrorAction Stop", 60_000);
+        if (r.ExitCode != 0) return r.Output.Trim();
+        ActionLog.Add(ActionKind.Other, Trf("Wi-Fi bandı: {0} ({1})", BandName(mode, b.Strict), b.Adapter));
+        return null;
+    }
+
+    public static string BandName(string mode, bool strict) => mode switch
+    {
+        "24" => strict ? Tr("Yalnızca 2,4 GHz") : Tr("2,4 GHz tercih edilsin"),
+        "5" => strict ? Tr("Yalnızca 5 GHz") : Tr("5 GHz tercih edilsin"),
+        _ => Tr("Otomatik (iki bant)")
+    };
 
     private static string Std(int phy) => phy switch
     {

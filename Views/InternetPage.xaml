@@ -4,9 +4,15 @@
              xmlns:v="clr-namespace:PCAsistan.Views">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="28,24,16,16">
-            <TextBlock Text="İnternet ve Wi-Fi" Style="{StaticResource PageTitle}"/>
-            <TextBlock Style="{StaticResource PageSubtitle}" TextWrapping="Wrap"
-                       Text="Bağlantının ne kadar sağlıklı olduğu: Wi-Fi sinyali ve kanal yoğunluğu, gecikme ve kopmalar, en hızlı DNS sunucusu ve hız testi."/>
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Content="Yenile" Click="RefreshAll_Click" VerticalAlignment="Top"
+                        ToolTip="Bağlantı bilgilerini, Wi-Fi ağlarını ve bant ayarını yeniden oku"/>
+                <StackPanel>
+                    <TextBlock Text="İnternet ve Wi-Fi" Style="{StaticResource PageTitle}"/>
+                    <TextBlock Style="{StaticResource PageSubtitle}" TextWrapping="Wrap"
+                               Text="Bağlantının ne kadar sağlıklı olduğu: Wi-Fi sinyali ve kanal yoğunluğu, gecikme ve kopmalar, en hızlı DNS sunucusu ve hız testi."/>
+                </StackPanel>
+            </DockPanel>
 
             <UniformGrid Columns="4">
                 <Border Style="{StaticResource Card}">
@@ -85,7 +91,10 @@
 
             <Border x:Name="WifiCard" Style="{StaticResource Card}">
                 <StackPanel>
-                    <TextBlock Text="ÇEVREDEKİ WI-FI AĞLARI" Style="{StaticResource CardTitle}"/>
+                    <DockPanel>
+                        <Button x:Name="WifiRefresh" DockPanel.Dock="Right" Content="Yeniden tara" Click="WifiRefresh_Click"/>
+                        <TextBlock Text="ÇEVREDEKİ WI-FI AĞLARI" Style="{StaticResource CardTitle}" VerticalAlignment="Center"/>
+                    </DockPanel>
                     <TextBlock x:Name="WifiAdvice" Foreground="{StaticResource TextPrimary}" TextWrapping="Wrap" Margin="0,6,0,8"/>
                     <DataGrid x:Name="WifiGrid" MaxHeight="260">
                         <DataGrid.Columns>
@@ -95,6 +104,15 @@
                             <DataGridTextColumn Header="Sinyal" Binding="{Binding RssiText}" Width="90" SortMemberPath="Rssi"/>
                         </DataGrid.Columns>
                     </DataGrid>
+                </StackPanel>
+            </Border>
+
+            <Border x:Name="BandCard" Style="{StaticResource Card}" Visibility="Collapsed">
+                <StackPanel>
+                    <TextBlock Text="WI-FI BANDI (BU BİLGİSAYAR)" Style="{StaticResource CardTitle}"/>
+                    <TextBlock x:Name="BandNote" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,6,0,10"/>
+                    <WrapPanel x:Name="BandButtons"/>
+                    <TextBlock x:Name="BandStatus" Foreground="{StaticResource TextPrimary}" TextWrapping="Wrap" Margin="0,10,0,0"/>
                 </StackPanel>
             </Border>
 

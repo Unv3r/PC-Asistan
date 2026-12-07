@@ -2247,5 +2247,22 @@
  "İndiriliyor": "Downloading",
  "↑ YÜKLEME": "↑ UPLOAD",
  "↓ İNDİRME": "↓ DOWNLOAD",
- "⏱ GECİKME": "⏱ LATENCY"
+ "⏱ GECİKME": "⏱ LATENCY",
+ " Değiştirmek için yönetici modu gerekir.": " Changing it needs admin mode.",
+ " “Yalnızca” seçeneklerinde kart diğer banttaki ağları hiç görmez.": " With the “only” options the card doesn't see networks on the other band at all.",
+ "2,4 GHz tercih edilsin": "Prefer 2.4 GHz",
+ "5 GHz tercih edilsin": "Prefer 5 GHz",
+ "Ayarlanıyor, Wi-Fi yeniden bağlanıyor…": "Applying, Wi-Fi is reconnecting…",
+ "Bağlantı bilgilerini, Wi-Fi ağlarını ve bant ayarını yeniden oku": "Read connection details, Wi-Fi networks and the band setting again",
+ "Bu ayar bu Wi-Fi kartında yok.": "This Wi-Fi card doesn't have this setting.",
+ "Otomatik (iki bant)": "Automatic (both bands)",
+ "WI-FI BANDI (BU BİLGİSAYAR)": "WI-FI BAND (THIS PC)",
+ "Wi-Fi bandı": "Wi-Fi band",
+ "Wi-Fi bandı: {0} ({1})": "Wi-Fi band: {0} ({1})",
+ "Wi-Fi kartı “{0}” olarak ayarlanacak. Bağlantı birkaç saniye kopup yeniden kurulur; bu bantta yayın yapmayan ağlara bağlanamazsın. “Otomatik” ile geri alabilirsin.\n\nDevam edilsin mi?": "The Wi-Fi card will be set to “{0}”. The connection drops for a few seconds and reconnects; you won't be able to join networks that don't broadcast on this band. You can go back with “Automatic”.\n\nContinue?",
+ "Wi-Fi kartının ({0}) hangi banda bağlanacağı. 5 GHz daha hızlıdır ama duvar ve kat arasından zor geçer; 2,4 GHz uzağa ulaşır ama yavaş ve kalabalıktır.": "Which band the Wi-Fi card ({0}) connects on. 5 GHz is faster but passes poorly through walls and floors; 2.4 GHz reaches farther but is slow and crowded.",
+ "Yalnızca 2,4 GHz": "2.4 GHz only",
+ "Yalnızca 5 GHz": "5 GHz only",
+ "✓ {0} ayarlandı ve yeniden bağlandı.": "✓ Set to {0} and reconnected.",
+ "✓ {0} ayarlandı. Henüz bağlanamadı; bu bantta ağın yoksa “Otomatik”e döndür.": "✓ Set to {0}. Not connected yet; if your network isn't on this band, switch back to “Automatic”."
 }
