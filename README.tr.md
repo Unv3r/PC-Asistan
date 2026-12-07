@@ -1,4 +1,4 @@
-# PC Asistan 4.10
+# PC Asistan 4.11
 
 [English](README.md) · **Türkçe**
 
@@ -45,6 +45,7 @@ Sayfalar sol menüde gruplanmıştır (Temizlik, Depolama, Hız ve Açılış, U
 
 | Bölüm | Ne yapar |
 |---|---|
+| Haftalık Sağlık | **Haftalık sağlık raporu**: hız, depolama, donanım, güvenlik, kararlılık ve internet için 100 üzerinden puan, geçen haftayla karşılaştırma ve öncelikli yapılacaklar; her pazartesi özet bildirimi |
 | Genel Bakış | **Tek tıkla bakım** (gereksiz dosyalar, kırık kısayol ve kayıtlar, kırık varsayılan uygulamalar ve PATH'teki silinmiş klasörler tek listede, yapmadan önce gösterilir; riskli işler yalnızca önerilir); canlı CPU / RAM / ağ, sürücü doluluğu ve değişimi, disk sağlığı, donanım bilgileri, öneriler |
 | Donanım Sağlığı | Genel durum puanı; disklerin kalan ömrü, sıcaklığı, çalışma saati ve hataları (SMART); pil kapasitesi; sorunlu aygıtlar ve tek tıkla yeniden başlatma; son 30 günün mavi ekran, disk, donanım (WHEA) hataları ve beklenmedik kapanmaları; 7 günlük sıcaklık özeti; Windows Bellek Tanılama ve son sonucu |
 | Sıcaklık ve Donanım | İşlemci yükü ve saat hızı, iş parçacığı başına yük, sistem (ACPI) ve ekran kartı sıcaklığı, 2 dakikalık grafikler, disk sıcaklığı; Lenovo cihazlarda gerçek işlemci sıcaklığı ve fan hızları |
@@ -55,6 +56,7 @@ Sayfalar sol menüde gruplanmıştır (Temizlik, Depolama, Hız ve Açılış, U
 | Performans Geçmişi | Arka planda 15 saniyede bir işlemci, bellek, disk ve sıcaklık kaydı: gün × saat yük ısı haritası, işlemci/bellek ve sıcaklık grafikleri, bilgisayarın zorlandığı anlar ve o an yük bindiren program, en çok yük bindiren programlar (90 gün, yalnızca bu bilgisayarda) |
 | Açılış Süresi | Son açılışların süresi ve grafiği; yönetici modunda açılışı yavaşlatan program/hizmetler |
 | Disk Alanı | Sürücülerin doluluğu, günlük doluluk grafiği, haftalık dolma hızı ve **ne zaman dolacağı tahmini**; sistem sürücüsünde alanın nereye gittiği (AppData, Windows, programlar, hazırda bekletme dosyası…); tek tıkla güvenli temizlik; temizlik geçmişi |
+| AppData | Gizli AppData klasörünü neyin doldurduğu: her klasörün sahibi olan program, önbellek payı (tek tıkla temizlik), kaldırılmış programlardan kalan klasörler, büyükleri küçülten sayfaya bağlantı (Docker, geliştirici önbellekleri, yapay zekâ modelleri) |
 | Depolama Analizi | Sürücü/klasör tarar; dosya türü dağılımı, klasör listesi veya **ağaç haritası**, en büyük dosyalar, uzantılar |
 | Temizlik | Geçici dosyalar, önbellekler, hata dökümleri, Windows Update artıkları, Geri Dönüşüm Kutusu |
 | Kullanılmayan Dosyalar | Uzun süredir açılmamış büyük dosyalar; geri dönüşüme gönderme veya başka diske taşıma |
@@ -67,6 +69,7 @@ Sayfalar sol menüde gruplanmıştır (Temizlik, Depolama, Hız ve Açılış, U
 | Sanal Diskler (WSL) | WSL ve Docker'ın .vhdx dosyalarını küçültür (içindeki boş alanı Windows'a geri verir) |
 | Geliştirici Temizliği | Eski projelerdeki node_modules, bin/obj, build, Library… ve Gradle/npm/pip/NuGet önbellekleri, Android emülatörleri |
 | Yapay Zekâ Modelleri | Ollama, Hugging Face, LM Studio, GPT4All, Jan modelleri ve dağınık model dosyaları |
+| Program Etkisi | Her programın maliyeti: kapladığı yer, son 7 günde işlemci yükü, başlangıç, kullanım, çökmeler; tek tıkla öneriler (başlangıçtan çıkar, kaldır, güncelle) |
 | Programlar | Kurulu programlar, boyut ve son kullanım; kaldırma |
 | Oyunlar | Steam / Epic / GOG oyunları, boyut, son oynanma; oynama, kaldırma, başka sürücüye taşıma yardımı |
 | Güncellemeler | winget ile güncellemesi olan programlar; seçilenleri ya da tümünü görünür konsolda güncelleme; **yeni bilgisayar paketi** (programları + VS Code eklentilerini yeni bilgisayarda tek tıkla kuran betik) |
@@ -99,7 +102,7 @@ Sayfalar sol menüde gruplanmıştır (Temizlik, Depolama, Hız ve Açılış, U
 | Varsayılan Uygulamalar | Yaygın dosya türlerini ve bağlantıları hangi programın açtığı, kaldırılan programlardan kalan kırık varsayılanlar, son taramadan beri değişenler |
 | Bildirimler | En çok bildirim gönderen uygulamalar; tek tıkla susturma (geri alınabilir) |
 | Yazı Tipleri | Kırık yazı tipi kayıtları, kopyalar ve kayıtsız yazı tipi dosyaları; kaldırılanlar yedeklenir ve geri yüklenebilir |
-| Otomasyon ve Ayarlar | Tepsi davranışı, Windows ile başlama, disk doluluk uyarısı, **ani disk dolması alarmı**, haftalık otomatik temizlik, oyun modu, **otomatik güç profilleri** (program açıkken / pilde / saat aralığında güç modu), mini izleme penceresi, telefona bildirim ve **telefondan komut** (PIN ile: durum, temizle, yedekle, kilitle, uyku, kapat) |
+| Otomasyon ve Ayarlar | Tepsi davranışı, Windows ile başlama, **kendiliğinden uyarılar** (dolmak üzere olan sürücü, bozulan disk, bilgisayarı yoran program, kurulamayan güncellemeler, mavi ekran ve donanım hataları, yeni aygıt sorunu, kapanan koruma; tıklayınca çözüm sayfası açılır), disk doluluk uyarısı, **ani disk dolması alarmı**, haftalık otomatik temizlik, oyun modu, **otomatik güç profilleri** (program açıkken / pilde / saat aralığında güç modu), mini izleme penceresi, telefona bildirim ve **telefondan komut** (PIN ile: durum, temizle, yedekle, kilitle, uyku, kapat) |
 | Rapor Oluştur | Bilgisayarın durumunu tek bir HTML raporunda toplar (`Belgeler\PC Asistan Raporları`) |
 | İşlem Geçmişi | Yapılan tüm değişiklikler; geri alınabilenleri tek tıkla geri alma |
 

@@ -1,4 +1,4 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using System.IO;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -214,6 +214,20 @@ public static class RepairService
     }
 
     // ---------------- quick health check ----------------
+    /// <summary>How many Windows updates failed to install in the last given days.</summary>
+    public static int FailedUpdates(int days)
+    {
+        int failed = 0;
+        try
+        {
+            using var rd = new System.Diagnostics.Eventing.Reader.EventLogReader(new System.Diagnostics.Eventing.Reader.EventLogQuery("System",
+                System.Diagnostics.Eventing.Reader.PathType.LogName, $"*[System[Provider[@Name='Microsoft-Windows-WindowsUpdateClient'] and EventID=20 and TimeCreated[timediff(@SystemTime) <= {days * 86_400_000L}]]]"));
+            for (System.Diagnostics.Eventing.Reader.EventRecord? e; failed < 500 && (e = rd.ReadEvent()) != null; failed++) e.Dispose();
+        }
+        catch { }
+        return failed;
+    }
+
     public static List<RepairCheck> Check()
     {
         var list = new List<RepairCheck>();
@@ -252,14 +266,7 @@ public static class RepairService
             off.Count > 0 ? Trf("Devre dışı bırakılmış: {0}. Güncellemeler gelmez.", string.Join(", ", off)) : Tr("Çalışabilir durumda."), off.Count > 0 ? "wu" : null));
 
         // failed updates in the last 30 days
-        int failed = 0;
-        try
-        {
-            using var rd = new System.Diagnostics.Eventing.Reader.EventLogReader(new System.Diagnostics.Eventing.Reader.EventLogQuery("System",
-                System.Diagnostics.Eventing.Reader.PathType.LogName, "*[System[Provider[@Name='Microsoft-Windows-WindowsUpdateClient'] and EventID=20 and TimeCreated[timediff(@SystemTime) <= 2592000000]]]"));
-            for (System.Diagnostics.Eventing.Reader.EventRecord? e; failed < 500 && (e = rd.ReadEvent()) != null; failed++) e.Dispose();
-        }
-        catch { }
+        int failed = FailedUpdates(30);
         list.Add(new(Tr("Windows Update"), failed >= 3 ? HopState.Warn : HopState.Ok,
             failed > 0 ? Trf("Son 30 günde {0} güncelleme kurulamadı.", failed) : Tr("Son 30 günde başarısız güncelleme yok."), failed >= 3 ? "wu" : null));
 

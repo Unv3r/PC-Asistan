@@ -52,6 +52,7 @@ Pages are grouped in the sidebar (Cleanup, Storage, Speed & Startup, Apps, Hardw
 
 | Page | What it does |
 |---|---|
+| Weekly Health | **Weekly health report**: speed, storage, hardware, security, stability and internet each scored out of 100, compared with last week, with the top things to do; a summary notification every Monday |
 | Overview | **One-click maintenance** (junk files, broken shortcuts and entries, broken default apps and dead PATH folders in one list, shown before anything is done; riskier items only suggested); live CPU / RAM / network, drive usage and change, disk health, hardware info, suggestions |
 | Hardware Health | Overall score; disks' remaining life, temperature, power-on hours and errors (SMART); battery capacity; devices with problems and one-click restart; blue screens, disk and hardware (WHEA) errors and unexpected shutdowns in the last 30 days; 7-day temperature summary; Windows Memory Diagnostic and its last result |
 | Temperature and Hardware | CPU load and clock, per-thread load, ACPI and GPU temperatures, 2-minute charts, disk temperatures; real CPU temperature and fan speeds on Lenovo devices |
@@ -62,6 +63,7 @@ Pages are grouped in the sidebar (Cleanup, Storage, Speed & Startup, Apps, Hardw
 | Performance History | Processor, memory, disk and temperature recorded in the background every 15 s: day × hour load heat map, processor/memory and temperature charts, when the PC struggled and which program caused it, programs that loaded it most (90 days, stays on this PC) |
 | Boot Time | Recent boot durations and chart; in admin mode, what slows the boot down |
 | Disk Space | How full each drive is, daily usage chart, weekly fill rate and **when it will be full**; where the space on the system drive goes (AppData, Windows, programs, hibernation file…); one-click safe cleanup; cleanup history |
+| AppData | What fills the hidden AppData folder: each folder's owner program, its cache share (cleaned with one click), folders left behind by removed programs, links to the page that shrinks big ones (Docker, developer caches, AI models) |
 | Storage Analysis | Scan a drive or folder: file type breakdown, folder list or **treemap**, largest files, extensions |
 | Cleanup | Temporary files, caches, crash dumps, Windows Update leftovers, Recycle Bin |
 | Unused Files | Large files not opened in a long time; recycle them or move them to another disk |
@@ -74,6 +76,7 @@ Pages are grouped in the sidebar (Cleanup, Storage, Speed & Startup, Apps, Hardw
 | Virtual Disks (WSL) | Shrinks WSL and Docker .vhdx files (gives free space inside them back to Windows) |
 | Developer Cleanup | node_modules, bin/obj, build, Library… in old projects; Gradle/npm/pip/NuGet caches, Android emulators |
 | AI Models | Ollama, Hugging Face, LM Studio, GPT4All, Jan models and loose model files |
+| Program Impact | What each program costs: space, processor load over the last 7 days, startup, use, crashes; advice with one click (remove from startup, uninstall, update) |
 | Programs | Installed programs by size and last use; uninstall |
 | Games | Steam / Epic / GOG games, size, last played; play, uninstall, help moving to another drive |
 | Updates | Programs with updates via winget; update selected or all in a visible console; **new PC package** (a script that installs your programs and VS Code extensions on a new computer) |
@@ -106,7 +109,7 @@ Pages are grouped in the sidebar (Cleanup, Storage, Speed & Startup, Apps, Hardw
 | Default Apps | What opens each common file type and link, broken defaults left by removed programs, and changes since the last scan |
 | Notifications | Which apps send the most notifications; silence them with one click (undoable) |
 | Fonts | Broken font registrations, duplicate copies and unregistered font files; removed fonts are backed up and can be restored |
-| Automation & Settings | Language, tray behavior, start with Windows, low disk warning, **sudden disk fill alarm**, weekly automatic cleanup, game mode, **automatic power profiles**, mini monitor window, phone notifications and **phone commands** (with a PIN: status, clean, backup, lock, sleep, shut down) |
+| Automation & Settings | Language, tray behavior, start with Windows, **automatic warnings** (a drive about to fill, a failing disk, a program wearing the PC out, failing updates, blue screens and hardware errors, a new device problem, protection turned off; clicking opens the page that fixes it), low disk warning, **sudden disk fill alarm**, weekly automatic cleanup, game mode, **automatic power profiles**, mini monitor window, phone notifications and **phone commands** (with a PIN: status, clean, backup, lock, sleep, shut down) |
 | Create Report | Collects the PC's state in a single HTML report |
 | Action History | Every change made; undo the undoable ones in one click |
 

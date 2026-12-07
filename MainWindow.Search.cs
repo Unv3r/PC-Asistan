@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -71,7 +71,10 @@ public partial class MainWindow
         ["ports"] = "port dinleyen kullanımda",
         ["docker"] = "docker container konteyner image",
         ["env"] = "path ortam değişkeni environment",
-        ["auto"] = "otomasyon ayarlar dil tepsi otomatik temizlik settings language",
+        ["weekly"] = "haftalık sağlık raporu puan skor karne bu hafta geçen hafta karşılaştırma öneri durum özeti",
+        ["impact"] = "program etkisi en çok yer kaplayan yük bindiren kullanılmayan programlar başlangıçta açılan kaldır çöken",
+        ["appdata"] = "appdata app data local roaming locallow gizli klasör önbellek cache kalıntı sahipsiz klasör yer kaplıyor",
+        ["auto"] = "otomasyon uyarı bildirim kendiliğinden ayarlar dil tepsi otomatik temizlik settings language",
         ["report"] = "rapor oluştur report",
         ["history"] = "işlem geçmişi geri al undo history",
     };
@@ -82,7 +85,7 @@ public partial class MainWindow
         ["faststartup"] = "tam kapatma tam kapanma kapat hızlı başlatma fast startup shutdown",
     };
 
-    private static readonly string[] OtherPages = { "home", "auto", "report", "history" };
+    private static readonly string[] OtherPages = { "home", "weekly", "auto", "report", "history" };
 
     private List<SearchItem> SearchIndex()
     {

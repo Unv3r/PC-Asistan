@@ -46,6 +46,18 @@
                 </StackPanel>
             </Border>
 
+            <!-- Kendiliğinden uyarılar -->
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="KENDİLİĞİNDEN UYARILAR" Style="{StaticResource CardTitle}"/>
+                    <CheckBox x:Name="Alerts" Content="Bir sorun büyümeden önce bildirim göster (tıklayınca çözüm sayfası açılır)" Click="Alerts_Click"/>
+                    <StackPanel x:Name="AlertKinds" Margin="30,10,0,0"/>
+                    <TextBlock Style="{StaticResource Muted}" Margin="30,6,0,0" TextWrapping="Wrap"
+                               Text="PC Asistan arka planda çalışırken izlenir. Aynı uyarı kısa sürede tekrarlanmaz. Telefona bildirim açıksa önemli olanlar telefona da gider."/>
+                    <CheckBox x:Name="WeeklyReport" Content="Her pazartesi haftalık sağlık raporunun özetini bildirim olarak göster" Click="Alerts_Click" Margin="0,12,0,0"/>
+                </StackPanel>
+            </Border>
+
             <!-- Disk uyarısı -->
             <Border Style="{StaticResource Card}">
                 <StackPanel>

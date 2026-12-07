@@ -102,11 +102,11 @@ public partial class MainWindow : Window
     {
         ("g:clean", "Temizlik", "", new[] { ("clean", "Gereksiz Dosyalar"), ("old", "Kullanılmayan Dosyalar"), ("dupes", "Kopya Dosyalar"),
             ("photos", "Benzer Fotoğraflar"), ("downloads", "İndirilenler"), ("ai", "Yapay Zekâ Modelleri"), ("drivers", "Sürücü Deposu") }),
-        ("g:storage", "Depolama", "", new[] { ("space", "Disk Alanı"), ("storage", "Depolama Analizi"), ("growth", "Klasör Büyümesi"), ("hidden", "Gizli Alan"),
+        ("g:storage", "Depolama", "", new[] { ("space", "Disk Alanı"), ("storage", "Depolama Analizi"), ("appdata", "AppData"), ("growth", "Klasör Büyümesi"), ("hidden", "Gizli Alan"),
             ("profiles", "Eski Profiller"), ("relocate", "Başka Sürücüye Taşı"), ("vhd", "Sanal Diskler"), ("backup", "Yedekleme") }),
         ("g:speed", "Hız ve Açılış", "", new[] { ("slow", "Neden Yavaş?"), ("perfhist", "Performans Geçmişi"), ("startup", "Başlangıç"), ("services", "Hizmetler ve Görevler"), ("boot", "Açılış Süresi"),
             ("procs", "Çalışan İşlemler") }),
-        ("g:apps", "Uygulamalar", "", new[] { ("apps", "Programlar"), ("updates", "Güncellemeler"), ("games", "Oyunlar"),
+        ("g:apps", "Uygulamalar", "", new[] { ("impact", "Program Etkisi"), ("apps", "Programlar"), ("updates", "Güncellemeler"), ("games", "Oyunlar"),
             ("defaults", "Varsayılan Uygulamalar"), ("notifications", "Bildirimler"), ("installs", "Kurulum İzleyici"), ("screentime", "Ekran Süresi") }),
         ("g:hw", "Donanım ve Pil", "", new[] { ("hwhealth", "Donanım Sağlığı"), ("sensors", "Sıcaklık ve Donanım"), ("battery", "Pil"), ("sleep", "Uykuda Pil"), ("energy", "Güç ve Uyku") }),
         ("g:security", "Güvenlik ve Gizlilik", "", new[] { ("security", "Güvenlik ve Sürücüler"), ("privacy", "Uygulama İzinleri"),
@@ -161,6 +161,7 @@ public partial class MainWindow : Window
             _groups[group].header.IsChecked = true;
         }
         else if (pageKey == "home") NavHome.IsChecked = true;
+        else if (FindNav(pageKey) is RadioButton other) other.IsChecked = true;
         if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
         Show();
         Activate();
@@ -251,6 +252,9 @@ public partial class MainWindow : Window
                 "hwhealth" => new HwHealthPage(),
                 "space" => new SpacePage(),
                 "winrepair" => new WinRepairPage(),
+                "weekly" => new WeeklyPage(),
+                "impact" => new AppImpactPage(),
+                "appdata" => new AppDataPage(),
                 "perfhist" => new PerfHistoryPage(),
                 "lan" => new LanPage(),
                 "tweaks" => new TweaksPage(),
@@ -277,6 +281,11 @@ public partial class MainWindow : Window
     }
 
     private void Admin_Click(object sender, RoutedEventArgs e) => Sys.RestartAsAdmin();
+
+    /// <summary>True once the window has closed for good (it can't be shown again).</summary>
+    public bool Closed_ { get; private set; }
+
+    protected override void OnClosed(EventArgs e) { Closed_ = true; base.OnClosed(e); }
 
     protected override void OnClosing(CancelEventArgs e)
     {

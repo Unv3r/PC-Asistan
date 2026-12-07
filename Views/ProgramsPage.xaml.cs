@@ -1,4 +1,4 @@
-using System.IO;
+﻿using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using PCAsistan.Core;
@@ -32,6 +32,17 @@ public partial class ProgramsPage : UserControl
 
     private void Filter_Changed(object sender, RoutedEventArgs e) { if (_ready) Apply(); }
 
+    private string? _select;
+
+    /// <summary>Shows one program (from another page), selected and ready to uninstall.</summary>
+    public void Find(InstalledProgram p)
+    {
+        _select = p.Name;
+        UsageBox.SelectedIndex = 0;
+        Search.Text = p.Name;
+        Apply();
+    }
+
     private void Apply()
     {
         var q = Search.Text.Trim();
@@ -44,6 +55,12 @@ public partial class ProgramsPage : UserControl
             .ToList();
         if (days > 0) list = list.OrderByDescending(p => p.Size).ToList();
         Grid.ItemsSource = list;
+        if (_select != null && list.FirstOrDefault(p => p.Name == _select) is InstalledProgram sel)
+        {
+            Grid.SelectedItem = sel;
+            Grid.ScrollIntoView(sel);
+            Grid.Focus();
+        }
         Summary.Text = Trf("{0} program · {1}", list.Count, Fmt.Bytes(list.Sum(p => p.Size)));
     }
 

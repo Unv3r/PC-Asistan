@@ -92,6 +92,7 @@
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="0,8,0,8">
                         <RadioButton Style="{StaticResource Nav}" Tag="&#xE80F;" Content="Genel Bakış" x:Name="NavHome" CommandParameter="home"/>
+                        <RadioButton Style="{StaticResource Nav}" Tag="&#xE9D9;" Content="Haftalık Sağlık" x:Name="NavWeekly" CommandParameter="weekly"/>
                         <StackPanel x:Name="GroupNav"/>
                         <Border Height="1" Background="{StaticResource CardBorder}" Margin="20,10,20,10"/>
                         <RadioButton Style="{StaticResource Nav}" Tag="&#xE713;" Content="Otomasyon ve Ayarlar" CommandParameter="auto"/>

@@ -1,4 +1,4 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using System.IO;
 using Microsoft.Win32;
 using Forms = System.Windows.Forms;
@@ -18,6 +18,9 @@ public sealed class Tray : IDisposable
     private readonly Action _exit;
     public static Action? OverlayToggle;
     public static Func<bool>? OverlayVisible;
+    /// <summary>Opens a page of the main window (set by App).</summary>
+    public static Action<string>? OpenPage;
+    private string? _clickPage;
 
     public Tray(Action show, Action quickClean, Action exit)
     {
@@ -69,7 +72,12 @@ public sealed class Tray : IDisposable
         _icon.ContextMenuStrip.Items.Add(new Forms.ToolStripSeparator());
         _icon.ContextMenuStrip.Items.Add(Tr("Çıkış"), null, (_, _) => _exit());
         _icon.DoubleClick += (_, _) => _show();
-        _icon.BalloonTipClicked += (_, _) => _show();
+        _icon.BalloonTipClicked += (_, _) =>
+        {
+            if (_clickPage != null && OpenPage != null) OpenPage(_clickPage);
+            else _show();
+        };
+        _icon.BalloonTipClosed += (_, _) => _clickPage = null;
 
         SystemInfo.CpuPercent();
         _timer.Tick += (_, _) => Tick();
@@ -118,6 +126,17 @@ public sealed class Tray : IDisposable
             if (PowerService.TravelChargeActive && PowerService.CheckTravelCharge())
                 Notify(Tr("Pil koruma modu yeniden açıldı"), Tr("Yolculuk şarjı bitti; pil yeniden sınırlı şarj edilecek."));
         }
+        if ((DateTime.Now - _lastAlertCheck).TotalMinutes >= 3)
+        {
+            _lastAlertCheck = DateTime.Now;
+            CheckAlerts();
+        }
+        ShowNextAlert();
+        if ((DateTime.Now - _lastWeeklyCheck).TotalMinutes >= 30)
+        {
+            _lastWeeklyCheck = DateTime.Now;
+            CheckWeekly();
+        }
         if ((DateTime.Now - _lastSurge).TotalMinutes >= 5)
         {
             _lastSurge = DateTime.Now;
@@ -144,7 +163,7 @@ public sealed class Tray : IDisposable
             if (_warned.TryGetValue(v.Name, out var t) && (DateTime.Now - t).TotalHours < 6) continue;
             _warned[v.Name] = DateTime.Now;
             Notify(Trf("{0} %{1:0} dolu", v.Title, v.Percent),
-                   Trf("Sadece {0} boş alan kaldı. Temizlik için tıkla.", Fmt.Bytes(v.Free)), Forms.ToolTipIcon.Warning);
+                   Trf("Sadece {0} boş alan kaldı. Temizlik için tıkla.", Fmt.Bytes(v.Free)), Forms.ToolTipIcon.Warning, "space");
             if (s.NtfyDisk) NotifyService.Fire(Trf("{0} sürücüsü %{1:0} dolu", v.Name.TrimEnd('\\'), v.Percent),
                                                Trf("Sadece {0} boş alan kaldı.", Fmt.Bytes(v.Free)), 4, "floppy_disk");
         }
@@ -225,8 +244,65 @@ public sealed class Tray : IDisposable
         finally { _bgScan = false; GC.Collect(); }
     }
 
-    public void Notify(string title, string text, Forms.ToolTipIcon icon = Forms.ToolTipIcon.Info) =>
+    public void Notify(string title, string text, Forms.ToolTipIcon icon = Forms.ToolTipIcon.Info, string? page = null)
+    {
+        _clickPage = page;
+        _lastBalloon = DateTime.Now;
         _icon.ShowBalloonTip(8000, title, text, icon);
+    }
+
+    // ---- Kendiliğinden uyarılar ve haftalık sağlık raporu ----
+    private readonly Queue<Alert> _alerts = new();
+    private DateTime _lastBalloon = DateTime.MinValue, _lastAlertCheck = DateTime.Now.AddMinutes(-1), _lastWeeklyCheck = DateTime.Now.AddMinutes(-25);
+    private bool _alertBusy;
+
+    private async void CheckAlerts()
+    {
+        if (_alertBusy) return;
+        _alertBusy = true;
+        try
+        {
+            var found = await Task.Factory.StartNew(() => { Thread.CurrentThread.Priority = ThreadPriority.BelowNormal; return AlertService.Check(); }, TaskCreationOptions.LongRunning);
+            foreach (var a in found)
+            {
+                _alerts.Enqueue(a);
+                if (a.Kind is "disk" or "protect" or "spacefill" or "hwerr") NotifyService.Fire(a.Title, a.Text, 4, "warning");
+            }
+        }
+        catch (Exception ex) { CrashLog.Write("alerts", ex); }
+        finally { _alertBusy = false; }
+    }
+
+    private void ShowNextAlert()
+    {
+        // one balloon at a time, a few seconds apart, so none is lost
+        if (_alerts.Count == 0 || (DateTime.Now - _lastBalloon).TotalSeconds < 12) return;
+        var a = _alerts.Dequeue();
+        Notify(a.Title, a.Text, Forms.ToolTipIcon.Warning, a.Page);
+    }
+
+    private async void CheckWeekly()
+    {
+        var s = AppSettings.Current;
+        var week = HealthReport.WeekStart(DateTime.Today);
+        if (!s.WeeklyReportEnabled || s.LastWeeklyNotice >= week || DateTime.Now.Hour < 10 || _alertBusy) return;
+        s.LastWeeklyNotice = DateTime.Now;
+        s.Save();
+        try
+        {
+            var r = await Task.Factory.StartNew(() => { Thread.CurrentThread.Priority = ThreadPriority.BelowNormal; return HealthReport.Build(null); }, TaskCreationOptions.LongRunning);
+            var change = r.Previous is WeekScore p ? (r.Overall - p.Overall) switch
+            {
+                > 0 and var d => Trf(" (geçen hafta {0}, {1} puan iyileşti)", p.Overall, d),
+                < 0 and var d => Trf(" (geçen hafta {0}, {1} puan düştü)", p.Overall, -d),
+                _ => Tr(" (geçen haftayla aynı)")
+            } : "";
+            var tip = r.Tips.FirstOrDefault();
+            Notify(Trf("Haftalık sağlık raporu: {0}/100", r.Overall) + change,
+                tip != null ? Tr("Önerilen: ") + tip.Text : Tr("Bu hafta yapılması gereken bir şey yok."), Forms.ToolTipIcon.Info, "weekly");
+        }
+        catch (Exception ex) { CrashLog.Write("weekly", ex); }
+    }
 
     public void Dispose()
     {

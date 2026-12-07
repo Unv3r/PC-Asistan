@@ -32,6 +32,19 @@ public partial class AutomationPage : UserControl
         ShowUpdStatus();
         StartWithWindows.IsChecked = Autostart.IsEnabled();
         DiskWarn.IsChecked = s.DiskWarnEnabled;
+        Alerts.IsChecked = s.AlertsEnabled;
+        WeeklyReport.IsChecked = s.WeeklyReportEnabled;
+        AlertKinds.Children.Clear();
+        foreach (var (key, title, text) in AlertService.Kinds)
+        {
+            var cb = new CheckBox { Content = new TextBlock { TextWrapping = TextWrapping.Wrap, Inlines =
+                {
+                    new System.Windows.Documents.Run(Tr(title)) { Foreground = (System.Windows.Media.Brush)FindResource("TextPrimary") },
+                    new System.Windows.Documents.Run(" · " + Tr(text)) { Foreground = (System.Windows.Media.Brush)FindResource("TextSecondary") }
+                } }, IsChecked = !s.AlertsOff.Contains(key), Margin = new Thickness(0, 0, 0, 6), IsEnabled = s.AlertsEnabled, Tag = key };
+            cb.Click += (_, _) => { AlertService.SetOn(key, cb.IsChecked == true); Saved(); };
+            AlertKinds.Children.Add(cb);
+        }
         WarnSlider.Value = s.DiskWarnPercent;
         WarnValue.Text = Trf("%{0}", s.DiskWarnPercent);
         DayBox.SelectedIndex = Array.IndexOf(Days, s.AutoCleanDay);
@@ -240,6 +253,17 @@ public partial class AutomationPage : UserControl
     }
 
     private void LangRestart_Click(object sender, RoutedEventArgs e) => App.Current.Restart();
+
+    private void Alerts_Click(object sender, RoutedEventArgs e)
+    {
+        if (!_ready) return;
+        var s = AppSettings.Current;
+        s.AlertsEnabled = Alerts.IsChecked == true;
+        s.WeeklyReportEnabled = WeeklyReport.IsChecked == true;
+        s.Save();
+        foreach (UIElement c in AlertKinds.Children) c.IsEnabled = s.AlertsEnabled;
+        Saved();
+    }
 
     private void Save_Click(object sender, RoutedEventArgs e)
     {

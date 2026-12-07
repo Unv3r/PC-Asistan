@@ -1,4 +1,4 @@
-using System.IO;
+﻿using System.IO;
 using System.Text.Json;
 
 namespace PCAsistan.Core;
@@ -91,6 +91,13 @@ public class AppSettings
     public bool NetHistoryEnabled { get; set; } = true;
     public bool NewDeviceAlert { get; set; }
     public bool PerfHistoryEnabled { get; set; } = true;
+
+    // Kendiliğinden uyarılar ve haftalık sağlık raporu
+    public bool AlertsEnabled { get; set; } = true;
+    public List<string> AlertsOff { get; set; } = new();
+    public Dictionary<string, DateTime> AlertLast { get; set; } = new();
+    public bool WeeklyReportEnabled { get; set; } = true;
+    public DateTime? LastWeeklyNotice { get; set; }
 
     public bool UpdateCheckEnabled { get; set; } = true;
     public DateTime? LastUpdateCheck { get; set; }
