@@ -21,7 +21,7 @@
                     <Button x:Name="AllBtn" Content="Tümünü küçült" Click="All_Click" Style="{StaticResource AccentBtn}"/>
                 </StackPanel>
                 <StackPanel>
-                    <TextBlock x:Name="Summary" Foreground="{StaticResource TextPrimary}" FontWeight="SemiBold" FontSize="15"/>
+                    <TextBlock x:Name="Summary" Foreground="{DynamicResource TextPrimary}" FontWeight="SemiBold" FontSize="15"/>
                     <TextBlock x:Name="Note" Style="{StaticResource Muted}" Margin="0,4,0,0"/>
                 </StackPanel>
             </DockPanel>
@@ -31,7 +31,7 @@
             <ItemsControl x:Name="List">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                        <Border BorderBrush="{StaticResource CardBorder}" BorderThickness="0,0,0,1" Padding="0,10">
+                        <Border BorderBrush="{DynamicResource CardBorder}" BorderThickness="0,0,0,1" Padding="0,10">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
@@ -39,15 +39,15 @@
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
                                 <StackPanel>
-                                    <TextBlock Foreground="{StaticResource TextPrimary}" FontWeight="SemiBold">
+                                    <TextBlock Foreground="{DynamicResource TextPrimary}" FontWeight="SemiBold">
                                         <Run Text="{Binding Owner, Mode=OneWay}"/>
-                                        <Run Text="{Binding Kind, Mode=OneWay}" Foreground="{StaticResource TextSecondary}" FontWeight="Normal" FontSize="11"/>
+                                        <Run Text="{Binding Kind, Mode=OneWay}" Foreground="{DynamicResource TextSecondary}" FontWeight="Normal" FontSize="11"/>
                                     </TextBlock>
                                     <TextBlock Text="{Binding Path}" Style="{StaticResource Muted}" TextTrimming="CharacterEllipsis"/>
-                                    <TextBlock Text="{Binding Status}" Foreground="{StaticResource Good}" FontSize="12" Margin="0,2,0,0"/>
+                                    <TextBlock Text="{Binding Status}" Foreground="{DynamicResource Good}" FontSize="12" Margin="0,2,0,0"/>
                                 </StackPanel>
                                 <TextBlock Grid.Column="1" Text="{Binding SizeText}" FontSize="18" FontWeight="SemiBold"
-                                           Foreground="{StaticResource TextPrimary}" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,16,0"/>
+                                           Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,16,0"/>
                                 <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
                                     <Button Content="Konumu aç" Click="Open_Click" Margin="0,0,8,0"/>
                                     <Button Content="Küçült" Click="One_Click" Style="{StaticResource AccentBtn}"/>

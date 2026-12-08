@@ -20,6 +20,8 @@ public class AppSettings
 {
     /// <summary>"auto" (Windows dili), "tr" ya da "en".</summary>
     public string Language { get; set; } = "auto";
+    /// <summary>"system" (follow Windows), "dark" or "light".</summary>
+    public string Theme { get; set; } = "system";
     public bool TrayOnClose { get; set; } = true;
     public bool StartWithWindows { get; set; }
     public bool DiskWarnEnabled { get; set; } = true;

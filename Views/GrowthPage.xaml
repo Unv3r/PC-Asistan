@@ -24,12 +24,12 @@
                 <StackPanel>
                     <StackPanel Orientation="Horizontal">
                         <ComboBox x:Name="RootBox" Width="120" SelectionChanged="Root_Changed" Margin="0,0,12,0"/>
-                        <TextBlock Text="karşılaştır:" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <TextBlock Text="karşılaştır:" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" Margin="0,0,8,0"/>
                         <ComboBox x:Name="BeforeBox" Width="230" DisplayMemberPath="Label" SelectionChanged="Compare_Click"/>
-                        <TextBlock Text="→" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center" Margin="8,0"/>
+                        <TextBlock Text="→" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" Margin="8,0"/>
                         <ComboBox x:Name="AfterBox" Width="230" DisplayMemberPath="Label" SelectionChanged="Compare_Click"/>
                     </StackPanel>
-                    <TextBlock x:Name="Summary" Foreground="{StaticResource TextPrimary}" FontWeight="SemiBold" FontSize="15" Margin="0,10,0,0"/>
+                    <TextBlock x:Name="Summary" Foreground="{DynamicResource TextPrimary}" FontWeight="SemiBold" FontSize="15" Margin="0,10,0,0"/>
                 </StackPanel>
             </DockPanel>
         </Border>

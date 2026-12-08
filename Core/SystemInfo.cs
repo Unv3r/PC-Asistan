@@ -14,7 +14,7 @@ public class PhysicalDiskInfo
     public string Type { get; set; } = "";
     public string Size { get; set; } = "";
     public string Health { get; set; } = Tr("Bilinmiyor");
-    public string HealthColor { get; set; } = "#9AA0AE";
+    public string HealthColor { get; set; } = Pal.Muted;
     public string Details { get; set; } = "";
 }
 
@@ -28,7 +28,7 @@ public class VolumeInfo
     public double Percent => Total == 0 ? 0 : Used * 100.0 / Total;
     public string Summary => Trf("{0} boş / {1}", Fmt.Bytes(Free), Fmt.Bytes(Total));
     public string Title => string.IsNullOrWhiteSpace(Label) ? Name : $"{Label} ({Name.TrimEnd('\\')})";
-    public string BarColor => Percent >= 90 ? "#FF5D6C" : Percent >= 75 ? "#F5B83D" : "#4F8CFF";
+    public string BarColor => Percent >= 90 ? Pal.Bad : Percent >= 75 ? Pal.Warn : Pal.Accent;
     public string Trend { get; set; } = "";
 }
 
@@ -182,10 +182,10 @@ public static class SystemInfo
             };
             (d.Health, d.HealthColor) = L(o, "HealthStatus") switch
             {
-                0 => (Tr("Sağlıklı"), "#3DD68C"),
-                1 => (Tr("Uyarı"), "#F5B83D"),
-                2 => (Tr("Sağlıksız"), "#FF5D6C"),
-                _ => (Tr("Bilinmiyor"), "#9AA0AE")
+                0 => (Tr("Sağlıklı"), Pal.Good),
+                1 => (Tr("Uyarı"), Pal.Warn),
+                2 => (Tr("Sağlıksız"), Pal.Bad),
+                _ => (Tr("Bilinmiyor"), Pal.Muted)
             };
             try
             {

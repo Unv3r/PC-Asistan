@@ -25,12 +25,12 @@
                         <Button Content="İşaretlileri sil" Click="Delete_Click" Style="{StaticResource DangerBtn}"/>
                     </StackPanel>
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <TextBlock Text="Klasör:" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                        <TextBlock x:Name="FolderText" Foreground="{StaticResource TextPrimary}" VerticalAlignment="Center" MaxWidth="420" TextTrimming="CharacterEllipsis"/>
+                        <TextBlock Text="Klasör:" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <TextBlock x:Name="FolderText" Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center" MaxWidth="420" TextTrimming="CharacterEllipsis"/>
                         <Button Content="Değiştir…" Click="Pick_Click" Margin="10,0,0,0"/>
                     </StackPanel>
                 </DockPanel>
-                <TextBlock x:Name="Summary" Foreground="{StaticResource TextPrimary}" FontWeight="SemiBold" FontSize="15" Margin="0,12,0,0" Text="Bir klasör seçip “Tara”ya bas."/>
+                <TextBlock x:Name="Summary" Foreground="{DynamicResource TextPrimary}" FontWeight="SemiBold" FontSize="15" Margin="0,12,0,0" Text="Bir klasör seçip “Tara”ya bas."/>
                 <ProgressBar x:Name="Progress" Style="{StaticResource Meter}" Margin="0,8,0,0" Visibility="Collapsed"/>
                 <TextBlock x:Name="Status" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,6,0,0"
                            Text="İlk tarama binlerce fotoğrafta birkaç dakika sürebilir; sonrakiler çok daha hızlıdır. Fotoğrafa tıklayınca işareti değişir, çift tıklayınca açılır."/>
@@ -42,14 +42,14 @@
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
                             <StackPanel Margin="0,0,0,18">
-                                <TextBlock Foreground="{StaticResource TextPrimary}" FontWeight="SemiBold" Margin="0,0,0,8">
-                                    <Run Text="{Binding Title, Mode=OneWay}"/><Run Text="  ·  " Foreground="{StaticResource TextSecondary}"/><Run Text="{Binding Summary, Mode=OneWay}" Foreground="{StaticResource TextSecondary}"/>
+                                <TextBlock Foreground="{DynamicResource TextPrimary}" FontWeight="SemiBold" Margin="0,0,0,8">
+                                    <Run Text="{Binding Title, Mode=OneWay}"/><Run Text="  ·  " Foreground="{DynamicResource TextSecondary}"/><Run Text="{Binding Summary, Mode=OneWay}" Foreground="{DynamicResource TextSecondary}"/>
                                 </TextBlock>
                                 <ItemsControl ItemsSource="{Binding Photos}">
                                     <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
-                                            <Border x:Name="Tile" Width="180" Margin="0,0,10,10" CornerRadius="6" Padding="6" Background="#14FFFFFF"
+                                            <Border x:Name="Tile" Width="180" Margin="0,0,10,10" CornerRadius="6" Padding="6" Background="{DynamicResource Hover}"
                                                     BorderThickness="2" BorderBrush="Transparent" Cursor="Hand"
                                                     MouseLeftButtonUp="Tile_Click" ToolTip="{Binding Path}">
                                                 <StackPanel>
@@ -57,14 +57,14 @@
                                                         <Image Source="{Binding Thumb}" Stretch="Uniform"/>
                                                         <CheckBox IsChecked="{Binding Selected}" HorizontalAlignment="Right" VerticalAlignment="Top" MinWidth="0" IsHitTestVisible="False"/>
                                                     </Grid>
-                                                    <TextBlock Text="{Binding Name}" Foreground="{StaticResource TextPrimary}" FontSize="12" TextTrimming="CharacterEllipsis" Margin="0,6,0,0"/>
+                                                    <TextBlock Text="{Binding Name}" Foreground="{DynamicResource TextPrimary}" FontSize="12" TextTrimming="CharacterEllipsis" Margin="0,6,0,0"/>
                                                     <TextBlock Text="{Binding Info}" Style="{StaticResource Muted}" FontSize="11"/>
-                                                    <TextBlock Text="{Binding BestText}" Foreground="{StaticResource Good}" FontSize="11" FontWeight="SemiBold"/>
+                                                    <TextBlock Text="{Binding BestText}" Foreground="{DynamicResource Good}" FontSize="11" FontWeight="SemiBold"/>
                                                 </StackPanel>
                                             </Border>
                                             <DataTemplate.Triggers>
                                                 <DataTrigger Binding="{Binding Selected}" Value="True">
-                                                    <Setter TargetName="Tile" Property="BorderBrush" Value="#FF5D6C"/>
+                                                    <Setter TargetName="Tile" Property="BorderBrush" Value="{DynamicResource Bad}"/>
                                                 </DataTrigger>
                                             </DataTemplate.Triggers>
                                         </DataTemplate>

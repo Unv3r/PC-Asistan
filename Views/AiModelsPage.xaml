@@ -20,7 +20,7 @@
                     <Button Content="Seçilenleri sil" Click="Delete_Click" Style="{StaticResource DangerBtn}"/>
                 </StackPanel>
                 <StackPanel>
-                    <TextBlock x:Name="Summary" Text="Modeller aranıyor…" Foreground="{StaticResource TextPrimary}" FontWeight="SemiBold" FontSize="15"/>
+                    <TextBlock x:Name="Summary" Text="Modeller aranıyor…" Foreground="{DynamicResource TextPrimary}" FontWeight="SemiBold" FontSize="15"/>
                     <TextBlock x:Name="Status" Style="{StaticResource Muted}" Margin="0,4,0,0"
                                Text="İpucu: Depolama Analizi'nde tarama yaptıysan dağınık model dosyaları (.gguf, .safetensors…) da listelenir."/>
                 </StackPanel>

@@ -20,10 +20,10 @@
                 </DockPanel>
             </Border>
 
-            <Border x:Name="PendingBar" Style="{StaticResource Card}" Visibility="Collapsed" BorderBrush="{StaticResource Accent}">
+            <Border x:Name="PendingBar" Style="{StaticResource Card}" Visibility="Collapsed" BorderBrush="{DynamicResource Accent}">
                 <DockPanel>
                     <Button x:Name="ExplorerBtn" DockPanel.Dock="Right" Content="Gezgini yeniden başlat" Style="{StaticResource AccentBtn}" Click="Explorer_Click" VerticalAlignment="Center"/>
-                    <TextBlock x:Name="PendingText" Foreground="{StaticResource TextPrimary}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                    <TextBlock x:Name="PendingText" Foreground="{DynamicResource TextPrimary}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,12,0"/>
                 </DockPanel>
             </Border>
 

@@ -3613,5 +3613,10 @@
  "Sorun Giderme": "Troubleshooting",
  "Ses ve Kamera": "Sound and Camera",
  "Virüs tanımı ve Store uygulama güncellemelerini gizle": "Hide virus definition and Store app updates",
- "Uyutmasın": "Keep awake"
+ "Uyutmasın": "Keep awake",
+ "GÖRÜNÜM": "APPEARANCE",
+ "Windows'a uy": "Match Windows",
+ "“Windows'a uy” seçiliyse Windows açık ya da koyu moda geçtiğinde PC Asistan da geçer.": "With “Match Windows”, PC Asistan switches when Windows switches between light and dark mode.",
+ "Koyu tema": "Dark",
+ "Açık tema": "Light"
 }

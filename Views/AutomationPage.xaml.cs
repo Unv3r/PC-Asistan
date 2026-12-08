@@ -20,7 +20,63 @@ public partial class AutomationPage : UserControl
         LangBox.ItemsSource = new[] { Tr("Otomatik (Windows dili)") }.Concat(Loc.Languages.Select(l => l.Name)).ToList();
         var cur = AppSettings.Current.Language;
         LangBox.SelectedIndex = Math.Max(0, Array.FindIndex(Loc.Languages, l => l.Code == cur) + 1);
+        BuildThemeChoices();
         Loaded += async (_, _) => await LoadAsync();
+    }
+
+    // ---- Theme: three cards with a small picture of the window ----
+
+    private void BuildThemeChoices()
+    {
+        var mode = Theme.Mode;
+        foreach (var (key, label) in new[] { ("system", Tr("Windows'a uy")), ("dark", Tr("Koyu tema")), ("light", Tr("Açık tema")) })
+        {
+            var preview = key == "system"
+                ? new Grid { ColumnDefinitions = { new ColumnDefinition(), new ColumnDefinition() }, Children = { Mini(true, 0), Mini(false, 1) } }
+                : (UIElement)Mini(key == "dark", -1);
+            var sp = new StackPanel();
+            sp.Children.Add(new Border { CornerRadius = new CornerRadius(6), ClipToBounds = true, Child = preview, Width = 150, Height = 86 });
+            sp.Children.Add(new TextBlock { Text = label, Margin = new Thickness(2, 8, 0, 0), FontWeight = FontWeights.SemiBold, Foreground = Ui.Br("TextPrimary") });
+            var rb = new RadioButton { Content = sp, GroupName = "theme", Style = Ui.St("ThemeChoice"), IsChecked = mode == key, Tag = key };
+            System.Windows.Automation.AutomationProperties.SetName(rb, label);
+            rb.Checked += (_, _) =>
+            {
+                // The page is rebuilt by the theme change, so switch after this click has finished
+                if (rb.Tag is string k && k != Theme.Mode) Dispatcher.BeginInvoke(() => Theme.Set(k));
+            };
+            ThemePanel.Children.Add(rb);
+        }
+    }
+
+    /// <summary>A small drawing of the window in dark or light colours (half of it when <paramref name="col"/> ≥ 0).</summary>
+    private static FrameworkElement Mini(bool dark, int col)
+    {
+        System.Windows.Media.Brush B(string hex) => new System.Windows.Media.SolidColorBrush(Theme.C(hex));
+        string bg = dark ? "#111318" : "#E4E6EA", side = dark ? "#16181F" : "#DCDFE4", card = dark ? "#1B1E26" : "#EFF0F3",
+               line = dark ? "#2E323D" : "#CED2D9", text = dark ? "#5C6270" : "#C3C7D0", acc = dark ? "#4F8CFF" : "#2B6BE6";
+        var g = new Grid { Background = B(bg), ColumnDefinitions = { new ColumnDefinition { Width = new GridLength(36) }, new ColumnDefinition() } };
+        var sideP = new StackPanel { Background = B(side), Margin = new Thickness(0) };
+        sideP.Children.Add(new Border { Height = 5, Width = 22, CornerRadius = new CornerRadius(2), Background = B(acc), Margin = new Thickness(0, 12, 0, 6) });
+        for (int i = 0; i < 4; i++) sideP.Children.Add(new Border { Height = 4, Width = 22, CornerRadius = new CornerRadius(2), Background = B(text), Margin = new Thickness(0, 0, 0, 6) });
+        g.Children.Add(sideP);
+        var content = new StackPanel { Margin = new Thickness(8, 10, 8, 0) };
+        content.Children.Add(new Border { Height = 6, Width = 50, HorizontalAlignment = HorizontalAlignment.Left, CornerRadius = new CornerRadius(3), Background = B(text), Margin = new Thickness(0, 0, 0, 8) });
+        for (int i = 0; i < 2; i++)
+            content.Children.Add(new Border
+            {
+                Height = 22, CornerRadius = new CornerRadius(4), Background = B(card), BorderBrush = B(line), BorderThickness = new Thickness(1), Margin = new Thickness(0, 0, 0, 6),
+                Child = new Border { Height = 4, Width = i == 0 ? 40 : 28, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(6, 0, 0, 0), CornerRadius = new CornerRadius(2), Background = B(i == 0 ? acc : text) }
+            });
+        Grid.SetColumn(content, 1);
+        g.Children.Add(content);
+        if (col < 0) return g;
+        // Half of a full-width drawing: the left half dark, the right half light
+        var holder = new Canvas { ClipToBounds = true };
+        g.Width = 150; g.Height = 86;
+        Canvas.SetLeft(g, col == 0 ? 0 : -75);
+        holder.Children.Add(g);
+        Grid.SetColumn(holder, col);
+        return holder;
     }
 
     private async Task LoadAsync()

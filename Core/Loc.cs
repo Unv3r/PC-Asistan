@@ -153,6 +153,9 @@ public static class Loc
         if (ic is DataGrid dg) dg.LoadingRow += (_, e) => Later(e.Row);
     }
 
+    /// <summary>The translation of a Turkish source string, or null (also null in Turkish).</summary>
+    public static string? Find(string s) => IsTurkish || string.IsNullOrEmpty(s) ? null : Lookup(s);
+
     private static string? Lookup(string s)
     {
         if (Map.TryGetValue(s, out var t)) return t;

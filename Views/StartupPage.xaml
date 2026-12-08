@@ -17,7 +17,7 @@
                     <Button Content="Konumu aç" Click="Open_Click" Margin="0,0,8,0"/>
                     <Button Content="Yenile" Click="Refresh_Click"/>
                 </StackPanel>
-                <TextBlock x:Name="Summary" VerticalAlignment="Center" Foreground="{StaticResource TextPrimary}" FontWeight="SemiBold"/>
+                <TextBlock x:Name="Summary" VerticalAlignment="Center" Foreground="{DynamicResource TextPrimary}" FontWeight="SemiBold"/>
             </DockPanel>
         </Border>
         <Border Grid.Row="2" Style="{StaticResource Card}">

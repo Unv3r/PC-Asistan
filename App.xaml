@@ -18,48 +18,64 @@
             <SolidColorBrush x:Key="Warn" Color="#F5B83D"/>
             <SolidColorBrush x:Key="Bad" Color="#FF5D6C"/>
             <SolidColorBrush x:Key="Track" Color="#2C2F3B"/>
+            <!-- Theme.cs replaces every colour above with the dark or light value at start-up and on a theme change -->
+            <SolidColorBrush x:Key="SubtleBg" Color="#22252F"/>
+            <SolidColorBrush x:Key="TextTertiary" Color="#6B7180"/>
+            <SolidColorBrush x:Key="Hover" Color="#12FFFFFF"/>
+            <SolidColorBrush x:Key="Orange" Color="#FF8A4C"/>
+            <SolidColorBrush x:Key="Purple" Color="#BA8CFF"/>
+            <SolidColorBrush x:Key="GoodSoft" Color="#1F3DD68C"/>
+            <SolidColorBrush x:Key="WarnSoft" Color="#1FF5B83D"/>
+            <SolidColorBrush x:Key="BadSoft" Color="#1FFF5D6C"/>
+            <SolidColorBrush x:Key="ChartGrid" Color="#24FFFFFF"/>
+            <FontFamily x:Key="DisplayFont">Segoe UI Variable Display, Segoe UI</FontFamily>
 
             <!-- Kart -->
             <Style x:Key="Card" TargetType="Border">
-                <Setter Property="Background" Value="{StaticResource CardBg}"/>
-                <Setter Property="BorderBrush" Value="{StaticResource CardBorder}"/>
+                <Setter Property="Background" Value="{DynamicResource CardBg}"/>
+                <Setter Property="BorderBrush" Value="{DynamicResource CardBorder}"/>
                 <Setter Property="BorderThickness" Value="1"/>
-                <Setter Property="CornerRadius" Value="10"/>
-                <Setter Property="Padding" Value="16"/>
-                <Setter Property="Margin" Value="0,0,12,12"/>
+                <Setter Property="CornerRadius" Value="12"/>
+                <Setter Property="Padding" Value="20,18"/>
+                <Setter Property="Margin" Value="0,0,14,14"/>
             </Style>
 
             <Style x:Key="PageTitle" TargetType="TextBlock">
-                <Setter Property="FontSize" Value="26"/>
-                <Setter Property="FontWeight" Value="SemiBold"/>
-                <Setter Property="Foreground" Value="{StaticResource TextPrimary}"/>
-            </Style>
-            <Style x:Key="PageSubtitle" TargetType="TextBlock">
-                <Setter Property="FontSize" Value="13"/>
-                <Setter Property="Foreground" Value="{StaticResource TextSecondary}"/>
-                <Setter Property="Margin" Value="0,4,0,18"/>
-                <Setter Property="TextWrapping" Value="Wrap"/>
-            </Style>
-            <Style x:Key="CardTitle" TargetType="TextBlock">
-                <Setter Property="FontSize" Value="13"/>
-                <Setter Property="FontWeight" Value="SemiBold"/>
-                <Setter Property="Foreground" Value="{StaticResource TextSecondary}"/>
-                <Setter Property="Margin" Value="0,0,0,8"/>
-            </Style>
-            <Style x:Key="BigValue" TargetType="TextBlock">
+                <Setter Property="FontFamily" Value="{StaticResource DisplayFont}"/>
                 <Setter Property="FontSize" Value="28"/>
                 <Setter Property="FontWeight" Value="SemiBold"/>
-                <Setter Property="Foreground" Value="{StaticResource TextPrimary}"/>
+                <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+            </Style>
+            <Style x:Key="PageSubtitle" TargetType="TextBlock">
+                <Setter Property="FontSize" Value="14"/>
+                <Setter Property="Foreground" Value="{DynamicResource TextSecondary}"/>
+                <Setter Property="Margin" Value="0,6,0,22"/>
+                <Setter Property="TextWrapping" Value="Wrap"/>
+            </Style>
+            <!-- Card titles are written in capitals in the source; they are shown in sentence case (App.CardTitle_Loaded) -->
+            <Style x:Key="CardTitle" TargetType="TextBlock">
+                <Setter Property="FontSize" Value="15"/>
+                <Setter Property="FontWeight" Value="SemiBold"/>
+                <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+                <Setter Property="Margin" Value="0,0,0,10"/>
+                <EventSetter Event="Loaded" Handler="CardTitle_Loaded"/>
+            </Style>
+            <Style x:Key="BigValue" TargetType="TextBlock">
+                <Setter Property="FontFamily" Value="{StaticResource DisplayFont}"/>
+                <Setter Property="FontSize" Value="28"/>
+                <Setter Property="FontWeight" Value="SemiBold"/>
+                <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
             </Style>
             <Style x:Key="Muted" TargetType="TextBlock">
                 <Setter Property="FontSize" Value="12"/>
-                <Setter Property="Foreground" Value="{StaticResource TextSecondary}"/>
+                <Setter Property="Foreground" Value="{DynamicResource TextSecondary}"/>
                 <Setter Property="TextWrapping" Value="Wrap"/>
             </Style>
 
             <!-- Vurgulu buton -->
             <Style x:Key="AccentBtn" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-                <Setter Property="Background" Value="{StaticResource Accent}"/>
+                <Setter Property="Background" Value="{DynamicResource Accent}"/>
+                <Setter Property="BorderBrush" Value="{DynamicResource Accent}"/>
                 <Setter Property="Foreground" Value="White"/>
                 <Setter Property="Padding" Value="16,7"/>
                 <Setter Property="FontWeight" Value="SemiBold"/>
@@ -76,32 +92,38 @@
 
             <!-- Kenar çubuğu gezinme butonu -->
             <Style x:Key="NavButton" TargetType="RadioButton">
-                <Setter Property="Foreground" Value="{StaticResource TextSecondary}"/>
+                <Setter Property="Foreground" Value="{DynamicResource TextSecondary}"/>
                 <Setter Property="FontSize" Value="14"/>
                 <Setter Property="Cursor" Value="Hand"/>
                 <Setter Property="Margin" Value="8,1"/>
                 <Setter Property="Template">
                     <Setter.Value>
                         <ControlTemplate TargetType="RadioButton">
-                            <Border x:Name="bd" CornerRadius="8" Padding="12,7" Background="Transparent">
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="28"/>
-                                        <ColumnDefinition Width="*"/>
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock Text="{TemplateBinding Tag}" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
-                                               FontSize="16" VerticalAlignment="Center"/>
-                                    <ContentPresenter Grid.Column="1" VerticalAlignment="Center"/>
-                                </Grid>
-                            </Border>
+                            <Grid>
+                                <Border x:Name="bd" CornerRadius="8" Padding="12,7" Background="Transparent">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="28"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock x:Name="ico" Text="{TemplateBinding Tag}" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                                   FontSize="16" VerticalAlignment="Center"/>
+                                        <ContentPresenter Grid.Column="1" VerticalAlignment="Center"/>
+                                    </Grid>
+                                </Border>
+                                <Border x:Name="bar" Width="3" Height="16" CornerRadius="1.5" HorizontalAlignment="Left" Background="Transparent"/>
+                            </Grid>
                             <ControlTemplate.Triggers>
                                 <Trigger Property="IsMouseOver" Value="True">
-                                    <Setter TargetName="bd" Property="Background" Value="#22FFFFFF"/>
-                                    <Setter Property="Foreground" Value="{StaticResource TextPrimary}"/>
+                                    <Setter TargetName="bd" Property="Background" Value="{DynamicResource Hover}"/>
+                                    <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
                                 </Trigger>
                                 <Trigger Property="IsChecked" Value="True">
-                                    <Setter TargetName="bd" Property="Background" Value="{StaticResource AccentSoft}"/>
-                                    <Setter Property="Foreground" Value="{StaticResource TextPrimary}"/>
+                                    <Setter TargetName="bd" Property="Background" Value="{DynamicResource AccentSoft}"/>
+                                    <Setter TargetName="bar" Property="Background" Value="{DynamicResource Accent}"/>
+                                    <Setter TargetName="ico" Property="Foreground" Value="{DynamicResource Accent}"/>
+                                    <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+                                    <Setter Property="FontWeight" Value="SemiBold"/>
                                 </Trigger>
                             </ControlTemplate.Triggers>
                         </ControlTemplate>
@@ -111,7 +133,7 @@
 
             <!-- Kenar çubuğu grubu: tıklayınca altındaki sayfalar açılır -->
             <Style x:Key="NavGroup" TargetType="ToggleButton">
-                <Setter Property="Foreground" Value="{StaticResource TextSecondary}"/>
+                <Setter Property="Foreground" Value="{DynamicResource TextSecondary}"/>
                 <Setter Property="FontSize" Value="14"/>
                 <Setter Property="Cursor" Value="Hand"/>
                 <Setter Property="Margin" Value="8,1"/>
@@ -138,11 +160,11 @@
                             </Border>
                             <ControlTemplate.Triggers>
                                 <Trigger Property="IsMouseOver" Value="True">
-                                    <Setter TargetName="bd" Property="Background" Value="#22FFFFFF"/>
-                                    <Setter Property="Foreground" Value="{StaticResource TextPrimary}"/>
+                                    <Setter TargetName="bd" Property="Background" Value="{DynamicResource Hover}"/>
+                                    <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
                                 </Trigger>
                                 <Trigger Property="IsChecked" Value="True">
-                                    <Setter Property="Foreground" Value="{StaticResource TextPrimary}"/>
+                                    <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
                                     <Setter Property="FontWeight" Value="SemiBold"/>
                                     <Setter TargetName="chev" Property="RenderTransform">
                                         <Setter.Value>
@@ -159,7 +181,7 @@
             <!-- Grubun altındaki sayfa: girintili, seçilince solunda mavi çizgi -->
             <Style x:Key="NavSub" TargetType="RadioButton">
                 <Setter Property="GroupName" Value="nav"/>
-                <Setter Property="Foreground" Value="{StaticResource TextSecondary}"/>
+                <Setter Property="Foreground" Value="{DynamicResource TextSecondary}"/>
                 <Setter Property="FontSize" Value="13"/>
                 <Setter Property="Cursor" Value="Hand"/>
                 <Setter Property="Margin" Value="8,1"/>
@@ -167,7 +189,7 @@
                     <Setter.Value>
                         <ControlTemplate TargetType="RadioButton">
                             <Grid>
-                                <Border x:Name="guide" Width="1" HorizontalAlignment="Left" Margin="21,0,0,0" Background="{StaticResource CardBorder}"/>
+                                <Border x:Name="guide" Width="1" HorizontalAlignment="Left" Margin="21,0,0,0" Background="{DynamicResource CardBorder}"/>
                                 <Border x:Name="bd" CornerRadius="8" Padding="40,6,12,6" Background="Transparent">
                                     <ContentPresenter VerticalAlignment="Center"/>
                                 </Border>
@@ -176,13 +198,36 @@
                             </Grid>
                             <ControlTemplate.Triggers>
                                 <Trigger Property="IsMouseOver" Value="True">
-                                    <Setter TargetName="bd" Property="Background" Value="#22FFFFFF"/>
-                                    <Setter Property="Foreground" Value="{StaticResource TextPrimary}"/>
+                                    <Setter TargetName="bd" Property="Background" Value="{DynamicResource Hover}"/>
+                                    <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
                                 </Trigger>
                                 <Trigger Property="IsChecked" Value="True">
-                                    <Setter TargetName="bd" Property="Background" Value="{StaticResource AccentSoft}"/>
-                                    <Setter TargetName="bar" Property="Background" Value="{StaticResource Accent}"/>
-                                    <Setter Property="Foreground" Value="{StaticResource TextPrimary}"/>
+                                    <Setter TargetName="bd" Property="Background" Value="{DynamicResource AccentSoft}"/>
+                                    <Setter TargetName="bar" Property="Background" Value="{DynamicResource Accent}"/>
+                                    <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <!-- Tema seçimi: önizlemeli kart -->
+            <Style x:Key="ThemeChoice" TargetType="RadioButton">
+                <Setter Property="Cursor" Value="Hand"/>
+                <Setter Property="Margin" Value="0,0,12,0"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="RadioButton">
+                            <Border x:Name="bd" CornerRadius="10" BorderThickness="2" Padding="8" Background="{DynamicResource SubtleBg}" BorderBrush="{DynamicResource CardBorder}">
+                                <ContentPresenter/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="bd" Property="BorderBrush" Value="{DynamicResource TextTertiary}"/>
+                                </Trigger>
+                                <Trigger Property="IsChecked" Value="True">
+                                    <Setter TargetName="bd" Property="BorderBrush" Value="{DynamicResource Accent}"/>
                                 </Trigger>
                             </ControlTemplate.Triggers>
                         </ControlTemplate>
@@ -194,12 +239,12 @@
             <Style x:Key="Meter" TargetType="ProgressBar">
                 <Setter Property="Height" Value="8"/>
                 <Setter Property="Maximum" Value="100"/>
-                <Setter Property="Foreground" Value="{StaticResource Accent}"/>
+                <Setter Property="Foreground" Value="{DynamicResource Accent}"/>
                 <Setter Property="Template">
                     <Setter.Value>
                         <ControlTemplate TargetType="ProgressBar">
                             <Grid>
-                                <Border CornerRadius="4" Background="{StaticResource Track}"/>
+                                <Border CornerRadius="4" Background="{DynamicResource Track}"/>
                                 <Border x:Name="PART_Track"/>
                                 <Border x:Name="PART_Indicator" HorizontalAlignment="Left" CornerRadius="4"
                                         Background="{TemplateBinding Foreground}"/>
@@ -249,30 +294,39 @@
                 <Setter Property="SelectionMode" Value="Extended"/>
                 <Setter Property="Background" Value="Transparent"/>
                 <Setter Property="BorderThickness" Value="0"/>
-                <Setter Property="RowHeight" Value="34"/>
+                <Setter Property="RowHeight" Value="36"/>
                 <Setter Property="EnableRowVirtualization" Value="True"/>
                 <Setter Property="RowBackground" Value="Transparent"/>
                 <Setter Property="AlternatingRowBackground" Value="Transparent"/>
-                <Setter Property="Foreground" Value="{StaticResource TextPrimary}"/>
+                <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
                 <Setter Property="VerticalGridLinesBrush" Value="Transparent"/>
-                <Setter Property="HorizontalGridLinesBrush" Value="{StaticResource CardBorder}"/>
+                <Setter Property="HorizontalGridLinesBrush" Value="{DynamicResource CardBorder}"/>
+            </Style>
+            <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource {x:Type DataGridColumnHeader}}">
+                <Setter Property="Background" Value="Transparent"/>
+                <Setter Property="Foreground" Value="{DynamicResource TextSecondary}"/>
+                <Setter Property="BorderBrush" Value="{DynamicResource CardBorder}"/>
+                <Setter Property="BorderThickness" Value="0,0,0,1"/>
+                <Setter Property="FontSize" Value="12"/>
+                <Setter Property="FontWeight" Value="SemiBold"/>
+                <Setter Property="Padding" Value="8,8"/>
             </Style>
             <Style TargetType="DataGridRow" BasedOn="{StaticResource {x:Type DataGridRow}}">
                 <Setter Property="Background" Value="Transparent"/>
-                <Setter Property="Foreground" Value="{StaticResource TextPrimary}"/>
+                <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
                 <Style.Triggers>
                     <Trigger Property="IsMouseOver" Value="True">
-                        <Setter Property="Background" Value="#14FFFFFF"/>
+                        <Setter Property="Background" Value="{DynamicResource Hover}"/>
                     </Trigger>
                     <Trigger Property="IsSelected" Value="True">
-                        <Setter Property="Background" Value="{StaticResource AccentSoft}"/>
+                        <Setter Property="Background" Value="{DynamicResource AccentSoft}"/>
                     </Trigger>
                 </Style.Triggers>
             </Style>
             <Style TargetType="DataGridCell">
                 <Setter Property="Background" Value="Transparent"/>
                 <Setter Property="BorderThickness" Value="0"/>
-                <Setter Property="Foreground" Value="{StaticResource TextPrimary}"/>
+                <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
                 <Setter Property="Padding" Value="8,0"/>
                 <Setter Property="Template">
                     <Setter.Value>

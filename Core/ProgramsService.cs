@@ -27,9 +27,9 @@ public class InstalledProgram : Observable
     public DateTime LastUsedSort => LastUsed ?? DateTime.MinValue;
     public string LastUsedText => LastUsed is null ? Tr("Bilinmiyor") : Fmt.Ago(LastUsed);
     public string UsageSource { get; set; } = "";
-    public string UsageColor => LastUsed is null ? "#9AA0AE"
-        : (DateTime.Now - LastUsed.Value).TotalDays > 180 ? "#FF8A4C"
-        : (DateTime.Now - LastUsed.Value).TotalDays > 60 ? "#F5B83D" : "#3DD68C";
+    public string UsageColor => LastUsed is null ? Pal.Muted
+        : (DateTime.Now - LastUsed.Value).TotalDays > 180 ? Pal.Orange
+        : (DateTime.Now - LastUsed.Value).TotalDays > 60 ? Pal.Warn : Pal.Good;
 }
 
 public static class ProgramsService

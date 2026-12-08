@@ -19,6 +19,7 @@ public partial class MainWindow : Window
         BuildGroups();
         Loc.Attach(this);
         ActionLog.Changed += () => Dispatcher.BeginInvoke(OnDataChanged);
+        Theme.Changed += OnThemeChanged;
         bool admin = Sys.IsAdmin;
         AdminBox.Visibility = admin ? Visibility.Collapsed : Visibility.Visible;
         AdminOk.Visibility = admin ? Visibility.Visible : Visibility.Collapsed;
@@ -199,6 +200,17 @@ public partial class MainWindow : Window
             _refreshDebounce.Tick += RefreshDashboard;
             _refreshDebounce.Start();
         }
+    }
+
+    /// <summary>Pages written in code read their colours once, so after a theme change they are all rebuilt.</summary>
+    private void OnThemeChanged()
+    {
+        var current = _pages.FirstOrDefault(p => ReferenceEquals(p.Value, Host.Content)).Key;
+        _pages.Clear();
+        _stale.Clear();
+        if (current == null) return;
+        Host.Content = null;
+        Host.Content = GetPage(current);
     }
 
     private async void RefreshDashboard(object? sender, EventArgs e)

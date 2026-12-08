@@ -109,7 +109,7 @@ public class NetFixPage : UserControl
     {
         value.Text = "–"; value.Style = (Style)FindResource("BigValue"); value.Margin = new Thickness(0, 6, 0, 0);
         var sp = new StackPanel();
-        sp.Children.Add(new TextBlock { Text = title, FontSize = 12, FontWeight = FontWeights.SemiBold, Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString(color)) });
+        sp.Children.Add(new TextBlock { Text = title, FontSize = 12, FontWeight = FontWeights.SemiBold, Foreground = Theme.Fg(color) });
         sp.Children.Add(value);
         if (unit.Length > 0) sp.Children.Add(new TextBlock { Text = unit, Style = (Style)FindResource("Muted") });
         return new Border { CornerRadius = new CornerRadius(10), Background = B("WindowBg"), Padding = new Thickness(16), Margin = new Thickness(0, 0, last ? 0 : 10, 0), Child = sp };

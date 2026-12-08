@@ -15,7 +15,7 @@ public class PortEntry
     public bool IsSystem { get; init; }
     public string Known { get; init; } = "";
     public string ScopeText => Loopback ? Tr("Yalnızca bu bilgisayar") : Tr("Ağa açık");
-    public string ScopeColor => Loopback ? "#9AA0AE" : "#F5B83D";
+    public string ScopeColor => Loopback ? Pal.Muted : Pal.Warn;
     public bool IsTcp => Protocol == "TCP";
 }
 

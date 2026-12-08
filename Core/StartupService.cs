@@ -18,7 +18,7 @@ public class StartupEntry : Observable
 
     private bool _enabled; public bool Enabled { get => _enabled; set { Set(ref _enabled, value); Raise(nameof(StateText)); Raise(nameof(StateColor)); } }
     public string StateText => Enabled ? Tr("Açık") : Tr("Kapalı");
-    public string StateColor => Enabled ? "#3DD68C" : "#9AA0AE";
+    public string StateColor => Enabled ? Pal.Good : Pal.Muted;
     public bool CanChange => !MachineWide || Sys.IsAdmin;
     public string Scope => MachineWide ? Tr("Tüm kullanıcılar") : Tr("Sadece ben");
 }

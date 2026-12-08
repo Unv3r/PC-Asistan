@@ -44,8 +44,8 @@
                 <StackPanel>
                     <TextBlock Text="SON 2 DAKİKA · SICAKLIK (°C)" Style="{StaticResource CardTitle}"/>
                     <TextBlock Style="{StaticResource Muted}" Margin="0,2,0,0">
-                        <Run Text="━" Foreground="#FF8A4C"/> <Run Text="Sistem   "/>
-                        <Run Text="━" Foreground="#3DD68C"/> <Run Text="Ekran kartı"/>
+                        <Run Text="━" Foreground="{DynamicResource Orange}"/> <Run Text="Sistem   "/>
+                        <Run Text="━" Foreground="{DynamicResource Good}"/> <Run Text="Ekran kartı"/>
                     </TextBlock>
                     <Grid Height="200" Margin="0,6,0,0">
                         <v:LineChart x:Name="TempChart" Unit="°" DateFormat="HH:mm:ss"/>
@@ -58,8 +58,8 @@
                 <StackPanel>
                     <TextBlock Text="SON 2 DAKİKA · YÜK (%)" Style="{StaticResource CardTitle}"/>
                     <TextBlock Style="{StaticResource Muted}" Margin="0,2,0,0">
-                        <Run Text="━" Foreground="#4F8CFF"/> <Run Text="İşlemci   "/>
-                        <Run Text="━" Foreground="#B07CFF"/> <Run Text="Ekran kartı"/>
+                        <Run Text="━" Foreground="{DynamicResource Accent}"/> <Run Text="İşlemci   "/>
+                        <Run Text="━" Foreground="{DynamicResource Purple}"/> <Run Text="Ekran kartı"/>
                     </TextBlock>
                     <Grid Height="180" Margin="0,6,0,0">
                         <v:LineChart x:Name="LoadChart" DateFormat="HH:mm:ss"/>
@@ -80,7 +80,7 @@
                                 <StackPanel Margin="0,0,16,10">
                                     <DockPanel>
                                         <TextBlock DockPanel.Dock="Right" Text="{Binding LoadText}" Style="{StaticResource Muted}"/>
-                                        <TextBlock Text="{Binding Label}" Foreground="{StaticResource TextPrimary}" FontSize="12"/>
+                                        <TextBlock Text="{Binding Label}" Foreground="{DynamicResource TextPrimary}" FontSize="12"/>
                                     </DockPanel>
                                     <ProgressBar Value="{Binding Load}" Style="{StaticResource Meter}" Height="6" Margin="0,4,0,0"/>
                                 </StackPanel>
@@ -93,7 +93,7 @@
             <Border Style="{StaticResource Card}">
                 <StackPanel>
                     <TextBlock Text="DİSKLER" Style="{StaticResource CardTitle}"/>
-                    <TextBlock x:Name="DiskTemps" Foreground="{StaticResource TextPrimary}" FontSize="13" LineHeight="22" Margin="0,6,0,0"/>
+                    <TextBlock x:Name="DiskTemps" Foreground="{DynamicResource TextPrimary}" FontSize="13" LineHeight="22" Margin="0,6,0,0"/>
                 </StackPanel>
             </Border>
 

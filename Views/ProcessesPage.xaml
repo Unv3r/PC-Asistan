@@ -40,7 +40,7 @@
                             <DataTemplate>
                                 <Grid VerticalAlignment="Center">
                                     <Grid.ColumnDefinitions><ColumnDefinition Width="50"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                                    <TextBlock Text="{Binding CpuText}" Foreground="{StaticResource TextPrimary}"/>
+                                    <TextBlock Text="{Binding CpuText}" Foreground="{DynamicResource TextPrimary}"/>
                                     <ProgressBar Grid.Column="1" Style="{StaticResource Meter}" Height="5" Value="{Binding Cpu, Mode=OneWay}" Margin="4,0,8,0"/>
                                 </Grid>
                             </DataTemplate>
@@ -51,8 +51,8 @@
                             <DataTemplate>
                                 <Grid VerticalAlignment="Center">
                                     <Grid.ColumnDefinitions><ColumnDefinition Width="70"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                                    <TextBlock Text="{Binding MemText}" Foreground="{StaticResource TextPrimary}"/>
-                                    <ProgressBar Grid.Column="1" Style="{StaticResource Meter}" Height="5" Value="{Binding MemPercent, Mode=OneWay}" Foreground="#BA8CFF" Margin="4,0,8,0"/>
+                                    <TextBlock Text="{Binding MemText}" Foreground="{DynamicResource TextPrimary}"/>
+                                    <ProgressBar Grid.Column="1" Style="{StaticResource Meter}" Height="5" Value="{Binding MemPercent, Mode=OneWay}" Foreground="{DynamicResource Purple}" Margin="4,0,8,0"/>
                                 </Grid>
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>

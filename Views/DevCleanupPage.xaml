@@ -20,7 +20,7 @@
                     <Button x:Name="DeleteBtn" Content="Seçilenleri sil" Click="Delete_Click" Style="{StaticResource DangerBtn}"/>
                 </StackPanel>
                 <StackPanel>
-                    <TextBlock x:Name="Summary" Text="Projeler ve önbellekler aranıyor…" Foreground="{StaticResource TextPrimary}" FontWeight="SemiBold" FontSize="15"/>
+                    <TextBlock x:Name="Summary" Text="Projeler ve önbellekler aranıyor…" Foreground="{DynamicResource TextPrimary}" FontWeight="SemiBold" FontSize="15"/>
                     <TextBlock x:Name="Status" Style="{StaticResource Muted}" Margin="0,4,0,0" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
                 </StackPanel>
             </DockPanel>

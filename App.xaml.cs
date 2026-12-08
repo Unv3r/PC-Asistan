@@ -24,6 +24,9 @@ public partial class App : Application
         var langArg = args.FirstOrDefault(a => a.StartsWith("--lang="));
         if (langArg != null) Loc.Override(langArg[7..]);
         Loc.Install();
+        var themeArg = args.FirstOrDefault(a => a.StartsWith("--theme="));
+        if (themeArg != null) Views.Theme.Override(themeArg[8..]);
+        Views.Theme.Init();
 
         // Dil değişikliğinden sonra yeniden başlatma: önceki kopyanın kapanmasını bekle
         var wait = args.FirstOrDefault(a => a.StartsWith("--wait="));
@@ -216,6 +219,12 @@ public partial class App : Application
         DiskWatchService.Stop();
         RemoteService.Stop();
         base.OnExit(e);
+    }
+
+    // Card titles: sentence case (see the CardTitle style)
+    private void CardTitle_Loaded(object sender, RoutedEventArgs e)
+    {
+        if (sender is System.Windows.Controls.TextBlock tb) Views.Ui.SentenceTitle(tb);
     }
 
     private void OnUnhandled(object sender, DispatcherUnhandledExceptionEventArgs e)

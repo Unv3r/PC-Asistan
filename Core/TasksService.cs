@@ -18,7 +18,7 @@ public class TaskItem : Observable
     public bool Enabled { get => _enabled; set { Set(ref _enabled, value); Raise(nameof(StateText)); Raise(nameof(StateColor)); } }
     public int State { get => _state; set { Set(ref _state, value); Raise(nameof(StateText)); } }
     public string StateText => !Enabled ? Tr("Devre dışı") : State == 4 ? Tr("Çalışıyor") : Tr("Etkin");
-    public string StateColor => Enabled ? "#3DD68C" : "#9AA0AE";
+    public string StateColor => Enabled ? Pal.Good : Pal.Muted;
     public string LastRunText => LastRun is DateTime d ? Fmt.Ago(d) : Tr("Hiç");
     public string NextRunText => NextRun is DateTime d ? d.ToString("dd.MM.yyyy HH:mm") : "–";
 }

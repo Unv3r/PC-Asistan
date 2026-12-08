@@ -24,7 +24,7 @@
                         <Button Content="İşaretlileri sil" Click="Delete_Click" Style="{StaticResource DangerBtn}"/>
                     </StackPanel>
                     <StackPanel VerticalAlignment="Center">
-                        <TextBlock x:Name="Summary" Foreground="{StaticResource TextPrimary}" FontWeight="SemiBold" Text="Önce yukarıdan bir tarama başlat, ardından “Kopyaları bul”a bas."/>
+                        <TextBlock x:Name="Summary" Foreground="{DynamicResource TextPrimary}" FontWeight="SemiBold" Text="Önce yukarıdan bir tarama başlat, ardından “Kopyaları bul”a bas."/>
                         <TextBlock x:Name="Selection" Style="{StaticResource Muted}"/>
                     </StackPanel>
                 </DockPanel>
@@ -39,7 +39,7 @@
                         <GroupStyle>
                             <GroupStyle.HeaderTemplate>
                                 <DataTemplate>
-                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" Foreground="{StaticResource Accent}" Margin="4,12,0,4"/>
+                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" Foreground="{DynamicResource Accent}" Margin="4,12,0,4"/>
                                 </DataTemplate>
                             </GroupStyle.HeaderTemplate>
                         </GroupStyle>

@@ -23,11 +23,11 @@
                         <Button Content="Programı kapat" Click="Kill_Click" Style="{StaticResource DangerBtn}"/>
                     </StackPanel>
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <TextBlock Text="Port ara:" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <TextBlock Text="Port ara:" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" Margin="0,0,8,0"/>
                         <TextBox x:Name="Search" Width="120" TextChanged="Filter_Changed"/>
                     </StackPanel>
                 </DockPanel>
-                <TextBlock x:Name="Summary" Foreground="{StaticResource TextPrimary}" FontWeight="SemiBold" FontSize="15" Margin="0,12,0,0"/>
+                <TextBlock x:Name="Summary" Foreground="{DynamicResource TextPrimary}" FontWeight="SemiBold" FontSize="15" Margin="0,12,0,0"/>
                 <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,4,0,0"
                            Text="“Ağa açık” portlara aynı ağdaki diğer cihazlar da bağlanabilir. Geliştirme sunucularında bu genelde gereksizdir; mümkünse yalnızca localhost'u dinlet."/>
             </StackPanel>

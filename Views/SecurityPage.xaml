@@ -18,19 +18,19 @@
                             <StackPanel>
                                 <DockPanel>
                                     <Button DockPanel.Dock="Right" Content="Yenile" Click="RefreshSec_Click"/>
-                                    <TextBlock x:Name="SecSummary" Text="Denetleniyor…" Foreground="{StaticResource TextPrimary}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                    <TextBlock x:Name="SecSummary" Text="Denetleniyor…" Foreground="{DynamicResource TextPrimary}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center"/>
                                 </DockPanel>
                                 <ItemsControl x:Name="Checks" Margin="0,12,0,0">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
-                                            <Border BorderBrush="{StaticResource CardBorder}" BorderThickness="0,0,0,1" Padding="0,10">
+                                            <Border BorderBrush="{DynamicResource CardBorder}" BorderThickness="0,0,0,1" Padding="0,10">
                                                 <DockPanel>
                                                     <Button DockPanel.Dock="Right" Content="{Binding ActionText}" Tag="{Binding Action}" Click="CheckAction_Click"
                                                             Visibility="{Binding ActionVisibility}" VerticalAlignment="Center"/>
                                                     <TextBlock Text="{Binding Icon}" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="18" Foreground="{Binding Color}"
                                                                VerticalAlignment="Center" Margin="0,0,14,0"/>
                                                     <StackPanel>
-                                                        <TextBlock Text="{Binding Title}" Foreground="{StaticResource TextPrimary}" FontWeight="SemiBold"/>
+                                                        <TextBlock Text="{Binding Title}" Foreground="{DynamicResource TextPrimary}" FontWeight="SemiBold"/>
                                                         <TextBlock Text="{Binding Detail}" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,2,12,0"/>
                                                     </StackPanel>
                                                 </DockPanel>
@@ -80,7 +80,7 @@
                                     <DataTemplate>
                                         <Button Tag="{Binding Path}" Click="Tool_Click" Margin="0,0,8,8" Padding="12,8" ToolTip="{Binding Note}">
                                             <StackPanel>
-                                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" Foreground="{StaticResource TextPrimary}"/>
+                                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
                                                 <TextBlock Text="{Binding Note}" Style="{StaticResource Muted}" FontSize="11"/>
                                             </StackPanel>
                                         </Button>

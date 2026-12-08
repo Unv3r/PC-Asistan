@@ -12,7 +12,7 @@
             <ComboBox x:Name="Target" MinWidth="260" VerticalAlignment="Center" DisplayMemberPath="Label"/>
             <Button Grid.Column="1" Content="Klasör seç…" Click="Pick_Click" Margin="8,0,0,0" Style="{StaticResource PlainBtn}"/>
             <StackPanel Grid.Column="2" Margin="16,0" VerticalAlignment="Center">
-                <TextBlock x:Name="Status" Text="Taramak için bir sürücü veya klasör seç." Foreground="{StaticResource TextSecondary}" FontSize="12"
+                <TextBlock x:Name="Status" Text="Taramak için bir sürücü veya klasör seç." Foreground="{DynamicResource TextSecondary}" FontSize="12"
                            TextTrimming="CharacterEllipsis"/>
                 <ProgressBar x:Name="Busy" IsIndeterminate="True" Height="3" Margin="0,6,0,0" Visibility="Collapsed"/>
             </StackPanel>

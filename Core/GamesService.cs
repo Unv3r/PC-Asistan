@@ -22,9 +22,9 @@ public class Game : Observable
     public DateTime? LastPlayed { get => _last; set { Set(ref _last, value); Raise(nameof(LastPlayedText)); Raise(nameof(LastSort)); Raise(nameof(UsageColor)); } }
     public DateTime LastSort => LastPlayed ?? DateTime.MinValue;
     public string LastPlayedText => LastPlayed == null ? Tr("Bilinmiyor") : Fmt.Ago(LastPlayed);
-    public string UsageColor => LastPlayed is null ? "#9AA0AE"
-        : (DateTime.Now - LastPlayed.Value).TotalDays > 180 ? "#FF8A4C"
-        : (DateTime.Now - LastPlayed.Value).TotalDays > 60 ? "#F5B83D" : "#3DD68C";
+    public string UsageColor => LastPlayed is null ? Pal.Muted
+        : (DateTime.Now - LastPlayed.Value).TotalDays > 180 ? Pal.Orange
+        : (DateTime.Now - LastPlayed.Value).TotalDays > 60 ? Pal.Warn : Pal.Good;
 }
 
 /// <summary>Steam, Epic, GOG ve diğer kurulu oyunları bulur.</summary>

@@ -7,12 +7,12 @@
             <TextBlock x:Name="Subtitle" Text="Sistem bilgileri yükleniyor…" Style="{StaticResource PageSubtitle}"/>
 
             <!-- Tek tıkla bakım -->
-            <Border Style="{StaticResource Card}" Background="{StaticResource AccentSoft}" BorderBrush="{StaticResource Accent}" Padding="18,14">
+            <Border Style="{StaticResource Card}" Background="{DynamicResource AccentSoft}" BorderBrush="{DynamicResource Accent}" Padding="18,14">
                 <DockPanel>
                     <Button DockPanel.Dock="Right" Content="Bakım yap" Click="Maintain_Click" Style="{StaticResource AccentBtn}"
                             FontSize="15" Padding="26,10" VerticalAlignment="Center" Margin="16,0,0,0"/>
                     <StackPanel VerticalAlignment="Center">
-                        <TextBlock Text="Tek tıkla bakım" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource TextPrimary}"/>
+                        <TextBlock Text="Tek tıkla bakım" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
                         <TextBlock Style="{StaticResource Muted}" Margin="0,3,0,0"
                                    Text="Gereksiz dosyaları siler, silinmiş programlardan kalan kırık kısayolları ve kayıtları düzeltir. Önce ne yapılacağını gösterir; sen onaylamadan hiçbir şey yapılmaz."/>
                     </StackPanel>
@@ -27,7 +27,7 @@
                         <TextBlock x:Name="CpuValue" Text="–" Style="{StaticResource BigValue}"/>
                         <Viewbox Stretch="Fill" Height="46" Margin="0,8,0,6">
                             <Canvas Width="200" Height="50">
-                                <Polyline x:Name="CpuLine" Stroke="{StaticResource Accent}" StrokeThickness="1.6"/>
+                                <Polyline x:Name="CpuLine" Stroke="{DynamicResource Accent}" StrokeThickness="1.6"/>
                             </Canvas>
                         </Viewbox>
                         <TextBlock x:Name="CpuName" Text=" " Style="{StaticResource Muted}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
@@ -82,8 +82,8 @@
                                 <DataTemplate>
                                     <StackPanel Margin="0,6,0,10">
                                         <DockPanel>
-                                            <TextBlock DockPanel.Dock="Right" Text="{Binding Summary}" Foreground="{StaticResource TextSecondary}" FontSize="12"/>
-                                            <TextBlock Text="{Binding Title}" FontWeight="SemiBold" Foreground="{StaticResource TextPrimary}"/>
+                                            <TextBlock DockPanel.Dock="Right" Text="{Binding Summary}" Foreground="{DynamicResource TextSecondary}" FontSize="12"/>
+                                            <TextBlock Text="{Binding Title}" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
                                         </DockPanel>
                                         <ProgressBar Style="{StaticResource Meter}" Value="{Binding Percent, Mode=OneWay}" Foreground="{Binding BarColor}" Margin="0,6,0,4"/>
                                         <DockPanel>
@@ -105,12 +105,12 @@
                                             <ColumnDefinition Width="Auto"/>
                                         </Grid.ColumnDefinitions>
                                         <StackPanel>
-                                            <TextBlock Foreground="{StaticResource TextPrimary}">
-                                                <Run Text="{Binding Name, Mode=OneWay}"/> <Run Text="·" Foreground="{StaticResource TextSecondary}"/> <Run Text="{Binding Type, Mode=OneWay}" Foreground="{StaticResource TextSecondary}"/> <Run Text="{Binding Size, Mode=OneWay}" Foreground="{StaticResource TextSecondary}"/>
+                                            <TextBlock Foreground="{DynamicResource TextPrimary}">
+                                                <Run Text="{Binding Name, Mode=OneWay}"/> <Run Text="·" Foreground="{DynamicResource TextSecondary}"/> <Run Text="{Binding Type, Mode=OneWay}" Foreground="{DynamicResource TextSecondary}"/> <Run Text="{Binding Size, Mode=OneWay}" Foreground="{DynamicResource TextSecondary}"/>
                                             </TextBlock>
                                             <TextBlock Text="{Binding Details}" Style="{StaticResource Muted}"/>
                                         </StackPanel>
-                                        <Border Grid.Column="1" CornerRadius="10" Padding="10,3" VerticalAlignment="Center" Background="#14FFFFFF">
+                                        <Border Grid.Column="1" CornerRadius="10" Padding="10,3" VerticalAlignment="Center" Background="{DynamicResource Hover}">
                                             <TextBlock Text="{Binding Health}" Foreground="{Binding HealthColor}" FontWeight="SemiBold" FontSize="12"/>
                                         </Border>
                                     </Grid>
@@ -135,7 +135,7 @@
                                         </Grid.ColumnDefinitions>
                                         <Ellipse Width="9" Height="9" Fill="{Binding Color}" VerticalAlignment="Top" Margin="0,5,0,0" HorizontalAlignment="Left"/>
                                         <StackPanel Grid.Column="1">
-                                            <TextBlock Text="{Binding Title}" Foreground="{StaticResource TextPrimary}" TextWrapping="Wrap" FontWeight="SemiBold"/>
+                                            <TextBlock Text="{Binding Title}" Foreground="{DynamicResource TextPrimary}" TextWrapping="Wrap" FontWeight="SemiBold"/>
                                             <TextBlock Text="{Binding Detail}" Style="{StaticResource Muted}"/>
                                         </StackPanel>
                                     </Grid>
@@ -161,8 +161,8 @@
                                         <ColumnDefinition Width="220"/>
                                         <ColumnDefinition Width="*"/>
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Text="{Binding Key}" Foreground="{StaticResource TextSecondary}"/>
-                                    <TextBlock Grid.Column="1" Text="{Binding Value}" Foreground="{StaticResource TextPrimary}" TextWrapping="Wrap"/>
+                                    <TextBlock Text="{Binding Key}" Foreground="{DynamicResource TextSecondary}"/>
+                                    <TextBlock Grid.Column="1" Text="{Binding Value}" Foreground="{DynamicResource TextPrimary}" TextWrapping="Wrap"/>
                                 </Grid>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>

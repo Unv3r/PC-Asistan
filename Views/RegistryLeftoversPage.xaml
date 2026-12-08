@@ -21,7 +21,7 @@
                     <Button x:Name="DeleteBtn" Content="Seçilenleri sil" Click="Delete_Click" Style="{StaticResource DangerBtn}" IsEnabled="False"/>
                 </StackPanel>
                 <StackPanel>
-                    <TextBlock x:Name="Summary" Text="Henüz taranmadı. “Tara”ya bas." Foreground="{StaticResource TextPrimary}" FontWeight="SemiBold" FontSize="15"/>
+                    <TextBlock x:Name="Summary" Text="Henüz taranmadı. “Tara”ya bas." Foreground="{DynamicResource TextPrimary}" FontWeight="SemiBold" FontSize="15"/>
                     <TextBlock x:Name="Status" Style="{StaticResource Muted}" Margin="0,4,0,0"/>
                 </StackPanel>
             </DockPanel>

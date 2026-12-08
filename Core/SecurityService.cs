@@ -13,7 +13,7 @@ public class SecurityCheck
     public int Level { get; init; }
     public string? Action { get; init; }
     public string? ActionText { get; init; }
-    public string Color => Level switch { 0 => "#3DD68C", 1 => "#F5B83D", 2 => "#FF5D6C", _ => "#9AA0AE" };
+    public string Color => Level switch { 0 => Pal.Good, 1 => Pal.Warn, 2 => Pal.Bad, _ => Pal.Muted };
     public string Icon => Level switch { 0 => "\uE73E", 1 => "\uE7BA", 2 => "\uE711", _ => "\uE9CE" };
     public Visibility ActionVisibility => Action == null ? Visibility.Collapsed : Visibility.Visible;
 }

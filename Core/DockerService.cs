@@ -18,7 +18,7 @@ public class DockerContainer
     public string Created { get; init; } = "";
     public bool Running => State.Equals("running", StringComparison.OrdinalIgnoreCase);
     public string StateText => State switch { "running" => Tr("Çalışıyor"), "exited" => Tr("Durdu"), "paused" => Tr("Duraklatıldı"), "created" => Tr("Oluşturuldu"), "restarting" => Tr("Yeniden başlıyor"), var s => s };
-    public string StateColor => Running ? "#3DD68C" : "#9AA0AE";
+    public string StateColor => Running ? Pal.Good : Pal.Muted;
 }
 
 public class DockerImage
@@ -32,7 +32,7 @@ public class DockerImage
     public bool InUse { get; set; }
     public string Name => Repository == "<none>" ? Trf("(adsız) {0}", Id) : $"{Repository}:{Tag}";
     public string UseText => InUse ? Tr("Kullanımda") : Repository == "<none>" ? Tr("Sahipsiz (silinebilir)") : Tr("Kullanılmıyor");
-    public string UseColor => InUse ? "#3DD68C" : Repository == "<none>" ? "#FF8A4C" : "#F5B83D";
+    public string UseColor => InUse ? Pal.Good : Repository == "<none>" ? Pal.Orange : Pal.Warn;
 }
 
 public class DockerUsage

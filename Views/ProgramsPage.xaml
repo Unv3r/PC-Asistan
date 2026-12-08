@@ -24,7 +24,7 @@
                     <Grid Width="240">
                         <TextBox x:Name="Search" TextChanged="Filter_Changed" ToolTip="Ad veya yayıncıya göre ara"/>
                         <TextBlock x:Name="SearchHint" Text="Program ara…" IsHitTestVisible="False" Margin="12,0,0,0"
-                                   VerticalAlignment="Center" Foreground="{StaticResource TextSecondary}"/>
+                                   VerticalAlignment="Center" Foreground="{DynamicResource TextSecondary}"/>
                     </Grid>
                     <ComboBox x:Name="UsageBox" Width="230" Margin="10,0,0,0" SelectionChanged="Filter_Changed">
                         <ComboBoxItem Content="Tüm programlar" Tag="0" IsSelected="True"/>
@@ -33,7 +33,7 @@
                         <ComboBoxItem Content="1 yıldır kullanılmayanlar" Tag="365"/>
                     </ComboBox>
                     <StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
-                        <TextBlock x:Name="Summary" Foreground="{StaticResource TextPrimary}" FontWeight="SemiBold"/>
+                        <TextBlock x:Name="Summary" Foreground="{DynamicResource TextPrimary}" FontWeight="SemiBold"/>
                         <TextBlock x:Name="Status" Style="{StaticResource Muted}"/>
                     </StackPanel>
                 </WrapPanel>
@@ -47,7 +47,7 @@
                     <Button Content="Vazgeç" Click="UninstCancel_Click"/>
                 </StackPanel>
                 <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
-                    <TextBlock x:Name="UninstTitle" Foreground="{StaticResource TextPrimary}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                    <TextBlock x:Name="UninstTitle" Foreground="{DynamicResource TextPrimary}" FontWeight="SemiBold" TextWrapping="Wrap"/>
                     <TextBlock x:Name="UninstText" Style="{StaticResource Muted}" TextWrapping="Wrap"
                                Text="Kaldırma sihirbazını tamamla. Program listeden kalkınca geride kalan klasörler, ayarlar ve kısayollar taranacak."/>
                 </StackPanel>
@@ -66,7 +66,7 @@
                             <DataTemplate>
                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center" ToolTip="{Binding UsageSource}">
                                     <Ellipse Width="8" Height="8" Fill="{Binding UsageColor}" Margin="0,0,8,0"/>
-                                    <TextBlock Text="{Binding LastUsedText}" Foreground="{StaticResource TextPrimary}"/>
+                                    <TextBlock Text="{Binding LastUsedText}" Foreground="{DynamicResource TextPrimary}"/>
                                 </StackPanel>
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>

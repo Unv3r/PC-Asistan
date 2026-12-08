@@ -16,7 +16,7 @@
         <v:ScanBar Grid.Row="1"/>
 
         <TextBlock x:Name="Empty" Grid.Row="3" Text="Henüz tarama yapılmadı. Yukarıdan bir sürücü seçip “Taramayı başlat”a bas."
-                   Foreground="{StaticResource TextSecondary}" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="14"/>
+                   Foreground="{DynamicResource TextSecondary}" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="14"/>
 
         <!-- Özet ve tür dağılımı -->
         <Border x:Name="SummaryCard" Grid.Row="2" Style="{StaticResource Card}" Visibility="Collapsed">
@@ -35,9 +35,9 @@
                             <Button Click="Cat_Click" Tag="{Binding Name}" Margin="0,0,8,8" Padding="10,6" ToolTip="Bu türdeki büyük dosyaları göster">
                                 <StackPanel Orientation="Horizontal">
                                     <Ellipse Width="10" Height="10" Fill="{Binding Color}" Margin="0,0,8,0"/>
-                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" Foreground="{StaticResource TextPrimary}"/>
-                                    <TextBlock Text="{Binding SizeText}" Margin="8,0,0,0" Foreground="{StaticResource TextPrimary}"/>
-                                    <TextBlock Text="{Binding Percent, StringFormat={} (%{0:0.#})}" Foreground="{StaticResource TextSecondary}"/>
+                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                                    <TextBlock Text="{Binding SizeText}" Margin="8,0,0,0" Foreground="{DynamicResource TextPrimary}"/>
+                                    <TextBlock Text="{Binding Percent, StringFormat={} (%{0:0.#})}" Foreground="{DynamicResource TextSecondary}"/>
                                 </StackPanel>
                             </Button>
                         </DataTemplate>
@@ -62,7 +62,7 @@
                             <RadioButton x:Name="ListMode" Content="Liste" GroupName="StorageView" IsChecked="True" Checked="ViewMode_Click" Margin="0,0,4,0" MinWidth="0"/>
                             <RadioButton x:Name="MapMode" Content="Harita" GroupName="StorageView" Checked="ViewMode_Click" MinWidth="0"/>
                         </StackPanel>
-                        <TextBlock x:Name="CurPath" Margin="10,0" VerticalAlignment="Center" Foreground="{StaticResource TextPrimary}" TextTrimming="CharacterEllipsis" FontWeight="SemiBold"/>
+                        <TextBlock x:Name="CurPath" Margin="10,0" VerticalAlignment="Center" Foreground="{DynamicResource TextPrimary}" TextTrimming="CharacterEllipsis" FontWeight="SemiBold"/>
                     </DockPanel>
                     <TextBlock x:Name="ViewHint" DockPanel.Dock="Top" Text="Klasöre girmek için çift tıkla" Style="{StaticResource Muted}" Margin="0,0,0,6"/>
                     <Grid>
@@ -78,11 +78,11 @@
                                         <ColumnDefinition Width="90"/>
                                     </Grid.ColumnDefinitions>
                                     <StackPanel>
-                                        <TextBlock Text="{Binding Name}" Foreground="{StaticResource TextPrimary}" TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock Text="{Binding Name}" Foreground="{DynamicResource TextPrimary}" TextTrimming="CharacterEllipsis"/>
                                         <ProgressBar Style="{StaticResource Meter}" Height="5" Value="{Binding Percent, Mode=OneWay}" Margin="0,4,0,0" Foreground="{Binding Color}"/>
                                     </StackPanel>
                                     <StackPanel Grid.Column="1" HorizontalAlignment="Right">
-                                        <TextBlock Text="{Binding SizeText}" Foreground="{StaticResource TextPrimary}" HorizontalAlignment="Right"/>
+                                        <TextBlock Text="{Binding SizeText}" Foreground="{DynamicResource TextPrimary}" HorizontalAlignment="Right"/>
                                         <TextBlock Text="{Binding Percent, StringFormat={}%{0:0.#}}" Style="{StaticResource Muted}" HorizontalAlignment="Right"/>
                                     </StackPanel>
                                 </Grid>

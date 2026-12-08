@@ -21,7 +21,7 @@
                     <Button Content="Sayaçları sıfırla" x:Name="ResetBtn" Click="Reset_Click"/>
                 </StackPanel>
                 <StackPanel>
-                    <TextBlock x:Name="Summary" Text="–" Foreground="{StaticResource TextPrimary}" FontWeight="SemiBold" FontSize="15"/>
+                    <TextBlock x:Name="Summary" Text="–" Foreground="{DynamicResource TextPrimary}" FontWeight="SemiBold" FontSize="15"/>
                     <TextBlock x:Name="Status" Style="{StaticResource Muted}" Margin="0,4,0,0" TextWrapping="Wrap"/>
                 </StackPanel>
             </DockPanel>

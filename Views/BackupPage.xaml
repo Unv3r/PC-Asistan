@@ -25,7 +25,7 @@
                 <Border Style="{StaticResource Card}">
                     <StackPanel>
                         <TextBlock Text="HEDEF" Style="{StaticResource CardTitle}"/>
-                        <TextBlock x:Name="TargetText" Text="–" Foreground="{StaticResource TextPrimary}" FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                        <TextBlock x:Name="TargetText" Text="–" Foreground="{DynamicResource TextPrimary}" FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,6,0,0"/>
                         <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
                             <Button Content="Değiştir…" Click="Target_Click" Margin="0,0,8,0"/>
                             <Button Content="Aç" Click="OpenTarget_Click"/>
@@ -45,7 +45,7 @@
                             <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="28,4,0,0"
                                        Text="PC Asistan (ya da tepsi simgesi) açıkken son yedeğin üzerinden 24 saat geçtiyse arka planda, bilgisayarı yavaşlatmadan yedekler. Hedef sürücü takılı değilse bekler."/>
                             <StackPanel Orientation="Horizontal" Margin="28,10,0,0">
-                                <TextBlock Text="Eski sürümleri sakla:" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                <TextBlock Text="Eski sürümleri sakla:" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" Margin="0,0,8,0"/>
                                 <ComboBox x:Name="Keep" Width="120" SelectionChanged="Keep_Changed">
                                     <ComboBoxItem Content="30 gün" Tag="30"/>
                                     <ComboBoxItem Content="90 gün" Tag="90"/>
@@ -68,7 +68,7 @@
                         </StackPanel>
                         <TextBlock Text="YEDEKLENEN KLASÖRLER" Style="{StaticResource CardTitle}" VerticalAlignment="Center"/>
                     </DockPanel>
-                    <ListBox x:Name="Sources" Margin="0,8,0,0" MaxHeight="180" Background="Transparent" BorderThickness="0" Foreground="{StaticResource TextPrimary}"/>
+                    <ListBox x:Name="Sources" Margin="0,8,0,0" MaxHeight="180" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource TextPrimary}"/>
                     <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,6,0,0"
                                Text="node_modules, bin/obj, .gradle, .venv gibi yeniden oluşturulabilen klasörler ve 4 GB'tan büyük dosyalar atlanır. OneDrive'da yalnızca bulutta duran dosyalar indirilmez."/>
                 </StackPanel>

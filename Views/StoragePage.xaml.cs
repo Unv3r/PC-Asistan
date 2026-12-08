@@ -13,7 +13,7 @@ public class FolderRow
     public long Size { get; init; }
     public double Percent { get; init; }
     public string SizeText => Fmt.Bytes(Size);
-    public string Color => Percent >= 40 ? "#FF6B8B" : Percent >= 15 ? "#F5B83D" : "#4F8CFF";
+    public string Color => Percent >= 40 ? Pal.Pink : Percent >= 15 ? Pal.Warn : Pal.Accent;
 }
 
 public partial class StoragePage : UserControl

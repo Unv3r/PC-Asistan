@@ -23,7 +23,7 @@ public class FolderDelta
     public string BeforeText => Before == 0 ? Tr("yok") : Fmt.Bytes(Before);
     public string AfterText => After == 0 ? Tr("silinmiş") : Fmt.Bytes(After);
     public string DeltaText => (Delta >= 0 ? "+" : "−") + Fmt.Bytes(Math.Abs(Delta));
-    public string DeltaColor => Delta >= 0 ? "#FF8A4C" : "#3DD68C";
+    public string DeltaColor => Delta >= 0 ? Pal.Orange : Pal.Good;
 }
 
 /// <summary>Her taramada klasör boyutlarının özetini saklar; iki tarama arasında hangi klasörün büyüdüğünü bulur.</summary>

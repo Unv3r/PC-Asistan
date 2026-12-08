@@ -36,7 +36,7 @@
                 <ItemsControl x:Name="Items">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
-                            <Border BorderBrush="{StaticResource CardBorder}" BorderThickness="0,0,0,1" Padding="0,10">
+                            <Border BorderBrush="{DynamicResource CardBorder}" BorderThickness="0,0,0,1" Padding="0,10">
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="Auto"/>
@@ -45,15 +45,15 @@
                                     </Grid.ColumnDefinitions>
                                     <CheckBox IsChecked="{Binding Selected}" IsEnabled="{Binding Available}" VerticalAlignment="Center" Checked="Sel_Changed" Unchecked="Sel_Changed"/>
                                     <StackPanel Grid.Column="1" Margin="4,0,12,0">
-                                        <TextBlock Foreground="{StaticResource TextPrimary}" FontWeight="SemiBold">
+                                        <TextBlock Foreground="{DynamicResource TextPrimary}" FontWeight="SemiBold">
                                             <Run Text="{Binding Name, Mode=OneWay}"/>
-                                            <Run Text="{Binding Group, Mode=OneWay}" Foreground="{StaticResource TextSecondary}" FontWeight="Normal" FontSize="11"/>
-                                            <Run Text="{Binding AdminNote, Mode=OneWay}" Foreground="{StaticResource Warn}" FontWeight="Normal" FontSize="11"/>
+                                            <Run Text="{Binding Group, Mode=OneWay}" Foreground="{DynamicResource TextSecondary}" FontWeight="Normal" FontSize="11"/>
+                                            <Run Text="{Binding AdminNote, Mode=OneWay}" Foreground="{DynamicResource Warn}" FontWeight="Normal" FontSize="11"/>
                                         </TextBlock>
                                         <TextBlock Text="{Binding Description}" Style="{StaticResource Muted}" Margin="0,2,0,0"/>
                                     </StackPanel>
                                     <StackPanel Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center">
-                                        <TextBlock Text="{Binding SizeText}" Foreground="{StaticResource TextPrimary}" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Right"/>
+                                        <TextBlock Text="{Binding SizeText}" Foreground="{DynamicResource TextPrimary}" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Right"/>
                                         <TextBlock Text="{Binding CountText}" Style="{StaticResource Muted}" HorizontalAlignment="Right"/>
                                     </StackPanel>
                                 </Grid>

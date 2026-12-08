@@ -13,7 +13,7 @@ public class DriverInfo
     public DateTime? Date { get; init; }
     public string DateText => Date?.ToString("dd.MM.yyyy") ?? "–";
     public string AgeText => Date is DateTime d ? Fmt.Ago(d) : "";
-    public string AgeColor => Date is DateTime d && (DateTime.Now - d).TotalDays > 730 ? "#F5B83D" : "#9AA0AE";
+    public string AgeColor => Date is DateTime d && (DateTime.Now - d).TotalDays > 730 ? Pal.Warn : Pal.Muted;
 }
 
 public class DriverUpdate

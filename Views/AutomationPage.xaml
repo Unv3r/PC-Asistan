@@ -6,6 +6,16 @@
             <TextBlock Text="Otomasyon ve Ayarlar" Style="{StaticResource PageTitle}"/>
             <TextBlock Style="{StaticResource PageSubtitle}" Text="PC Asistan'ın arka planda senin için neleri yapacağını seç."/>
 
+            <!-- Görünüm -->
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="GÖRÜNÜM" Style="{StaticResource CardTitle}"/>
+                    <StackPanel x:Name="ThemePanel" Orientation="Horizontal"/>
+                    <TextBlock Style="{StaticResource Muted}" Margin="0,10,0,0" TextWrapping="Wrap"
+                               Text="“Windows'a uy” seçiliyse Windows açık ya da koyu moda geçtiğinde PC Asistan da geçer."/>
+                </StackPanel>
+            </Border>
+
             <!-- Dil / Language -->
             <Border Style="{StaticResource Card}">
                 <StackPanel>
@@ -64,10 +74,10 @@
                     <TextBlock Text="DİSK DOLULUK UYARISI" Style="{StaticResource CardTitle}"/>
                     <CheckBox x:Name="DiskWarn" Content="Bir sürücü dolmak üzereyken bildirim göster" Click="Save_Click"/>
                     <StackPanel Orientation="Horizontal" Margin="30,10,0,0">
-                        <TextBlock Text="Uyarı eşiği:" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                        <TextBlock Text="Uyarı eşiği:" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" Margin="0,0,12,0"/>
                         <Slider x:Name="WarnSlider" Width="260" Minimum="70" Maximum="98" TickFrequency="1" IsSnapToTickEnabled="True"
                                 ValueChanged="Slider_Changed" VerticalAlignment="Center"/>
-                        <TextBlock x:Name="WarnValue" Foreground="{StaticResource TextPrimary}" FontWeight="SemiBold" Margin="12,0,0,0" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="WarnValue" Foreground="{DynamicResource TextPrimary}" FontWeight="SemiBold" Margin="12,0,0,0" VerticalAlignment="Center"/>
                     </StackPanel>
                     <TextBlock Style="{StaticResource Muted}" Margin="30,6,0,0"
                                Text="Program (veya tepsi simgesi) çalışırken 10 dakikada bir kontrol edilir; aynı sürücü için en fazla 6 saatte bir uyarı verilir."/>
@@ -81,7 +91,7 @@
                     <TextBlock Text="ANİ DİSK DOLMASI ALARMI" Style="{StaticResource CardTitle}"/>
                     <CheckBox x:Name="Surge" Content="Sistem sürücüsü kısa sürede çok dolarsa hangi klasörün büyüdüğünü söyle" Click="Surge_Changed"/>
                     <StackPanel Orientation="Horizontal" Margin="30,10,0,0">
-                        <TextBlock Text="Bir saatte şundan fazla dolarsa:" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <TextBlock Text="Bir saatte şundan fazla dolarsa:" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" Margin="0,0,8,0"/>
                         <ComboBox x:Name="SurgeGb" Width="100" SelectionChanged="Surge_Changed">
                             <ComboBoxItem Content="2 GB" Tag="2"/>
                             <ComboBoxItem Content="5 GB" Tag="5"/>
@@ -101,12 +111,12 @@
                     <CheckBox x:Name="AutoClean" Content="Her hafta güvenli temizliği otomatik yap" Click="AutoClean_Click"/>
                     <StackPanel Orientation="Horizontal" Margin="30,10,0,0">
                         <ComboBox x:Name="DayBox" Width="140" SelectionChanged="Schedule_Changed"/>
-                        <TextBlock Text="günü, saat" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center" Margin="10,0"/>
+                        <TextBlock Text="günü, saat" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" Margin="10,0"/>
                         <ComboBox x:Name="HourBox" Width="90" SelectionChanged="Schedule_Changed"/>
                     </StackPanel>
                     <TextBlock Style="{StaticResource Muted}" Margin="30,8,0,0"
                                Text="Yalnızca Temizlik sayfasında varsayılan olarak seçili gelen güvenli öğeler (geçici dosyalar, tarayıcı önbellekleri, hata dökümleri…) temizlenir. Geri Dönüşüm Kutusu'na dokunulmaz. Windows Görev Zamanlayıcı kullanılır; bilgisayar o saatte açık değilse sonraki açılışı beklemez."/>
-                    <TextBlock x:Name="LastClean" Foreground="{StaticResource TextPrimary}" Margin="30,10,0,0"/>
+                    <TextBlock x:Name="LastClean" Foreground="{DynamicResource TextPrimary}" Margin="30,10,0,0"/>
                     <Button x:Name="RunNowBtn" Content="Şimdi çalıştır" Click="RunNow_Click" HorizontalAlignment="Left" Margin="30,10,0,0" Style="{StaticResource AccentBtn}"/>
                 </StackPanel>
             </Border>
@@ -119,8 +129,8 @@
                     <StackPanel Margin="30,8,0,0">
                         <CheckBox x:Name="GamePerf" Content="Güç modunu Performans'a al (oyun bitince eskisine döner)" Click="Game_Click" Margin="0,0,0,6"/>
                         <CheckBox x:Name="GameOverlay" Content="Mini izleme penceresini göster (FPS, sıcaklık, yük)" Click="Game_Click" Margin="0,0,0,6"/>
-                        <TextBlock Text="Oyun sırasında kapatılıp oyun bitince yeniden açılacak programlar:" Foreground="{StaticResource TextSecondary}" Margin="0,6,0,6"/>
-                        <ListBox x:Name="CloseApps" MaxHeight="140" Background="Transparent" BorderThickness="1" BorderBrush="{StaticResource CardBorder}"/>
+                        <TextBlock Text="Oyun sırasında kapatılıp oyun bitince yeniden açılacak programlar:" Foreground="{DynamicResource TextSecondary}" Margin="0,6,0,6"/>
+                        <ListBox x:Name="CloseApps" MaxHeight="140" Background="Transparent" BorderThickness="1" BorderBrush="{DynamicResource CardBorder}"/>
                         <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
                             <ComboBox x:Name="RunningApps" Width="320" DisplayMemberPath="Value" SelectedValuePath="Key" DropDownOpened="RunningApps_Open" Margin="0,0,8,0"/>
                             <Button Content="Ekle" Click="AddCloseApp_Click" Margin="0,0,8,0"/>
@@ -153,7 +163,7 @@
                                         </ComboBox>
                                         <TextBox Width="170" Text="{Binding Value, UpdateSourceTrigger=LostFocus}" LostFocus="Rule_Changed" Margin="0,0,8,0"
                                                  ToolTip="Program için: studio64.exe gibi dosya adı. Saat için: 23:00-07:00"/>
-                                        <TextBlock Text="→" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                        <TextBlock Text="→" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" Margin="0,0,8,0"/>
                                         <ComboBox Width="120" SelectedValue="{Binding Mode}" SelectedValuePath="Tag" SelectionChanged="Rule_Changed" Margin="0,0,8,0">
                                             <ComboBoxItem Content="Sessiz"><ComboBoxItem.Tag><sys:Int32 xmlns:sys="clr-namespace:System;assembly=System.Runtime">1</sys:Int32></ComboBoxItem.Tag></ComboBoxItem>
                                             <ComboBoxItem Content="Dengeli"><ComboBoxItem.Tag><sys:Int32 xmlns:sys="clr-namespace:System;assembly=System.Runtime">2</sys:Int32></ComboBoxItem.Tag></ComboBoxItem>
@@ -179,7 +189,7 @@
                     <TextBlock Text="MİNİ İZLEME PENCERESİ" Style="{StaticResource CardTitle}"/>
                     <CheckBox x:Name="Overlay" Content="Ekranın köşesinde işlemci / ekran kartı / bellek değerlerini göster" Click="Overlay_Click"/>
                     <StackPanel Orientation="Horizontal" Margin="30,10,0,0">
-                        <TextBlock Text="Konum:" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                        <TextBlock Text="Konum:" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" Margin="0,0,10,0"/>
                         <ComboBox x:Name="CornerBox" Width="140" SelectionChanged="Corner_Changed">
                             <ComboBoxItem Content="Sol üst"/>
                             <ComboBoxItem Content="Sağ üst"/>
@@ -201,11 +211,11 @@
                         <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,0,0,10"
                                    Text="1) Telefonuna ücretsiz “ntfy” uygulamasını kur (Play Store / App Store).  2) Uygulamada + ile aşağıdaki konu adına abone ol.  3) “Deneme bildirimi gönder”e bas. Hesap gerekmez; konu adını bilen herkes bildirimleri görebileceği için rastgele bir ad kullan ve paylaşma."/>
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                            <TextBlock Text="Sunucu:" Width="70" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center"/>
+                            <TextBlock Text="Sunucu:" Width="70" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center"/>
                             <TextBox x:Name="NtfyServer" Width="260" LostFocus="NtfyText_Changed"/>
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                            <TextBlock Text="Konu:" Width="70" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center"/>
+                            <TextBlock Text="Konu:" Width="70" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center"/>
                             <TextBox x:Name="NtfyTopic" Width="260" LostFocus="NtfyText_Changed" Margin="0,0,8,0"/>
                             <Button Content="Rastgele ad" Click="NtfyRandom_Click" Margin="0,0,8,0"/>
                             <Button Content="Kopyala" Click="NtfyCopy_Click"/>
@@ -217,11 +227,11 @@
                             <Button Content="Deneme bildirimi gönder" Click="NtfyTest_Click" Style="{StaticResource AccentBtn}" Margin="0,0,12,0"/>
                             <TextBlock x:Name="NtfyStatus" Style="{StaticResource Muted}" VerticalAlignment="Center"/>
                         </StackPanel>
-                        <Border BorderBrush="{StaticResource CardBorder}" BorderThickness="0,1,0,0" Margin="0,14,0,0" Padding="0,12,0,0">
+                        <Border BorderBrush="{DynamicResource CardBorder}" BorderThickness="0,1,0,0" Margin="0,14,0,0" Padding="0,12,0,0">
                             <StackPanel>
                                 <CheckBox x:Name="Remote" Content="Telefondan komut almayı etkinleştir (durum, temizle, kilitle, uyku, kapat…)" Click="Remote_Changed"/>
                                 <StackPanel Orientation="Horizontal" Margin="30,8,0,0">
-                                    <TextBlock Text="PIN:" Width="70" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center"/>
+                                    <TextBlock Text="PIN:" Width="70" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center"/>
                                     <TextBox x:Name="RemotePin" Width="120" LostFocus="Remote_Changed" MaxLength="12"/>
                                     <TextBlock Style="{StaticResource Muted}" Text="en az 4 hane; komutların başına yazılır" VerticalAlignment="Center" Margin="10,0,0,0"/>
                                 </StackPanel>

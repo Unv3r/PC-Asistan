@@ -18,8 +18,8 @@ public class LineChart : FrameworkElement
     public bool ShowAxes { get; set; } = true;
 
     private static readonly Typeface Font = new("Segoe UI");
-    private static readonly Brush Muted = new SolidColorBrush(Color.FromRgb(0x9A, 0xA0, 0xAE));
-    private static readonly Pen Grid = new(new SolidColorBrush(Color.FromArgb(0x30, 0xFF, 0xFF, 0xFF)), 1);
+    private static Brush Muted => (Brush)Application.Current.FindResource("TextSecondary");
+    private static Pen Grid => new((Brush)Application.Current.FindResource("ChartGrid"), 1);
 
     public void Refresh() => InvalidateVisual();
 

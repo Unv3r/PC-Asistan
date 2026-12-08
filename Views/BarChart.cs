@@ -17,8 +17,8 @@ public class BarChart : FrameworkElement
     public int LabelEvery { get; set; } = 1;
 
     private static readonly Typeface Font = new("Segoe UI");
-    private static readonly Brush Muted = new SolidColorBrush(Color.FromRgb(0x9A, 0xA0, 0xAE));
-    private static readonly Pen Grid = new(new SolidColorBrush(Color.FromArgb(0x30, 0xFF, 0xFF, 0xFF)), 1);
+    private static Brush Muted => (Brush)Application.Current.FindResource("TextSecondary");
+    private static Pen Grid => new((Brush)Application.Current.FindResource("ChartGrid"), 1);
     private readonly List<Rect> _bars = new();
     private int _hover = -1;
     private readonly ToolTip _tip = new() { Placement = System.Windows.Controls.Primitives.PlacementMode.Mouse };
@@ -50,7 +50,7 @@ public class BarChart : FrameworkElement
             _bars.Add(new Rect(i * slot, top, slot, ph));
             if (i % LabelEvery == 0)
             {
-                var t = new FormattedText(label, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, Font, 11, i == HighlightIndex ? Brushes.White : Muted, dpi);
+                var t = new FormattedText(label, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, Font, 11, i == HighlightIndex ? (Brush)Application.Current.FindResource("TextPrimary") : Muted, dpi);
                 dc.DrawText(t, new Point(i * slot + slot / 2 - t.Width / 2, h - bottom + 4));
             }
             if (value > 0 && slot > 34 && Items.Count <= 14)

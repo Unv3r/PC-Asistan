@@ -21,7 +21,7 @@ public class SleepSession
     public string DurationText => Hours >= 1 ? Trf("{0} sa {1} dk", (int)Hours, (End - Start).Minutes) : Trf("{0:0} dk", (End - Start).TotalMinutes);
     public string DropText => OnBattery ? Trf("%{0:0.#}", Drop) : Tr("Prizde");
     public string RateText => OnBattery && Hours > 0.05 ? Trf("%{0:0.0} / saat", RatePerHour) : "–";
-    public string RateColor => !OnBattery ? "#9AA0AE" : RatePerHour >= 3 ? "#FF5D6C" : RatePerHour >= 1.5 ? "#F5B83D" : "#3DD68C";
+    public string RateColor => !OnBattery ? Pal.Muted : RatePerHour >= 3 ? Pal.Bad : RatePerHour >= 1.5 ? Pal.Warn : Pal.Good;
 }
 
 public class WakeEvent

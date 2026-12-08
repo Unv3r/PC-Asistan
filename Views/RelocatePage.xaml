@@ -16,14 +16,14 @@
         <Border Grid.Row="1" Style="{StaticResource Card}">
             <DockPanel>
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                    <TextBlock Text="Hedef sürücü:" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <TextBlock Text="Hedef sürücü:" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" Margin="0,0,8,0"/>
                     <ComboBox x:Name="DriveBox" Width="230" Margin="0,0,12,0" DisplayMemberPath="Value" SelectedValuePath="Key"/>
                     <Button Content="Klasör seç ve taşı…" Click="Custom_Click" Margin="0,0,8,0"/>
                     <Button Content="Geri taşı" Click="Back_Click" Margin="0,0,8,0"/>
                     <Button x:Name="MoveBtn" Content="Seçileni taşı" Click="Move_Click" Style="{StaticResource AccentBtn}"/>
                 </StackPanel>
                 <StackPanel>
-                    <TextBlock x:Name="Summary" Text="Klasörler inceleniyor…" Foreground="{StaticResource TextPrimary}" FontWeight="SemiBold" FontSize="15"/>
+                    <TextBlock x:Name="Summary" Text="Klasörler inceleniyor…" Foreground="{DynamicResource TextPrimary}" FontWeight="SemiBold" FontSize="15"/>
                     <TextBlock x:Name="Status" Style="{StaticResource Muted}" Margin="0,4,0,0" TextWrapping="Wrap"/>
                 </StackPanel>
             </DockPanel>

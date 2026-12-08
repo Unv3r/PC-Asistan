@@ -61,7 +61,7 @@ public partial class DashboardPage : UserControl
 
     private static List<Tip> BuildTips(List<VolumeInfo> vols, HardwareSnapshot hw)
     {
-        const string red = "#FF5D6C", yellow = "#F5B83D", green = "#3DD68C", blue = "#4F8CFF";
+        string red = Pal.Bad, yellow = Pal.Warn, green = Pal.Good, blue = Pal.Accent;
         var tips = new List<Tip>();
 
         foreach (var v in vols.Where(v => v.Percent >= 85))

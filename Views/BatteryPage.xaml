@@ -51,7 +51,7 @@
                             <TextBlock Text="ŞARJ SINIRI (PİL KORUMA MODU)" Style="{StaticResource CardTitle}"/>
                             <DockPanel Margin="0,8,0,0">
                                 <CheckBox x:Name="ConsBox" DockPanel.Dock="Right" Content="Açık" Click="Cons_Click" IsEnabled="False" VerticalAlignment="Center"/>
-                                <TextBlock x:Name="ConsState" Text="Denetleniyor…" Foreground="{StaticResource TextPrimary}" FontSize="15" FontWeight="SemiBold"/>
+                                <TextBlock x:Name="ConsState" Text="Denetleniyor…" Foreground="{DynamicResource TextPrimary}" FontSize="15" FontWeight="SemiBold"/>
                             </DockPanel>
                             <TextBlock x:Name="ConsNote" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,6,0,0"
                                        Text="Açıkken pil yaklaşık %60–80'de tutulur. Bilgisayar çoğunlukla prizdeyse pil ömrünü belirgin şekilde uzatır."/>

@@ -28,7 +28,7 @@
                         <ComboBoxItem Content="Yalnızca C: sürücüsündekiler" Tag="C"/>
                     </ComboBox>
                     <StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
-                        <TextBlock x:Name="Summary" Foreground="{StaticResource TextPrimary}" FontWeight="SemiBold" Text="Oyunlar aranıyor…"/>
+                        <TextBlock x:Name="Summary" Foreground="{DynamicResource TextPrimary}" FontWeight="SemiBold" Text="Oyunlar aranıyor…"/>
                         <TextBlock x:Name="Status" Style="{StaticResource Muted}"/>
                     </StackPanel>
                 </WrapPanel>
@@ -46,7 +46,7 @@
                             <DataTemplate>
                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                     <Ellipse Width="8" Height="8" Fill="{Binding UsageColor}" Margin="0,0,8,0"/>
-                                    <TextBlock Text="{Binding LastPlayedText}" Foreground="{StaticResource TextPrimary}"/>
+                                    <TextBlock Text="{Binding LastPlayedText}" Foreground="{DynamicResource TextPrimary}"/>
                                 </StackPanel>
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>

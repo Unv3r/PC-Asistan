@@ -57,10 +57,10 @@
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="140"/>
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Text="{Binding Name}" Foreground="{StaticResource TextPrimary}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                                    <TextBlock Text="{Binding Name}" Foreground="{DynamicResource TextPrimary}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
                                     <ProgressBar Grid.Column="1" Style="{StaticResource Meter}" Value="{Binding Share, Mode=OneWay}" Maximum="{Binding DataContext.MaxShare, RelativeSource={RelativeSource AncestorType=ItemsControl}}" Margin="10,0"/>
-                                    <TextBlock Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center" Foreground="{StaticResource TextSecondary}">
-                                        <Run Text="{Binding ShareText, Mode=OneWay}" Foreground="{StaticResource TextPrimary}"/><Run Text="  "/><Run Text="{Binding Detail, Mode=OneWay}"/>
+                                    <TextBlock Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondary}">
+                                        <Run Text="{Binding ShareText, Mode=OneWay}" Foreground="{DynamicResource TextPrimary}"/><Run Text="  "/><Run Text="{Binding Detail, Mode=OneWay}"/>
                                     </TextBlock>
                                 </Grid>
                             </DataTemplate>
@@ -136,7 +136,7 @@
                     </DockPanel>
                     <TextBlock x:Name="WakeDevNote" Style="{StaticResource Muted}" Margin="0,4,0,8" TextWrapping="Wrap"
                                Text="Çantadayken fare ya da ağ kartı bilgisayarı uyandırabilir. Klavyeyi bırakıp fareleri ve ağ kartını kapatmak genelde en iyisidir."/>
-                    <ListBox x:Name="WakeDevs" MaxHeight="200" Background="Transparent" BorderThickness="0" Foreground="{StaticResource TextPrimary}"/>
+                    <ListBox x:Name="WakeDevs" MaxHeight="200" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource TextPrimary}"/>
                     <TextBlock x:Name="Timers" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,8,0,0" Visibility="Collapsed"/>
                 </StackPanel>
             </Border>

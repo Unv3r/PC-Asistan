@@ -15,7 +15,7 @@
             <Border x:Name="OffCard" Style="{StaticResource Card}" Visibility="Collapsed">
                 <DockPanel>
                     <Button x:Name="StartBtn" DockPanel.Dock="Right" Content="Docker Desktop'ı başlat" Click="Start_Click" Style="{StaticResource AccentBtn}" VerticalAlignment="Center"/>
-                    <TextBlock x:Name="OffText" Foreground="{StaticResource TextPrimary}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                    <TextBlock x:Name="OffText" Foreground="{DynamicResource TextPrimary}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,12,0"/>
                 </DockPanel>
             </Border>
 
@@ -34,8 +34,8 @@
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
                                     <StackPanel Margin="0,0,12,0">
-                                        <TextBlock Text="{Binding TypeText}" Foreground="{StaticResource TextSecondary}"/>
-                                        <TextBlock Text="{Binding Size}" Foreground="{StaticResource TextPrimary}" FontSize="22" FontWeight="SemiBold"/>
+                                        <TextBlock Text="{Binding TypeText}" Foreground="{DynamicResource TextSecondary}"/>
+                                        <TextBlock Text="{Binding Size}" Foreground="{DynamicResource TextPrimary}" FontSize="22" FontWeight="SemiBold"/>
                                         <TextBlock Style="{StaticResource Muted}">
                                             <Run Text="{Binding Total, Mode=OneWay}"/><Run Text=" adet · "/><Run Text="{Binding Reclaimable, Mode=OneWay}"/><Run Text=" geri kazanılabilir"/>
                                         </TextBlock>
@@ -45,7 +45,7 @@
                         </ItemsControl>
                         <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,10,0,0"
                                    Text="Temizlik durmuş konteynerleri, kullanılmayan ağları, adsız (sahipsiz) imajları ve derleme önbelleğini siler; birimlere (veritabanı verileri) dokunmaz. Docker silinen alanı Windows'a hemen geri vermez: temizlikten sonra Sanal Diskler sayfasından Docker diskini küçült."/>
-                        <TextBlock x:Name="Status" Foreground="{StaticResource TextPrimary}" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                        <TextBlock x:Name="Status" Foreground="{DynamicResource TextPrimary}" TextWrapping="Wrap" Margin="0,8,0,0"/>
                     </StackPanel>
                 </Border>
 

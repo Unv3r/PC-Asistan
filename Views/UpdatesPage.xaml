@@ -21,7 +21,7 @@
                     <Button Content="Tümünü güncelle" Click="All_Click" Style="{StaticResource AccentBtn}"/>
                 </StackPanel>
                 <StackPanel>
-                    <TextBlock x:Name="Summary" Text="Güncellemeler denetleniyor…" Foreground="{StaticResource TextPrimary}" FontWeight="SemiBold" FontSize="15"/>
+                    <TextBlock x:Name="Summary" Text="Güncellemeler denetleniyor…" Foreground="{DynamicResource TextPrimary}" FontWeight="SemiBold" FontSize="15"/>
                     <TextBlock x:Name="Status" Style="{StaticResource Muted}" Margin="0,4,0,0"
                                Text="Bu işlem 10–60 saniye sürebilir."/>
                 </StackPanel>

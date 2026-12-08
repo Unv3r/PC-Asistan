@@ -18,7 +18,7 @@ public class ServiceItem : Observable
     /// <summary>auto, delayed-auto, demand, disabled</summary>
     public string Mode { get => _mode; set { Set(ref _mode, value); Raise(nameof(ModeText)); } }
     public string StateText => State switch { "Running" => Tr("Çalışıyor"), "Stopped" => Tr("Durdu"), "Paused" => Tr("Duraklatıldı"), "Start Pending" => Tr("Başlıyor"), "Stop Pending" => Tr("Duruyor"), var s => s };
-    public string StateColor => State == "Running" ? "#3DD68C" : "#9AA0AE";
+    public string StateColor => State == "Running" ? Pal.Good : Pal.Muted;
     public string ModeText => ServicesService.ModeName(Mode);
 }
 

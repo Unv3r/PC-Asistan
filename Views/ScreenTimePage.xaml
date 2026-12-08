@@ -34,7 +34,7 @@
                 <Border Style="{StaticResource Card}">
                     <StackPanel>
                         <TextBlock Text="EN ÇOK KULLANILAN (7 GÜN)" Style="{StaticResource CardTitle}"/>
-                        <TextBlock x:Name="TopApp" Text="–" Foreground="{StaticResource TextPrimary}" FontSize="20" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Margin="0,6,0,0"/>
+                        <TextBlock x:Name="TopApp" Text="–" Foreground="{DynamicResource TextPrimary}" FontSize="20" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Margin="0,6,0,0"/>
                         <TextBlock x:Name="TopNote" Style="{StaticResource Muted}" Margin="0,8,0,0"/>
                     </StackPanel>
                 </Border>
@@ -78,9 +78,9 @@
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="110"/>
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Text="{Binding Name}" Foreground="{StaticResource TextPrimary}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" ToolTip="{Binding Path}"/>
+                                    <TextBlock Text="{Binding Name}" Foreground="{DynamicResource TextPrimary}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" ToolTip="{Binding Path}"/>
                                     <ProgressBar Grid.Column="1" Value="{Binding Percent, Mode=OneWay}" Style="{StaticResource Meter}" Margin="12,0"/>
-                                    <TextBlock Grid.Column="2" Text="{Binding TimeText}" Foreground="{StaticResource TextPrimary}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                    <TextBlock Grid.Column="2" Text="{Binding TimeText}" Foreground="{DynamicResource TextPrimary}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
                                 </Grid>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
@@ -95,12 +95,12 @@
                             <Button x:Name="FocusBtn" DockPanel.Dock="Right" Content="Odaklan" Click="Focus_Click" Style="{StaticResource AccentBtn}" VerticalAlignment="Top"/>
                             <StackPanel>
                                 <TextBlock Text="ODAK MODU" Style="{StaticResource CardTitle}"/>
-                                <TextBlock x:Name="FocusState" Foreground="{StaticResource TextPrimary}" FontSize="15" FontWeight="SemiBold" Margin="0,4,0,0" TextWrapping="Wrap"/>
+                                <TextBlock x:Name="FocusState" Foreground="{DynamicResource TextPrimary}" FontSize="15" FontWeight="SemiBold" Margin="0,4,0,0" TextWrapping="Wrap"/>
                             </StackPanel>
                         </DockPanel>
                         <StackPanel x:Name="FocusSetup" Margin="0,10,0,0">
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                                <TextBlock Text="Süre:" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center" Width="120"/>
+                                <TextBlock Text="Süre:" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" Width="120"/>
                                 <ComboBox x:Name="FocusLen" Width="120">
                                     <ComboBoxItem Content="25 dakika" Tag="25"/>
                                     <ComboBoxItem Content="50 dakika" Tag="50"/>
@@ -109,14 +109,14 @@
                                     <ComboBoxItem Content="3 saat" Tag="180"/>
                                 </ComboBox>
                             </StackPanel>
-                            <TextBlock Text="Engellenecek programlar (açılınca kapatılır):" Foreground="{StaticResource TextSecondary}" Margin="0,4,0,6"/>
-                            <ListBox x:Name="FocusApps" MaxHeight="110" Background="Transparent" BorderThickness="1" BorderBrush="{StaticResource CardBorder}" Foreground="{StaticResource TextPrimary}"/>
+                            <TextBlock Text="Engellenecek programlar (açılınca kapatılır):" Foreground="{DynamicResource TextSecondary}" Margin="0,4,0,6"/>
+                            <ListBox x:Name="FocusApps" MaxHeight="110" Background="Transparent" BorderThickness="1" BorderBrush="{DynamicResource CardBorder}" Foreground="{DynamicResource TextPrimary}"/>
                             <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
                                 <ComboBox x:Name="FocusPick" Width="230" DisplayMemberPath="Value" SelectedValuePath="Key" DropDownOpened="FocusPick_Open" Margin="0,0,8,0"/>
                                 <Button Content="Ekle" Click="FocusAdd_Click" Margin="0,0,8,0"/>
                                 <Button Content="Çıkar" Click="FocusRemove_Click"/>
                             </StackPanel>
-                            <TextBlock Text="Engellenecek siteler (virgülle ayır):" Foreground="{StaticResource TextSecondary}" Margin="0,10,0,6"/>
+                            <TextBlock Text="Engellenecek siteler (virgülle ayır):" Foreground="{DynamicResource TextSecondary}" Margin="0,10,0,6"/>
                             <TextBox x:Name="FocusSites" LostFocus="FocusSites_Changed" ToolTip="ör. youtube.com, instagram.com, x.com"/>
                             <TextBlock x:Name="FocusNote" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,6,0,0"/>
                         </StackPanel>
@@ -127,7 +127,7 @@
                         <TextBlock Text="MOLA HATIRLATICI" Style="{StaticResource CardTitle}"/>
                         <CheckBox x:Name="BreakOn" Content="Uzun süre aralıksız çalışınca mola hatırlat" Click="Break_Changed" Margin="0,8,0,0"/>
                         <StackPanel Orientation="Horizontal" Margin="30,8,0,0">
-                            <TextBlock Text="Şu kadar aralıksız kullanımdan sonra:" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <TextBlock Text="Şu kadar aralıksız kullanımdan sonra:" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" Margin="0,0,8,0"/>
                             <ComboBox x:Name="BreakLen" Width="110" SelectionChanged="Break_Changed">
                                 <ComboBoxItem Content="30 dakika" Tag="30"/>
                                 <ComboBoxItem Content="45 dakika" Tag="45"/>

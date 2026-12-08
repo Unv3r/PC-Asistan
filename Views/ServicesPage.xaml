@@ -53,7 +53,7 @@
                     </Border>
                     <Border Grid.Row="2" Style="{StaticResource Card}">
                         <StackPanel>
-                            <TextBlock x:Name="SvcStatus" Foreground="{StaticResource TextPrimary}" FontWeight="SemiBold" Text="Hizmetler yükleniyor…"/>
+                            <TextBlock x:Name="SvcStatus" Foreground="{DynamicResource TextPrimary}" FontWeight="SemiBold" Text="Hizmetler yükleniyor…"/>
                             <TextBlock x:Name="SvcDetail" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,4,0,0"
                                        Text="Bir hizmet seçince açıklaması burada görünür. Emin olmadığın hizmetleri “Devre dışı” yerine “El ile” yapmak daha güvenlidir: gerektiğinde Windows yine başlatabilir."/>
                         </StackPanel>
@@ -100,7 +100,7 @@
                     </Border>
                     <Border Grid.Row="2" Style="{StaticResource Card}">
                         <StackPanel>
-                            <TextBlock x:Name="TaskStatus" Foreground="{StaticResource TextPrimary}" FontWeight="SemiBold" Text="Görevler yükleniyor…"/>
+                            <TextBlock x:Name="TaskStatus" Foreground="{DynamicResource TextPrimary}" FontWeight="SemiBold" Text="Görevler yükleniyor…"/>
                             <TextBlock x:Name="TaskDetail" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,4,0,0"/>
                         </StackPanel>
                     </Border>
