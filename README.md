@@ -77,6 +77,7 @@ Pages are grouped in the sidebar (Cleanup, Storage, Speed & Startup, Apps, Hardw
 | Developer Cleanup | node_modules, bin/obj, build, Library… in old projects; Gradle/npm/pip/NuGet caches, Android emulators |
 | AI Models | Ollama, Hugging Face, LM Studio, GPT4All, Jan models and loose model files |
 | Program Impact | What each program costs: space, processor load over the last 7 days, startup, use, crashes; advice with one click (remove from startup, uninstall, update) |
+| Install Programs | **New PC setup**: tick popular programs (browsers, messaging, media, office, tools, games, runtimes) and they install one after another silently with winget; already installed ones are marked; install everything from an old PC's package |
 | Programs | Installed programs by size and last use; uninstall |
 | Games | Steam / Epic / GOG games, size, last played; play, uninstall, help moving to another drive |
 | Updates | Programs with updates via winget; update selected or all in a visible console; **new PC package** (a script that installs your programs and VS Code extensions on a new computer) |
@@ -100,6 +101,12 @@ Pages are grouped in the sidebar (Cleanup, Storage, Speed & Startup, Apps, Hardw
 | PATH & Environment Variables | Dead and duplicate PATH folders, variables pointing to deleted folders, and which copy of a command (python, node, git…) actually runs |
 | Driver Store | Old driver packages left behind by updates and records of disconnected devices, removed with Windows' own pnputil |
 | Windows Repair | Quick health check (component store, disk, update services, failed updates, clock) that suggests the right repair; one click with live output: DISM + SFC, check disk, reset Windows Update, icon cache, search index, print queue, clock sync, Store reset |
+| Sound and Camera | Troubleshooter for **no sound, microphone not heard, camera won't open**: audio services, default speaker/microphone (one click to switch, e.g. away from an HDMI monitor), mute and volume, privacy switches, disabled devices, drivers; live microphone level test, test sound, which app is using the camera now |
+| Printers | Spooler, offline printers, stuck queue, virtual printer set as default, Windows changing the default printer, unreachable network printers; set default, test page, clear queue |
+| Bluetooth and USB | Adapter, service, Bluetooth switched off, power saving that drops headphones and mice, “USB device not recognized” (code 43) and other device errors; paired devices with unpair/re-pair |
+| Locked Files | **“File is open in another program”**: finds which program holds a file or folder, closes it (or restarts Explorer), deletes it now or at the next restart; safely ejects a USB drive that “is in use” |
+| Windows Update | Status, failed updates with plain-language error codes and the page that fixes them; pause 1–5 weeks, active hours, **no automatic restart while signed in**, no driver updates; update history, remove an update, hide an update so it doesn't install |
+| File Recovery | Where a deleted file usually still is (Recycle Bin, Action History, previous versions, cloud bins), then Microsoft's free **Windows File Recovery** with a simple form instead of its command line (drive, file type or name, destination, regular or extensive) |
 | Problem History | The last 30 days of crashes, freezes, unexpected shutdowns, blue screens, disk and hardware errors from the event logs, in plain language with what to do; 30-day timeline |
 | Hidden Space Usage | Restore point storage (with a size limit), component store cleanup (DISM), orphaned files in C:\Windows\Installer (moved, not deleted), search index and large system files |
 | App Permissions | Which apps used the camera, microphone, location and screen capture, and when; turn off Store apps' access, clear records of removed programs |

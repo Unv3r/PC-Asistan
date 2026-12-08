@@ -222,7 +222,14 @@ public static class RepairService
         {
             using var rd = new System.Diagnostics.Eventing.Reader.EventLogReader(new System.Diagnostics.Eventing.Reader.EventLogQuery("System",
                 System.Diagnostics.Eventing.Reader.PathType.LogName, $"*[System[Provider[@Name='Microsoft-Windows-WindowsUpdateClient'] and EventID=20 and TimeCreated[timediff(@SystemTime) <= {days * 86_400_000L}]]]"));
-            for (System.Diagnostics.Eventing.Reader.EventRecord? e; failed < 500 && (e = rd.ReadEvent()) != null; failed++) e.Dispose();
+            // Store app updates that failed because the app was open (0x80073D02) are not Windows Update failures
+            for (System.Diagnostics.Eventing.Reader.EventRecord? e; failed < 500 && (e = rd.ReadEvent()) != null; e.Dispose())
+            {
+                string code = "", title = "";
+                try { code = e.Properties[0].Value?.ToString() ?? ""; title = e.Properties[1].Value?.ToString() ?? ""; } catch { }
+                if (code == "-2147009278" || Regex.IsMatch(title, @"^[0-9A-Z]{12}-")) continue;
+                failed++;
+            }
         }
         catch { }
         return failed;

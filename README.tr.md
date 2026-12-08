@@ -1,4 +1,4 @@
-# PC Asistan 4.11
+# PC Asistan 4.12
 
 [English](README.md) · **Türkçe**
 
@@ -70,6 +70,7 @@ Sayfalar sol menüde gruplanmıştır (Temizlik, Depolama, Hız ve Açılış, U
 | Geliştirici Temizliği | Eski projelerdeki node_modules, bin/obj, build, Library… ve Gradle/npm/pip/NuGet önbellekleri, Android emülatörleri |
 | Yapay Zekâ Modelleri | Ollama, Hugging Face, LM Studio, GPT4All, Jan modelleri ve dağınık model dosyaları |
 | Program Etkisi | Her programın maliyeti: kapladığı yer, son 7 günde işlemci yükü, başlangıç, kullanım, çökmeler; tek tıkla öneriler (başlangıçtan çıkar, kaldır, güncelle) |
+| Program Kur | **Yeni bilgisayar kurulumu**: popüler programları (tarayıcı, mesajlaşma, medya, ofis, araçlar, oyun, çalışma zamanları) işaretle, winget ile sessizce tek tek kurulsun; kurulu olanlar işaretli; eski bilgisayarın paketindeki her şeyi kur |
 | Programlar | Kurulu programlar, boyut ve son kullanım; kaldırma |
 | Oyunlar | Steam / Epic / GOG oyunları, boyut, son oynanma; oynama, kaldırma, başka sürücüye taşıma yardımı |
 | Güncellemeler | winget ile güncellemesi olan programlar; seçilenleri ya da tümünü görünür konsolda güncelleme; **yeni bilgisayar paketi** (programları + VS Code eklentilerini yeni bilgisayarda tek tıkla kuran betik) |
@@ -93,6 +94,12 @@ Sayfalar sol menüde gruplanmıştır (Temizlik, Depolama, Hız ve Açılış, U
 | PATH ve Ortam Değişkenleri | PATH'teki silinmiş ve tekrar eden klasörler, silinmiş klasörü gösteren değişkenler ve bir komutun (python, node, git…) hangi kopyasının çalıştığı |
 | Sürücü Deposu | Güncellemelerden kalan eski sürücü paketleri ve bağlı olmayan aygıt kayıtları; Windows'un kendi pnputil aracıyla kaldırılır |
 | Windows Onarımı | Hızlı sağlık kontrolü (bileşen deposu, disk, güncelleme hizmetleri, başarısız güncellemeler, saat) ve gereken onarımı önerir; canlı çıktıyla tek tıkla: DISM + SFC, disk denetimi, Windows Update sıfırlama, simge önbelleği, arama dizini, yazdırma kuyruğu, saat eşitleme, Store sıfırlama |
+| Ses ve Kamera | **Ses gelmiyor, mikrofon duyulmuyor, kamera açılmıyor** sorun gidericisi: ses hizmetleri, varsayılan hoparlör/mikrofon (tek tıkla değiştir, örneğin HDMI monitörden), sessiz ve ses seviyesi, gizlilik izinleri, devre dışı aygıtlar, sürücüler; canlı mikrofon seviyesi testi, test sesi, kamerayı şu an kullanan uygulama |
+| Yazıcılar | Yazdırma hizmeti, çevrimdışı yazıcılar, takılı kuyruk, varsayılan yapılmış sanal yazıcı, Windows'un varsayılan yazıcıyı değiştirmesi, ağda yanıt vermeyen yazıcılar; varsayılan yap, deneme sayfası, kuyruğu temizle |
+| Bluetooth ve USB | Adaptör, hizmet, kapalı Bluetooth, kulaklığı ve fareyi koparan güç tasarrufu, “USB aygıtı tanınmadı” (kod 43) ve diğer aygıt hataları; eşleşmiş cihazlar, eşleşmeyi kaldırıp yeniden eşleştirme |
+| Kilitli Dosyalar | **“Dosya başka bir programda açık”**: dosyayı ya da klasörü tutan programı bulur, kapatır (ya da Gezgin'i yeniden başlatır), şimdi ya da bir sonraki açılışta siler; “kullanımda” diyen USB belleği güvenle çıkarır |
+| Windows Update | Durum, kurulamayan güncellemeler ve hata kodlarının anlaşılır açıklaması ile çözen sayfa; 1–5 hafta duraklatma, etkin saatler, **oturum açıkken kendiliğinden yeniden başlatmama**, sürücü güncellemelerini kapatma; güncelleme geçmişi, güncelleme kaldırma, kurulmasın diye gizleme |
+| Dosya Kurtarma | Silinen dosyanın genelde hâlâ durduğu yerler (Geri Dönüşüm Kutusu, İşlem Geçmişi, önceki sürümler, bulut çöp kutuları), sonra Microsoft'un ücretsiz **Windows File Recovery** aracı komut satırı yerine basit bir formla (sürücü, dosya türü ya da adı, hedef, normal ya da kapsamlı tarama) |
 | Sorun Geçmişi | Olay günlüklerinden son 30 günün çökmeleri, donmaları, beklenmedik kapanmaları, mavi ekranları, disk ve donanım hataları; sade dille ve ne yapılacağıyla; 30 günlük zaman çizelgesi |
 | Gizli Alan Kullanımı | Geri yükleme alanı (boyut sınırıyla), bileşen deposu temizliği (DISM), C:\Windows\Installer'daki sahipsiz dosyalar (silinmez, taşınır), arama dizini ve büyük sistem dosyaları |
 | Uygulama İzinleri | Kamerayı, mikrofonu, konumu ve ekran görüntüsünü hangi uygulamaların ne zaman kullandığı; Store uygulamalarının erişimini kapatma, kaldırılmış programların kayıtlarını silme |
