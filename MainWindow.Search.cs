@@ -74,6 +74,7 @@ public partial class MainWindow
         ["weekly"] = "haftalık sağlık raporu puan skor karne bu hafta geçen hafta karşılaştırma öneri durum özeti",
         ["impact"] = "program etkisi en çok yer kaplayan yük bindiren kullanılmayan programlar başlangıçta açılan kaldır çöken",
         ["appdata"] = "appdata app data local roaming locallow gizli klasör önbellek cache kalıntı sahipsiz klasör yer kaplıyor",
+        ["display"] = "ekran monitör 144 hz 165 hz 60 hz yenileme hızı çözünürlük bulanık yazı ölçek ikinci ekran görünmüyor algılamıyor hdmi displayport titreme kararıyor siyah ekran hdr ekran kartı sürücüsü ölü piksel cleartype display monitor refresh rate resolution blurry scaling second monitor not detected flicker black screen graphics driver dead pixel",
         ["audio"] = "ses gelmiyor ses yok hoparlör kulaklık mikrofon çalışmıyor duymuyor kamera açılmıyor webcam zoom teams discord toplantı sessiz sound microphone camera",
         ["printers"] = "yazıcı yazdırmıyor çevrimdışı kuyruk takıldı belge bekliyor varsayılan yazıcı printer offline print queue",
         ["btusb"] = "bluetooth kulaklık eşleşmiyor bağlanmıyor kopuyor fare klavye usb tanınmadı aygıt tanınmıyor kod 43 usb device not recognized",

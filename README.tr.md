@@ -1,4 +1,4 @@
-# PC Asistan 4.13
+# PC Asistan 4.14
 
 [English](README.md) · **Türkçe**
 
@@ -95,6 +95,7 @@ Sayfalar sol menüde gruplanmıştır (Temizlik, Depolama, Hız ve Açılış, U
 | Sürücü Deposu | Güncellemelerden kalan eski sürücü paketleri ve bağlı olmayan aygıt kayıtları; Windows'un kendi pnputil aracıyla kaldırılır |
 | Windows Onarımı | Hızlı sağlık kontrolü (bileşen deposu, disk, güncelleme hizmetleri, başarısız güncellemeler, saat) ve gereken onarımı önerir; canlı çıktıyla tek tıkla: DISM + SFC, disk denetimi, Windows Update sıfırlama, simge önbelleği, arama dizini, yazdırma kuyruğu, saat eşitleme, Store sıfırlama |
 | Ses ve Kamera | **Ses gelmiyor, mikrofon duyulmuyor, kamera açılmıyor** sorun gidericisi: ses hizmetleri, varsayılan hoparlör/mikrofon (tek tıkla değiştir, örneğin HDMI monitörden), sessiz ve ses seviyesi, gizlilik izinleri, devre dışı aygıtlar, sürücüler; canlı mikrofon seviyesi testi, test sesi, kamerayı şu an kullanan uygulama |
+| Ekran | **Monitör 60 Hz'de takılı, yazılar bulanık, ikinci ekran görünmüyor, ekran kararıyor ya da titriyor** sorun gidericisi: yenileme hızı ve çözünürlük monitörün desteklediğiyle karşılaştırılır (tek tıkla düzelt, görüntü gelmezse kendiliğinden geri döner), eksik ya da eski ekran kartı sürücüsü, ölçek, ClearType, HDR, yinele/genişlet, ekran kartını sıfırlama; ölü piksel ve hareket testleri |
 | Yazıcılar | Yazdırma hizmeti, çevrimdışı yazıcılar, takılı kuyruk, varsayılan yapılmış sanal yazıcı, Windows'un varsayılan yazıcıyı değiştirmesi, ağda yanıt vermeyen yazıcılar; varsayılan yap, deneme sayfası, kuyruğu temizle |
 | Bluetooth ve USB | Adaptör, hizmet, kapalı Bluetooth, kulaklığı ve fareyi koparan güç tasarrufu, “USB aygıtı tanınmadı” (kod 43) ve diğer aygıt hataları; eşleşmiş cihazlar, eşleşmeyi kaldırıp yeniden eşleştirme |
 | Kilitli Dosyalar | **“Dosya başka bir programda açık”**: dosyayı ya da klasörü tutan programı bulur, kapatır (ya da Gezgin'i yeniden başlatır), şimdi ya da bir sonraki açılışta siler; “kullanımda” diyen USB belleği güvenle çıkarır |
